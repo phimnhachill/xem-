@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- KHÓA ZOOM TRÊN ĐIỆN THOẠI TUYỆT ĐỐI -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
   <title>Phim Nhà - Xem Phim Online Siêu Tốc</title>
   <link rel="icon" type="image/jpeg" href="meme-meo-like.jpg">
   
@@ -27,7 +28,11 @@
       --text: #f3f4f6; --text-muted: #9ca3af; --radius: 12px;
       --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    
+    /* KHÓA DOUBLE-TAP ZOOM TRÊN TRÌNH DUYỆT MOBILE */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body, button, input, textarea, select { touch-action: manipulation; }
+    
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.5; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
     ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: #262b3a; border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
@@ -101,7 +106,7 @@
     .bg-hor { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
     .bg-us { background: linear-gradient(135deg, #dc2626, #991b1b); }
 
-    /* TOP BÌNH LUẬN & SÔI NỔI (ROPHIM STYLE) */
+    /* TOP BÌNH LUẬN & SÔI NỔI */
     .community-feed-section { max-width: 1400px; margin: 0 auto 36px; padding: 0 20px; }
     .comm-top-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .top-cmt-card {
@@ -245,7 +250,7 @@
     .disclaimer-body { font-size: 0.88rem; color: #cbd5e1; text-align: left; line-height: 1.6; margin-bottom: 22px; background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border); }
     .btn-agree-disclaimer { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-    /* MODAL ONLINE */
+    /* MODAL ONLINE & BẢNG XẾP HẠNG THÊM VỊ TRÍ */
     .online-user-item { display: flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: var(--transition); }
     .online-user-item:hover { background: rgba(255, 255, 255, 0.08); }
     .online-user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #10b981; flex-shrink: 0; }
@@ -281,9 +286,9 @@
     .rank-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; transition: var(--transition); }
     .rank-item:hover { background: rgba(255,255,255,0.08); }
     .rank-medal { font-size: 1.25rem; width: 30px; text-align: center; font-weight: 800; }
-    .rank-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+    .rank-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); flex-shrink: 0;}
     .rank-name { font-weight: 700; font-size: 0.95rem; }
-    .rank-hours { font-size: 0.85rem; color: #38bdf8; font-weight: 700; margin-left: auto; }
+    .rank-hours { font-size: 0.85rem; color: #38bdf8; font-weight: 700; margin-left: auto; flex-shrink: 0; text-align: right;}
 
     /* MODAL PROFILE CÁ NHÂN */
     .profile-card { background: var(--surface); border: 1px solid var(--border); width: 100%; max-width: 480px; border-radius: 20px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.9); max-height: 85vh; overflow-y: auto; }
@@ -308,7 +313,7 @@
     .lib-tab { background: none; border: none; color: var(--text-muted); font-size: 1.05rem; font-weight: 800; cursor: pointer; padding-bottom: 4px; transition: var(--transition); }
     .lib-tab.active { color: #fff; border-bottom: 2.5px solid var(--primary); }
     
-    /* KHUNG CUỘN POSTER TỦ PHIM (GIỮ NGUYÊN FORM DỌC, KHÔNG BỊ ÉP DẸP) */
+    /* KHUNG CUỘN POSTER TỦ PHIM */
     .lib-content {
       padding: 16px; overflow-y: auto !important; flex: 1;
       display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -320,42 +325,24 @@
       transition: var(--transition); position: relative;
     }
     .lib-card-item:hover { transform: translateY(-4px); border-color: rgba(229, 9, 20, 0.5); }
-    .lib-card-poster {
-      position: relative; width: 100%; padding-top: 140%; /* Chuẩn tỷ lệ poster dọc */
-      overflow: hidden; background: #090a0f;
-    }
+    .lib-card-poster { position: relative; width: 100%; padding-top: 140%; overflow: hidden; background: #090a0f; }
     .lib-card-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .lib-badge-ep {
-      position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.8);
-      border: 1px solid rgba(56, 189, 248, 0.6); color: #38bdf8; font-size: 0.72rem;
-      font-weight: 800; padding: 2px 7px; border-radius: 5px; backdrop-filter: blur(4px);
-    }
-    .lib-badge-time {
-      position: absolute; bottom: 6px; left: 6px; background: rgba(229, 9, 20, 0.88);
-      color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 7px;
-      border-radius: 5px; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(4px);
-    }
-    .lib-badge-fav {
-      position: absolute; top: 6px; right: 6px; background: rgba(229, 9, 20, 0.85);
-      color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px;
-    }
+    .lib-badge-ep { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.8); border: 1px solid rgba(56, 189, 248, 0.6); color: #38bdf8; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; backdrop-filter: blur(4px); }
+    .lib-badge-time { position: absolute; bottom: 6px; left: 6px; background: rgba(229, 9, 20, 0.88); color: #fff; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(4px); }
+    .lib-badge-fav { position: absolute; top: 6px; right: 6px; background: rgba(229, 9, 20, 0.85); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
     .lib-card-info { padding: 9px 10px; display: flex; flex-direction: column; }
     .lib-card-name { font-weight: 700; font-size: 0.86rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lib-card-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    @media (max-width: 680px) {
-      .lib-content {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important; padding: 12px !important;
-      }
-    }
-    
-    .auth-card, .troll-card { background: var(--surface); width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; border: 1px solid var(--border);}
+    .auth-card, .troll-card { background: var(--surface); width: 100%; max-width: 420px; border-radius: 16px; padding: 24px; border: 1px solid var(--border); max-height: 85vh; overflow-y: auto;}
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; background: #090a0f; border: 1px solid var(--border); padding: 10px; border-radius: 8px; color: #fff; outline:none; font-family: inherit; }
     .toast-msg { position: fixed; bottom: 24px; right: 20px; background: var(--surface); border: 1px solid var(--primary); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 9999; display: none; gap: 8px; align-items: center;}
 
+    /* ========================================================
+       TỐI ƯU HIỂN THỊ DÀNH RIÊNG CHO ĐIỆN THOẠI (MOBILE RESPONSIVE)
+    ======================================================== */
     @media (max-width: 680px) {
       header { padding: 10px 12px; gap: 6px; }
       .brand span { display: none; }
@@ -371,129 +358,73 @@
       .hero-content { left: 16px; bottom: 20px; right: 16px; }
       .hero-title { font-size: 1.7rem; }
       .player-details-container { grid-template-columns: 1fr; }
-      .movie-grid, .lib-content, .related-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      
+      /* Cân chỉnh Grid Phim cho Mobile */
+      .movie-grid, .related-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .lib-content { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; padding: 12px !important; }
+      
       .comment-input-wrap img { display: none; }
       .pagination-bar { padding: 4px; } .page-btn { min-width: 34px; height: 34px; font-size: 0.82rem; }
       .poke-notification { left: 14px; right: 14px; max-width: none; top: 68px; }
       .comm-columns-wrap { grid-template-columns: 1fr; }
-      /* TỐI ƯU KHUNG PHÂN LOẠI CHO ĐIỆN THOẠI */
+      
+      /* Thể loại kéo ngang mượt hơn */
       .topics-section { padding: 0 14px; margin-bottom: 24px; }
-      .topics-scroll {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-        overflow: visible;
-        padding-bottom: 0;
-      }
-      .topic-card {
-        min-width: unset;
-        height: 52px;
-        padding: 8px 12px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 10px;
-        border-radius: 10px;
-      }
+      .topics-scroll { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow: visible; padding-bottom: 0; }
+      .topic-card { min-width: unset; height: 52px; padding: 8px 12px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; border-radius: 10px; }
       .topic-card i.topic-icon { font-size: 1.15rem; }
       .topic-card .topic-name { font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
-      .topic-card .topic-cta { display: none; } /* Ẩn chữ 'XEM NGAY >' trên điện thoại cho thoáng */
+      .topic-card .topic-cta { display: none; } 
+
+      /* Sửa lỗi giao diện Player Header trên mobile bị tràn */
+      .player-top-bar { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+      .player-tools { width: 100%; justify-content: space-between; }
+      .btn-tool { flex: 1; justify-content: center; padding: 8px; font-size: 0.8rem; }
+      
+      /* Cân đối lại padding các thẻ Modal */
+      .auth-card, .profile-card, .troll-card { padding: 16px; border-radius: 12px; }
+      
+      /* Lưới thống kê trong Profile */
+      .profile-stat-box { gap: 8px; }
+      .stat-pill { padding: 8px; }
+      .stat-pill .num { font-size: 1rem; }
+      .stat-pill .lbl { font-size: 0.7rem; }
+      
+      /* Box chat của người dùng */
+      .c-actions { gap: 10px; flex-wrap: wrap; }
     }
-    /* ========================================================
-       MODAL HỘP QUÀ CHỮA LÀNH (11 CÂU QUOTE)
-    ======================================================== */
-    .gift-modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.88);
-      backdrop-filter: blur(12px); z-index: 6000; display: none;
-      align-items: center; justify-content: center; padding: 20px;
-    }
-    .gift-card {
-      background: linear-gradient(145deg, #181c28, #11141e);
-      border: 1.5px solid rgba(245, 158, 11, 0.4);
-      width: 100%; max-width: 480px; border-radius: 20px; padding: 30px 24px;
-      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.95);
-      animation: popGift 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      position: relative;
-    }
-    @keyframes popGift {
-      from { transform: scale(0.85); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .gift-icon-wrap {
-      width: 72px; height: 72px; margin: 0 auto 16px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(229, 9, 20, 0.2));
-      border: 2px solid #f59e0b; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; color: #f59e0b;
-      animation: giftBounce 2s infinite ease-in-out;
-    }
-    @keyframes giftBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
+
+    /* MODAL HỘP QUÀ CHỮA LÀNH (11 CÂU QUOTE) */
+    .gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(12px); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .gift-card { background: linear-gradient(145deg, #181c28, #11141e); border: 1.5px solid rgba(245, 158, 11, 0.4); width: 100%; max-width: 480px; border-radius: 20px; padding: 30px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.95); animation: popGift 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
+    @keyframes popGift { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .gift-icon-wrap { width: 72px; height: 72px; margin: 0 auto 16px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(229, 9, 20, 0.2)); border: 2px solid #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #f59e0b; animation: giftBounce 2s infinite ease-in-out; }
+    @keyframes giftBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     .gift-title { font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
     .gift-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; }
-    .gift-quote-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px dashed rgba(245, 158, 11, 0.35);
-      border-radius: 14px; padding: 18px 16px; margin-bottom: 24px;
-      font-size: 0.95rem; font-style: italic; line-height: 1.65;
-      color: #fef08a; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-    }
+    .gift-quote-box { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 18px 16px; margin-bottom: 24px; font-size: 0.95rem; font-style: italic; line-height: 1.65; color: #fef08a; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
     .gift-actions { display: flex; flex-direction: column; gap: 10px; }
-    .btn-gift-close {
-      width: 100%; background: var(--primary); color: #fff; border: none;
-      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.92rem;
-      cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .btn-gift-close { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-gift-close:hover { background: var(--primary-hover); }
-    .btn-gift-mute {
-      background: none; border: none; color: var(--text-muted); font-size: 0.78rem;
-      cursor: pointer; padding: 6px; transition: 0.2s;
-    }
+    .btn-gift-mute { background: none; border: none; color: var(--text-muted); font-size: 0.78rem; cursor: pointer; padding: 6px; transition: 0.2s; }
     .btn-gift-mute:hover { color: #fff; text-decoration: underline; }
-    /* ========================================================
-       GIAO DIỆN HÒM THƯ (INBOX TIKTOK STYLE) & CHIA SẺ PHIM
-    ======================================================== */
-    .inbox-badge-count {
-      background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800;
-      padding: 1px 6px; border-radius: 50px; margin-left: 2px;
-      animation: pulse 1.5s infinite;
-    }
-    .inbox-item {
-      display: flex; gap: 12px; padding: 12px; background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
-      cursor: pointer; transition: var(--transition); position: relative;
-    }
+    
+    /* GIAO DIỆN HÒM THƯ & CHIA SẺ PHIM */
+    .inbox-badge-count { background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 1px 6px; border-radius: 50px; margin-left: 2px; animation: pulse 1.5s infinite; }
+    .inbox-item { display: flex; gap: 12px; padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: var(--transition); position: relative; }
     .inbox-item:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(229, 9, 20, 0.4); }
     .inbox-item.unread { border-left: 3.5px solid var(--primary); background: rgba(229, 9, 20, 0.06); }
     .inbox-item-poster { width: 55px; height: 75px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
     .inbox-item-info { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
     .inbox-item-sender { font-size: 0.82rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
     .inbox-item-movie { font-weight: 800; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 2px 0; }
-    .inbox-admin-msg {
-      font-size: 0.82rem; color: #fde047; font-style: italic; background: rgba(245, 158, 11, 0.1);
-      border: 1px dashed rgba(245, 158, 11, 0.3); padding: 4px 8px; border-radius: 6px; margin: 4px 0;
-    }
+    .inbox-admin-msg { font-size: 0.82rem; color: #fde047; font-style: italic; background: rgba(245, 158, 11, 0.1); border: 1px dashed rgba(245, 158, 11, 0.3); padding: 4px 8px; border-radius: 6px; margin: 4px 0; }
     .inbox-item-time { font-size: 0.72rem; color: var(--text-muted); }
-    .btn-share-target {
-      background: rgba(229, 9, 20, 0.15); color: #ff4d4d; border: 1px solid rgba(229, 9, 20, 0.4);
-      padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 700;
-      cursor: pointer; transition: 0.2s; white-space: nowrap;
-    }
+    .btn-share-target { background: rgba(229, 9, 20, 0.15); color: #ff4d4d; border: 1px solid rgba(229, 9, 20, 0.4); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .btn-share-target:hover { background: var(--primary); color: #fff; transform: scale(1.05); }
 
-    /* Pop-up thông báo khi có bạn gửi phim đến */
-    .share-popup-notice {
-      position: fixed; top: 75px; right: 20px; z-index: 999999;
-      background: rgba(18, 21, 30, 0.96); border: 2px solid #38bdf8; border-radius: 16px;
-      padding: 14px 18px; display: none; align-items: center; gap: 14px;
-      box-shadow: 0 12px 40px rgba(56, 189, 248, 0.4); backdrop-filter: blur(12px); max-width: 380px;
-      animation: slideInRight 0.3s ease;
-    }
-    @media (max-width: 680px) {
-      .share-popup-notice { left: 14px; right: 14px; max-width: none; top: 68px; }
-    }
+    .share-popup-notice { position: fixed; top: 75px; right: 20px; z-index: 999999; background: rgba(18, 21, 30, 0.96); border: 2px solid #38bdf8; border-radius: 16px; padding: 14px 18px; display: none; align-items: center; gap: 14px; box-shadow: 0 12px 40px rgba(56, 189, 248, 0.4); backdrop-filter: blur(12px); max-width: 380px; animation: slideInRight 0.3s ease; }
+    @media (max-width: 680px) { .share-popup-notice { left: 14px; right: 14px; max-width: none; top: 68px; } }
   </style>
 </head>
 <body>
@@ -559,6 +490,7 @@
         </div>
       </div>
 
+      <!-- ĐÃ BỔ SUNG CỘT VỊ TRÍ VÀO BẢNG THỐNG KÊ -->
       <div class="profile-stat-box">
         <div class="stat-pill">
           <div class="num" id="statWatchTime">0h 0p</div>
@@ -567,6 +499,10 @@
         <div class="stat-pill">
           <div class="num" id="statFavoritesCount">0</div>
           <div class="lbl">Phim trong Tủ</div>
+        </div>
+        <div class="stat-pill" style="grid-column: 1 / -1;">
+          <div class="num" id="statLocation" style="font-size: 0.9rem; color: #f59e0b;">Đang lấy vị trí...</div>
+          <div class="lbl">Vị trí & Nhà mạng</div>
         </div>
       </div>
 
@@ -588,9 +524,9 @@
 
       <div class="form-group">
         <label style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Ảnh Đại Diện (Từ máy / Kho sẵn):</span>
+          <span>Ảnh Đại Diện:</span>
           <button type="button" class="btn-tool" style="padding:2px 8px; font-size:0.75rem;" onclick="document.getElementById('avatarFileInput').click()">
-            <i class="fa-solid fa-upload"></i> Chọn file ảnh từ máy
+            <i class="fa-solid fa-upload"></i> Chọn file ảnh
           </button>
         </label>
         <div class="avatar-presets" id="avatarPresetsWrap"></div>
@@ -633,6 +569,7 @@
       
       <p id="publicModalBio" style="font-size: 0.88rem; color: #38bdf8; font-style: italic; margin-bottom: 16px;">"Mọt phim chính hiệu 🍿"</p>
 
+      <!-- BỔ SUNG CỘT VỊ TRÍ KHI SOI HỒ SƠ -->
       <div class="profile-stat-box" style="margin-bottom: 20px;">
         <div class="stat-pill">
           <div class="num" id="publicModalWatchTime">0h 0p</div>
@@ -641,6 +578,10 @@
         <div class="stat-pill">
           <div class="num" id="publicModalStatus">🟢 Online</div>
           <div class="lbl">Trạng thái</div>
+        </div>
+        <div class="stat-pill" style="grid-column: 1 / -1;">
+          <div class="num" id="publicModalLocation" style="font-size: 0.9rem; color: #f59e0b;">Đang tải...</div>
+          <div class="lbl">Vị trí & Mạng truy cập</div>
         </div>
       </div>
 
@@ -718,7 +659,6 @@
         <i class="fa-solid fa-bookmark"></i> <span>Tủ Phim</span>
       </button>
 
-      <!-- NÚT HÒM THƯ (CÓ CHẤM ĐỎ BÁO TIN MỚI) -->
       <button class="btn-action-top" id="btnInbox" onclick="openInboxModal()" title="Hòm Thư Chia Sẻ">
         <i class="fa-solid fa-envelope"></i> <span>Hòm Thư</span>
         <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
@@ -805,14 +745,12 @@
   <div class="community-feed-section">
     <h3 class="topics-header" style="color: #f59e0b;"><i class="fa-solid fa-comments"></i> TOP BÌNH LUẬN</h3>
     
-    <!-- 4 THẺ BÌNH LUẬN NHIỀU LIKE NHẤT (REAL DATA) -->
     <div class="comm-top-row" id="topCommentsRow">
       <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 18px;">
         <i class="fa-solid fa-spinner fa-spin"></i> Đang tải bình luận thật...
       </div>
     </div>
 
-    <!-- 3 CỘT: SÔI NỔI | YÊU THÍCH | BÌNH LUẬN MỚI THẬT TỪ FIREBASE -->
     <div class="comm-columns-wrap">
       <div class="comm-col">
         <div class="comm-col-title hot"><i class="fa-solid fa-fire"></i> SÔI NỔI NHẤT</div>
@@ -866,9 +804,9 @@
             <div class="movie-metadata-header">
               <h2 class="movie-metadata-title" id="metaTitle">Tên Phim</h2>
               <button class="btn-fav" id="btnToggleFav" onclick="toggleFavorite()"><i class="fa-regular fa-heart" id="favIcon"></i> <span id="favText">Yêu Thích</span></button>
-<button class="btn-fav" style="background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); margin-left:8px;" onclick="openShareModal()">
-  <i class="fa-solid fa-paper-plane"></i> Gửi Bạn
-</button>
+              <button class="btn-fav" style="background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); margin-left:8px;" onclick="openShareModal()">
+                <i class="fa-solid fa-paper-plane"></i> Gửi Bạn
+              </button>
             </div>
             <div>
               <span class="meta-tag" style="background:var(--primary);" id="metaYear">2026</span>
@@ -929,7 +867,6 @@
         <button class="btn-tool" onclick="document.getElementById('shareModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Khung nhắn tin: Chỉ hiện riêng cho Admin chunha@phimnha.vn -->
       <div id="adminMsgBox" style="display:none; margin-bottom:14px;">
         <label style="font-size:0.82rem; font-weight:700; color:#f59e0b; display:block; margin-bottom:4px;">
           👑 Lời nhắn từ Admin (Tùy chọn):
@@ -942,7 +879,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: HÒM THƯ (INBOX TIKTOK STYLE) -->
+  <!-- MODAL 2: HÒM THƯ -->
   <div class="auth-modal" id="inboxModal">
     <div class="auth-card" style="max-width: 480px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
@@ -956,6 +893,7 @@
       </div>
     </div>
   </div>
+
   <!-- TROLL MODAL -->
   <div class="troll-modal" id="trollModal">
     <div class="troll-card">
@@ -1007,7 +945,7 @@
 
   <div class="toast-msg" id="toastMsg"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span id="toastContent"></span></div>
 
- <!-- ==================== HỆ THỐNG JAVASCRIPT HOÀN CHỈNH ==================== -->
+  <!-- ==================== HỆ THỐNG JAVASCRIPT HOÀN CHỈNH ==================== -->
   <script>
     const firebaseConfig = { apiKey: "AIzaSyCnOlja6uMcv5N93bT2soO3fnjZscSlVh8", authDomain: "web-phim-chill.firebaseapp.com", projectId: "web-phim-chill" };
     firebase.initializeApp(firebaseConfig);
@@ -1025,6 +963,26 @@
     let currentPage = 1; 
     let totalPages = 50;
     const defaultAvatar = "https://api.dicebear.com/7.x/bottts/svg?seed=Felix";
+
+    // --- LOGIC VỊ TRÍ & NHÀ MẠNG ---
+    let myLocationData = { city: "Đang dò tìm...", org: "---" };
+    
+    async function fetchMyLocationInfo() {
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        const data = await res.json();
+        if (data && data.city) {
+          myLocationData.city = `${data.city}, ${data.country_code || 'VN'}`;
+          myLocationData.org = data.org || "Không xác định";
+        } else {
+          myLocationData.city = "Trái Đất";
+        }
+      } catch (e) {
+        myLocationData.city = "Hệ Mặt Trời";
+      }
+    }
+    // Lấy vị trí ngay khi mở web
+    fetchMyLocationInfo();
 
     const presetAvatarsList = [
       "https://api.dicebear.com/7.x/bottts/svg?seed=Felix",
@@ -1332,6 +1290,11 @@
           const mins = totalMin % 60;
           document.getElementById('statWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           document.getElementById('inputUserBio').value = data.bio || '';
+          
+          // Bật hiển thị Vị trí 
+          document.getElementById('statLocation').innerText = (data.locationInfo && data.locationInfo.city) 
+              ? `${data.locationInfo.city} (${data.locationInfo.org})` 
+              : `${myLocationData.city} (${myLocationData.org})`;
         }
         const favSnap = await db.collection('users').doc(currentUser.uid).collection('favorites').get();
         document.getElementById('statFavoritesCount').innerText = favSnap.size;
@@ -1356,6 +1319,7 @@
       document.getElementById('publicModalName').innerText = targetName || 'Người dùng';
       document.getElementById('publicModalBio').innerText = "Đang tải thông tin...";
       document.getElementById('publicModalWatchTime').innerText = "...";
+      document.getElementById('publicModalLocation').innerText = "Đang tải...";
       document.getElementById('publicModalStatus').innerText = "🟢 Trực tuyến";
 
       const btnPoke = document.getElementById('btnPublicPokeAction');
@@ -1373,9 +1337,17 @@
           document.getElementById('publicModalWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           document.getElementById('publicModalBio').innerText = data.bio ? `"${data.bio}"` : `"Mọt phim chính hiệu 🍿"`;
           if (data.avatar) document.getElementById('publicModalAvatar').src = data.avatar;
+          
+          // Bổ sung Vị trí từ db vào Modal soi thông tin
+          if (data.locationInfo && data.locationInfo.city) {
+            document.getElementById('publicModalLocation').innerText = `${data.locationInfo.city} - ${data.locationInfo.org}`;
+          } else {
+            document.getElementById('publicModalLocation').innerText = "Ẩn danh";
+          }
         } else {
           document.getElementById('publicModalWatchTime').innerText = "0 phút";
           document.getElementById('publicModalBio').innerText = `"Mọt phim chính hiệu 🍿"`;
+          document.getElementById('publicModalLocation').innerText = "Ẩn danh";
         }
       } catch(e) {}
     }
@@ -1693,7 +1665,8 @@
             name: getMyName(),
             avatar: getMyAvatar(),
             watchMinutes: firebase.firestore.FieldValue.increment(0.5),
-            lastUpdated: getSyncedNow()
+            lastUpdated: getSyncedNow(),
+            locationInfo: myLocationData // LƯU VỊ TRÍ VÀO STATS
           }, { merge: true }).catch(() => {});
         }
       }, 30000);
@@ -1723,6 +1696,11 @@
           const mins = totalMin % 60;
           const timeText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           const medal = rank <= 3 ? medals[rank - 1] : `#${rank}`;
+          
+          // BỔ SUNG THÔNG TIN VỊ TRÍ (NẾU CÓ)
+          const locHtml = (u.locationInfo && u.locationInfo.city) 
+            ? `<div style="font-size:0.75rem; color:#f59e0b;"><i class="fa-solid fa-location-dot"></i> ${u.locationInfo.city}</div>` 
+            : '';
 
           html += `
             <div class="rank-item" onclick="viewUserProfile('${targetUid}', '${u.name}', '${u.avatar || defaultAvatar}')" title="Bấm để xem trang cá nhân">
@@ -1730,7 +1708,8 @@
               <img src="${u.avatar || defaultAvatar}" class="rank-avatar">
               <div style="flex:1; overflow:hidden;">
                 <div class="rank-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.name}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${u.bio ? u.bio : 'Mọt phim chân chính'}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.bio ? u.bio : 'Mọt phim chân chính'}</div>
+                ${locHtml}
               </div>
               <div class="rank-hours"><i class="fa-regular fa-clock"></i> ${timeText}</div>
             </div>
@@ -1756,7 +1735,8 @@
         avatar: getMyAvatar(),
         isMember: !!currentUser,
         status: isWatching ? `🎬 Đang xem: ${isWatching}` : '🟢 Đang lướt web',
-        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+        locationInfo: myLocationData // LƯU VỊ TRÍ KHI ONLINE
       }, { merge: true }).catch(() => {});
     }
 
@@ -2060,7 +2040,7 @@
     // ========================================================
     // QUẢN LÝ TÀI KHOẢN & ĐĂNG NHẬP
     // ========================================================
- auth.onAuthStateChanged(async user => {
+   auth.onAuthStateChanged(async user => {
       currentUser = user;
       if (user) {
         const localAvt = localStorage.getItem('phimnha_avatar_' + user.uid);
@@ -2076,7 +2056,7 @@
       renderAuthUI(user);
       updateOnlinePresence();
       initPokeListener();
-      initInboxListener(); // <--- KÍCH HOẠT ĐỒNG BỘ HÒM THƯ CHO TÀI KHOẢN ĐĂNG NHẬP
+      initInboxListener();
       if (document.getElementById('playerModal').style.display === 'flex') updateCommentInputUI();
     });
 
@@ -2201,7 +2181,7 @@
       } catch (e) {}
     }
 
- let currentActiveTopic = null; // Lưu thể loại đang chọn để chuyển trang
+ let currentActiveTopic = null; 
 
     async function filterByTopic(topicSlug, topicTitle, page = 1) {
       currentActiveTopic = { slug: topicSlug, title: topicTitle };
