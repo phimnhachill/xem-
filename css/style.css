@@ -975,7 +975,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   100% { opacity: 0.9; transform: translate3d(8px, 4px, 0) scale(1.25); filter: brightness(2.2); }
 }
 
-/* Layer chữ bay 3D trước/sau thân Ngọc Hoàng */
+/* Layer chữ bay 3D trước/sau thân Ngọc Hoàng — CHỮ TRẦN (bare luminous calligraphy, không pill/hộp) */
 .jade-orbit-back, .jade-orbit-front {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
 }
@@ -983,20 +983,71 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 .jade-orbit-front { z-index: 4; }
 .jade-orbit-token {
   position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity;
-  padding: 4px 11px; border-radius: 999px;
-  font-size: clamp(0.76rem, 2.8vw, 0.94rem); font-weight: 800; letter-spacing: 0.04em;
-  color: #ffea94; background: rgba(12, 8, 10, 0.72);
-  border: 1px solid rgba(229, 72, 77, 0.72);
-  text-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
-  box-shadow: 0 0 14px rgba(229, 72, 77, 0.35);
+  font-family: 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', Georgia, serif;
+  font-size: clamp(1rem, 3.8vw, 1.38rem); font-weight: 900; letter-spacing: 0.03em; line-height: 1.2;
+  color: #fffdf5;
+  text-shadow:
+    0 0 6px rgba(255, 253, 245, 0.85),
+    0 0 14px rgba(255, 209, 102, 0.9),
+    0 2px 22px rgba(229, 72, 77, 0.72);
+}
+.jade-orbit-token.is-keyword {
+  font-size: clamp(1.16rem, 4.4vw, 1.62rem);
+  color: #ffea94;
+  text-shadow:
+    0 0 8px rgba(255, 234, 148, 0.95),
+    0 0 18px rgba(255, 159, 28, 0.92),
+    0 2px 26px rgba(229, 72, 77, 0.9);
 }
 .jade-orbit-token.is-back {
-  color: rgba(255, 234, 148, 0.75); border-color: rgba(255, 209, 102, 0.35);
-  box-shadow: none;
+  color: #b8a47e;
+  text-shadow: 0 0 8px rgba(184, 164, 126, 0.35);
 }
 .jade-orbit-token.is-burning {
-  color: #ffffff; background: rgba(255, 209, 102, 0.35);
-  border-color: #ffffff; text-shadow: 0 0 16px #ffffff, 0 0 26px #ffd166;
+  color: #ffffff;
+  text-shadow: 0 0 12px #ffffff, 0 0 24px #ffd166, 0 0 36px #e5484d;
+}
+.jade-orbit-token::after {
+  content: ''; position: absolute; left: -12%; right: -12%; bottom: -2px; height: 1.5px;
+  background: linear-gradient(90deg, transparent, #ffea94 35%, #e5484d 68%, transparent);
+  opacity: 0; transform: scaleX(0); transform-origin: left center;
+  pointer-events: none;
+}
+.jade-orbit-token.is-launching::after {
+  animation: jadeAirSlash 0.42s ease-out forwards;
+}
+@keyframes jadeAirSlash {
+  0% { opacity: 0.95; transform: scaleX(0.15) translateX(-15%); }
+  45% { opacity: 1; transform: scaleX(1.1) translateX(0); }
+  100% { opacity: 0; transform: scaleX(1.25) translateX(18%); }
+}
+
+/* Tầng 3: Pháp Ấn Chữ Dọc Đối Xứng (flex-direction: column, không dùng writing-mode) */
+.jade-vertical-stamp {
+  position: fixed; z-index: 5; pointer-events: none;
+  display: flex; align-items: stretch; gap: 10px;
+  font-family: 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', Georgia, serif;
+  font-size: clamp(1.18rem, 4.4vw, 1.72rem); font-weight: 900; letter-spacing: 0.04em;
+  color: #fffdf5;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.85), 0 0 22px rgba(229, 72, 77, 0.8);
+  animation: jadeVerticalStampLife 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.jade-vertical-stamp.is-left { left: max(14px, 4vw); top: 14vh; flex-direction: row; }
+.jade-vertical-stamp.is-right { right: max(14px, 4vw); bottom: 22vh; flex-direction: row-reverse; }
+.jade-stamp-inkbar {
+  width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #e5484d 20%, #e5484d 80%, transparent);
+  box-shadow: 0 0 10px rgba(229, 72, 77, 0.85);
+}
+.jade-stamp-col {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  line-height: 1.15;
+}
+@keyframes jadeVerticalStampLife {
+  0% { opacity: 0; transform: scale(1.4); }
+  22% { opacity: 0.88; transform: scale(1); }
+  75% { opacity: 0.85; transform: scale(0.98); }
+  100% { opacity: 0; transform: scale(0.92) translateY(-8px); }
 }
 
 /* Phụ đề Thiên Đạo Pháp Ngôn */
