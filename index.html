@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
@@ -216,144 +216,154 @@
     </div>
   </div>
 
-  <!-- HEADER -->
+  <!-- HEADER TỐI GIẢN -->
   <header>
-    <a href="#" class="brand" onclick="location.reload()"><i class="fa-solid fa-play"></i> <span>PHIM NHÀ</span></a>
-    
+    <a href="#" class="brand" onclick="dockGoHome(event)" aria-label="Phim Nhà">
+      <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2.5" y="4" width="19" height="16" rx="3"></rect>
+        <path d="M10 9.5l5 2.5-5 2.5v-5z" fill="currentColor" stroke="none"></path>
+      </svg>
+      <span>PHIM NHÀ</span>
+    </a>
+
     <div class="search-box" id="searchBoxContainer">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" id="liveSearchInput" placeholder="Tìm kiếm phim...">
-      <i class="fa-solid fa-xmark search-clear-btn" id="searchClearBtn" onclick="clearSearchInput(event)"></i>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input type="text" id="liveSearchInput" placeholder="Tìm kiếm phim..." autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput(event)" aria-label="Xóa từ khóa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
       <div class="search-results-dropdown" id="searchResultsDropdown"></div>
     </div>
-    
-   <div class="header-actions">
-      <button class="btn-action-top" onclick="openLeaderboard()" title="Bảng xếp hạng cày phim">
-        <i class="fa-solid fa-trophy" style="color:#eab308;"></i> <span>BXH</span>
+
+    <div class="header-actions">
+      <button type="button" class="online-badge" onclick="showOnlineUsersModal()" title="Xem ai đang online">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="online-label">Online</span>
+        <strong id="onlineCountText">1</strong>
       </button>
 
-      <button class="btn-action-top" id="btnLibrary" onclick="openLibraryModal()" style="display:none;">
-        <i class="fa-solid fa-bookmark"></i> <span>Tủ Phim</span>
+      <button type="button" class="btn-icon-top" onclick="openRandomMovie()" title="Chọn phim ngẫu nhiên" aria-label="Chọn phim ngẫu nhiên">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 3h5v5"></path>
+          <path d="M4 20 21 3"></path>
+          <path d="M21 16v5h-5"></path>
+          <path d="m15 15 6 6"></path>
+          <path d="M4 4l5 5"></path>
+        </svg>
       </button>
-
-      <button class="btn-action-top" id="btnInbox" onclick="openInboxModal()" title="Hòm Thư Chia Sẻ">
-        <i class="fa-solid fa-envelope"></i> <span>Hòm Thư</span>
-        <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
-      </button>
-      
-      <div class="online-badge" onclick="showOnlineUsersModal()" title="Bấm để xem ai đang online">
-        <div class="dot"></div>
-        <span>Online: </span><strong id="onlineCountText">1</strong>
-      </div>
-
-      <div id="authContainer"><button class="btn-auth" onclick="document.getElementById('authModal').style.display='flex'"><i class="fa-regular fa-user"></i></button></div>
     </div>
   </header>
 
-  <!-- HERO BANNER TỰ ĐỘNG CHUYỂN PHIM -->
-  <div class="hero-container">
+  <!-- HERO BANNER GỌN — ƯU TIÊN PHIM ĐANG XEM DỞ -->
+  <section class="hero-container">
     <div class="hero-backdrop" id="heroBackdrop"></div>
     <div class="hero-vignette"></div>
     <div class="hero-content">
-      <div class="hero-badges"><span class="badge-tag red">THỊNH HÀNH</span><span class="badge-tag" id="heroYear">2026</span></div>
+      <div class="hero-badges">
+        <span class="badge-tag accent" id="heroBadgeLabel">THỊNH HÀNH</span>
+        <span class="badge-tag" id="heroYear">2026</span>
+      </div>
       <h1 class="hero-title" id="heroTitle">Đang cập nhật phim...</h1>
-      <p class="hero-desc" id="heroDesc">Xem phim chất lượng cao, hình ảnh sắc nét, tốc độ truyền tải cực nhanh không quảng cáo rác.</p>
-      <button class="btn-hero-play" id="btnHeroPlay"><i class="fa-solid fa-play"></i> Xem Ngay</button>
+      <p class="hero-desc" id="heroDesc">Xem phim chất lượng cao, hình ảnh sắc nét, dịu mắt khi xem khuya.</p>
+      <button type="button" class="btn-hero-play" id="btnHeroPlay">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l10.5-6.5L8 5.5z"></path>
+        </svg>
+        <span id="heroPlayText">Xem Ngay</span>
+      </button>
     </div>
-  </div>
+  </section>
 
-  <!-- PHẦN 1: BẠN ĐANG QUAN TÂM GÌ? -->
-  <div class="topics-section">
-    <h3 class="topics-header">Bạn đang quan tâm gì?</h3>
+  <!-- KỆ VUỐT NGANG: XEM TIẾP (ẨN NẾU RỖNG) -->
+  <section class="shelf-section" id="continueShelf" style="display:none;">
+    <div class="shelf-header">
+      <h2 class="shelf-title">Xem tiếp</h2>
+    </div>
+    <div class="shelf-scroll" id="continueShelfList"></div>
+  </section>
+
+  <!-- KỆ VUỐT NGANG: YÊU THÍCH (ẨN NẾU RỖNG) -->
+  <section class="shelf-section" id="favoritesShelf" style="display:none;">
+    <div class="shelf-header">
+      <h2 class="shelf-title">Yêu thích</h2>
+    </div>
+    <div class="shelf-scroll" id="favoritesShelfList"></div>
+  </section>
+
+  <!-- KHÁM PHÁ NHANH THEO CHỦ ĐỀ -->
+  <section class="topics-section">
+    <h3 class="topics-header">Khám phá nhanh</h3>
     <div class="topics-scroll">
-      <div class="topic-card bg-4k" onclick="filterByTopic('4k', 'Phim Chuẩn 4K')">
-        <i class="fa-solid fa-fire topic-icon"></i>
-        <div>
-          <div class="topic-name">Phim 4K</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-cinema" onclick="filterByTopic('chieu-rap', 'Phim Chiếu Rạp')">
-        <i class="fa-solid fa-ticket topic-icon"></i>
-        <div>
-          <div class="topic-name">Chiếu Rạp</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-kr" onclick="filterByTopic('han-quoc', 'Phim Hàn Quốc')">
-        <i class="fa-solid fa-heart topic-icon"></i>
-        <div>
-          <div class="topic-name">Hàn Quốc</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-hist" onclick="filterByTopic('co-trang', 'Phim Cổ Trang')">
-        <i class="fa-solid fa-crown topic-icon"></i>
-        <div>
-          <div class="topic-name">Cổ Trang</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-ani" onclick="filterByTopic('hoat-hinh', 'Phim Hoạt Hình')">
-        <i class="fa-solid fa-paw topic-icon"></i>
-        <div>
-          <div class="topic-name">Hoạt Hình</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-hor" onclick="filterByTopic('kinh-di', 'Phim Kinh Dị')">
-        <i class="fa-solid fa-ghost topic-icon"></i>
-        <div>
-          <div class="topic-name">Kinh Dị</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
-      <div class="topic-card bg-us" onclick="filterByTopic('au-my', 'Phim Âu Mỹ')">
-        <i class="fa-solid fa-globe topic-icon"></i>
-        <div>
-          <div class="topic-name">Âu Mỹ</div>
-          <div class="topic-cta">XEM NGAY &gt;</div>
-        </div>
-      </div>
+      <button type="button" class="topic-card" onclick="filterByTopic('4k', 'Phim Chuẩn 4K')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><path d="M9 9v6M6 12h3M14 9v6m0-3 4-3m-4 3 4 3"></path></svg>
+        <span class="topic-name">Phim 4K</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('chieu-rap', 'Phim Chiếu Rạp')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M13 5v2M13 17v2M13 11v2"></path></svg>
+        <span class="topic-name">Chiếu Rạp</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('han-quoc', 'Phim Hàn Quốc')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+        <span class="topic-name">Hàn Quốc</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('co-trang', 'Phim Cổ Trang')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"></path><path d="M5 20h14"></path></svg>
+        <span class="topic-name">Cổ Trang</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('hoat-hinh', 'Phim Hoạt Hình')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01M15 9h.01"></path></svg>
+        <span class="topic-name">Hoạt Hình</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('kinh-di', 'Phim Kinh Dị')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path></svg>
+        <span class="topic-name">Kinh Dị</span>
+      </button>
+      <button type="button" class="topic-card" onclick="filterByTopic('au-my', 'Phim Âu Mỹ')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+        <span class="topic-name">Âu Mỹ</span>
+      </button>
     </div>
-  </div>
+  </section>
 
-  <!-- PHẦN 2: BÌNH LUẬN THẬT TỪ FIREBASE -->
-  <div class="community-feed-section">
-    <h3 class="topics-header" style="color: #f59e0b;"><i class="fa-solid fa-comments"></i> TOP BÌNH LUẬN</h3>
-    
+  <!-- LƯỚI PHIM & PHÂN TRANG -->
+  <section class="section-wrap" id="moviesSection">
+    <div class="section-header"><h2 class="section-title" id="sectionMainTitle">Danh Sách Phim Mới</h2></div>
+    <div class="movie-grid" id="mainMovieGrid"></div>
+    <div class="pagination-wrapper"><div class="pagination-bar" id="paginationBar"></div></div>
+  </section>
+
+  <!-- GÓC CỘNG ĐỒNG (ĐẶT GỌN Ở CUỐI TRANG THEO HƯỚNG SOLO-FIRST) -->
+  <section class="community-feed-section">
+    <h3 class="topics-header">Top bình luận &amp; nổi bật</h3>
+
     <div class="comm-top-row" id="topCommentsRow">
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 18px;">
-        <i class="fa-solid fa-spinner fa-spin"></i> Đang tải bình luận thật...
-      </div>
+      <div class="comm-loading">Đang tải bình luận...</div>
     </div>
 
     <div class="comm-columns-wrap">
       <div class="comm-col">
-        <div class="comm-col-title hot"><i class="fa-solid fa-fire"></i> SÔI NỔI NHẤT</div>
+        <div class="comm-col-title">Sôi nổi nhất</div>
         <div class="comm-list-items" id="hotMoviesList"></div>
       </div>
-      
+
       <div class="comm-col">
-        <div class="comm-col-title fav"><i class="fa-solid fa-heart"></i> YÊU THÍCH NHẤT</div>
+        <div class="comm-col-title">Yêu thích nhất</div>
         <div class="comm-list-items" id="favMoviesList"></div>
       </div>
 
       <div class="comm-col">
-        <div class="comm-col-title new"><i class="fa-solid fa-bolt"></i> BÌNH LUẬN MỚI</div>
+        <div class="comm-col-title">Bình luận mới</div>
         <div class="comm-list-items" id="recentCommunityComments">
-          <p style="font-size:0.8rem; color:var(--text-muted); padding:8px;">Đang nạp dữ liệu...</p>
+          <p class="comm-loading">Đang nạp dữ liệu...</p>
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- LƯỚI PHIM & PHÂN TRANG -->
-  <div class="section-wrap" id="moviesSection">
-    <div class="section-header"><h2 class="section-title" id="sectionMainTitle">Danh Sách Phim Mới</h2></div>
-    <div class="movie-grid" id="mainMovieGrid"></div>
-    <div class="pagination-wrapper"><div class="pagination-bar" id="paginationBar"></div></div>
-  </div>
+  </section>
 
   <!-- PLAYER MODAL -->
   <div class="player-modal" id="playerModal">
@@ -448,7 +458,7 @@
         <label style="font-size:0.82rem; font-weight:700; color:#f59e0b; display:block; margin-bottom:4px;">
           👑 Lời nhắn từ Admin (Tùy chọn):
         </label>
-        <input type="text" id="adminCustomMsg" placeholder="Ví dụ: Phim này cuốn lắm, cày ngay nha bạn hiền..." maxlength="100" style="width:100%; background:#090a0f; border:1px solid rgba(245,158,11,0.4); padding:9px 12px; border-radius:8px; color:#fff; outline:none; font-size:0.85rem;">
+        <input type="text" id="adminCustomMsg" placeholder="Ví dụ: Phim này cuốn lắm, cày ngay nha bạn hiền..." maxlength="100" style="width:100%; background:#090a0f; border:1px solid rgba(245,158,11,0.4); padding:9px 12px; border-radius:8px; color:#fff; outline:none;">
       </div>
 
       <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Chọn người nhận đang online:</div>
@@ -520,12 +530,83 @@
     </div>
   </div>
 
+  <!-- SHEET CÁ NHÂN (DI CHUYỂN TRỰC TIẾP HOOK GỐC, KHÔNG NHÂN ĐÔI ID) -->
+  <div class="account-sheet-overlay" id="accountSheet" onclick="if(event.target === this) closeAccountSheet()">
+    <div class="account-sheet-card" role="dialog" aria-modal="true" aria-label="Cá nhân">
+      <div class="account-sheet-handle" aria-hidden="true"></div>
+      <div class="account-sheet-head">
+        <h3>Cá nhân</h3>
+        <button type="button" class="btn-tool" onclick="closeAccountSheet()" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="account-profile-row">
+        <div id="authContainer">
+          <button type="button" class="btn-auth" onclick="closeAccountSheet(); document.getElementById('authModal').style.display='flex'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
+            Đăng nhập
+          </button>
+        </div>
+      </div>
+
+      <div class="account-menu-list">
+        <button type="button" class="account-menu-item" id="btnLibrary" onclick="closeAccountSheet(); openLibraryModal()" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+          <span>Tủ Phim</span>
+        </button>
+
+        <button type="button" class="account-menu-item" id="btnInbox" onclick="closeAccountSheet(); openInboxModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+          <span>Hòm Thư</span>
+          <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
+        </button>
+
+        <button type="button" class="account-menu-item" onclick="closeAccountSheet(); openLeaderboard()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+          <span>Bảng xếp hạng</span>
+        </button>
+
+        <button type="button" class="account-menu-item" onclick="closeAccountSheet(); showOnlineUsersModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span>Người đang online</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING DOCK 4 MỤC -->
+  <nav class="bottom-dock" id="bottomDock" aria-label="Điều hướng chính">
+    <button type="button" class="dock-item active" id="dockHome" onclick="dockGoHome(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+      <span>Trang chủ</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dockSearch" onclick="dockToggleSearch()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span>Tìm kiếm</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dockLibrary" onclick="dockOpenLibrary()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+      <span>Tủ phim</span>
+    </button>
+
+    <button type="button" class="dock-item" id="dockAccount" onclick="dockToggleAccount()">
+      <span class="dock-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
+        <span class="dock-unread-dot" id="dockAccountDot" style="display:none;" aria-hidden="true"></span>
+      </span>
+      <span>Cá nhân</span>
+    </button>
+  </nav>
+
   <div class="toast-msg" id="toastMsg"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span id="toastContent"></span></div>
 
   <script src="js/config.js?v=2"></script>
   <script src="js/utils.js?v=1"></script>
   <script src="js/firebase-sync.js?v=1"></script>
   <script src="js/player.js?v=3"></script>
-  <script src="js/ui-home.js?v=1"></script>
+  <script src="js/ui-home.js?v=2"></script>
 </body>
 </html>
