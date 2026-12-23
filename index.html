@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="theme-xmas">
 
@@ -694,13 +694,17 @@
   </div>
 
   <!-- MODAL 3: HÒM THƯ ĐIỀU ƯỚC NOEL (CHỈ ADMIN) -->
-  <div class="auth-modal" id="santaWishesModal" style="z-index: 4300;">
-    <div class="auth-card online-users-card" style="max-width: 500px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0;">
+  <div class="auth-modal" id="santaWishesModal" style="z-index: 4350;">
+    <div class="auth-card online-users-card" style="max-width: 520px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0;">
         <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
           <i class="fa-solid fa-envelope-open-text" style="color:var(--accent);"></i> Hòm Thư Điều Ước Noel
         </h3>
-        <button type="button" class="btn-tool" onclick="document.getElementById('santaWishesModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="btn-tool" onclick="document.getElementById('santaWishesModal').style.display='none'" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="auth-tabs" style="margin-bottom: 12px; flex-shrink: 0;" role="tablist">
+        <button type="button" class="auth-tab active" id="wishTabAll" role="tab" onclick="setSantaWishFilter('all')">Tất cả</button>
+        <button type="button" class="auth-tab" id="wishTabUnread" role="tab" onclick="setSantaWishFilter('unread')">Chưa đọc</button>
       </div>
       <div id="santaWishesListContent" class="online-users-scroll">
         <p style="text-align:center; padding:20px; color:var(--text-muted);">Đang tải điều ước...</p>
@@ -836,8 +840,8 @@
 
   <script src="js/config.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/poke-fx.js?v=2"></script>
-  <script src="js/firebase-sync.js?v=5"></script>
+  <script src="js/poke-fx.js?v=3"></script>
+  <script src="js/firebase-sync.js?v=6"></script>
   <script src="js/player.js?v=4"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

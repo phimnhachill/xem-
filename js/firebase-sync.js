@@ -1195,13 +1195,21 @@
     }
 
     // ========================================================
-    // HÒM THƯ ĐIỀU ƯỚC NOEL (GỬI TỪ THIỆP & CHỈ ADMIN ĐỌC/QUẢN LÝ)
+    // HÒM THƯ ĐIỀU ƯỚC NOEL (GỬI TỪ THIỆP & CHỈ ADMIN ĐỌC/QUẢN LÝ REALTIME)
     // ========================================================
     window.submitSantaWish = async function ({ fromName, wishText }) {
-      if (!currentUser) throw new Error('Chưa có phiên truy cập');
+      if (!currentUser || !currentUser.uid) {
+        const err = new Error('Phiên truy cập chưa sẵn sàng. Hãy chờ vài giây rồi thử lại!');
+        err.code = 'auth/not-ready';
+        throw err;
+      }
       const cleanName = String(fromName || getMyName() || 'Khách Noel').trim().slice(0, 60);
       const cleanWish = String(wishText || '').trim().slice(0, 300);
-      if (!cleanWish) throw new Error('Nội dung điều ước trống');
+      if (!cleanWish) {
+        const err = new Error('Nội dung điều ước không được để trống!');
+        err.code = 'invalid-argument';
+        throw err;
+      }
 
       await db.collection('santa_wishes').add({
         fromUid: currentUser.uid,
@@ -1214,7 +1222,29 @@
 
     let unsubscribeSantaWishes = null;
     let currentSantaWishesList = [];
+    let santaWishesLoaded = false;
+    let santaWishesError = null;
+    let currentSantaWishFilter = 'all';
+    let isInitialWishLoad = true;
     let isSantaWishesDelegationBound = false;
+    let pendingDeleteWishId = null;
+    let pendingDeleteWishTimer = null;
+
+    function syncAdminWishDot(unreadCount) {
+      const badge = document.getElementById('santaWishUnreadBadge');
+      if (badge) {
+        badge.innerText = unreadCount;
+        badge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+      }
+      const dockDot = document.getElementById('dockAccountDot');
+      if (dockDot && unreadCount > 0) {
+        dockDot.style.display = 'block';
+      }
+      const avatarDot = document.getElementById('adminAvatarWishDot');
+      if (avatarDot) {
+        avatarDot.style.display = unreadCount > 0 ? 'block' : 'none';
+      }
+    }
 
     function clearAdminWishState() {
       if (unsubscribeSantaWishes) {
@@ -1222,11 +1252,15 @@
         unsubscribeSantaWishes = null;
       }
       currentSantaWishesList = [];
-      const badge = document.getElementById('santaWishUnreadBadge');
-      if (badge) {
-        badge.innerText = '0';
-        badge.style.display = 'none';
+      santaWishesLoaded = false;
+      santaWishesError = null;
+      isInitialWishLoad = true;
+      pendingDeleteWishId = null;
+      if (pendingDeleteWishTimer) {
+        clearTimeout(pendingDeleteWishTimer);
+        pendingDeleteWishTimer = null;
       }
+      syncAdminWishDot(0);
     }
 
     function initAdminWishListener() {
@@ -1237,6 +1271,8 @@
         .orderBy('createdAt', 'desc')
         .limit(50)
         .onSnapshot(snapshot => {
+          santaWishesError = null;
+          santaWishesLoaded = true;
           const list = [];
           snapshot.forEach(doc => {
             list.push({ id: doc.id, ...doc.data() });
@@ -1244,22 +1280,48 @@
           currentSantaWishesList = list;
 
           const unread = list.filter(w => !w.isRead).length;
-          const badge = document.getElementById('santaWishUnreadBadge');
-          if (badge) {
-            badge.innerText = unread;
-            badge.style.display = unread > 0 ? 'inline-block' : 'none';
+          syncAdminWishDot(unread);
+
+          if (isInitialWishLoad) {
+            isInitialWishLoad = false;
+          } else {
+            snapshot.docChanges().forEach(change => {
+              if (change.type === 'added') {
+                const d = change.doc.data() || {};
+                if (!d.isRead) {
+                  showToast(`Thiệp điều ước mới từ ${d.fromName || 'Khách Noel'}!`);
+                }
+              }
+            });
           }
 
           const modal = document.getElementById('santaWishesModal');
           if (modal && modal.style.display === 'flex') {
             renderSantaWishesList();
           }
-        }, err => console.warn('Lỗi santa_wishes:', err));
+        }, err => {
+          santaWishesLoaded = true;
+          santaWishesError = err || { code: 'unknown', message: 'Không thể tải danh sách điều ước.' };
+          const modal = document.getElementById('santaWishesModal');
+          if (modal && modal.style.display === 'flex') {
+            renderSantaWishesList();
+          }
+        });
+    }
+
+    function setSantaWishFilter(filterMode) {
+      currentSantaWishFilter = (filterMode === 'unread') ? 'unread' : 'all';
+      const tabAll = document.getElementById('wishTabAll');
+      const tabUnread = document.getElementById('wishTabUnread');
+      if (tabAll) tabAll.classList.toggle('active', currentSantaWishFilter === 'all');
+      if (tabUnread) tabUnread.classList.toggle('active', currentSantaWishFilter === 'unread');
+      renderSantaWishesList();
     }
 
     function openSantaWishesModal() {
       if (!isWebAdmin(currentUser)) return showToast('Chỉ Admin mới có quyền mở Hòm Thư Điều Ước!', true);
-      renderSantaWishesList();
+      if (!unsubscribeSantaWishes) initAdminWishListener();
+      setSantaWishFilter(currentSantaWishFilter);
       const modal = document.getElementById('santaWishesModal');
       if (modal) modal.style.display = 'flex';
     }
@@ -1275,49 +1337,119 @@
           if (!btn || !isWebAdmin(currentUser)) return;
           const id = btn.dataset.wishId;
           const action = btn.dataset.wishAction;
-          if (!id) return;
 
           try {
+            if (action === 'retry') {
+              initAdminWishListener();
+              renderSantaWishesList();
+              return;
+            }
+            if (!id) return;
+
             if (action === 'read') {
               await db.collection('santa_wishes').doc(id).update({ isRead: true });
               showToast('Đã đánh dấu đã đọc!');
+            } else if (action === 'poke-back') {
+              const targetUid = btn.dataset.fromUid;
+              const targetName = btn.dataset.fromName || 'Khách Noel';
+              if (!targetUid) return showToast('Không tìm thấy UID người gửi!', true);
+              if (targetUid === currentUser.uid) return showToast('Đây là thiệp do chính bạn gửi!', true);
+              pokeUser(targetUid, targetName, 'normal');
             } else if (action === 'delete') {
-              if (!confirm('Xóa điều ước này khỏi hòm thư?')) return;
+              if (pendingDeleteWishId !== id) {
+                pendingDeleteWishId = id;
+                if (pendingDeleteWishTimer) clearTimeout(pendingDeleteWishTimer);
+                pendingDeleteWishTimer = setTimeout(() => {
+                  pendingDeleteWishId = null;
+                  renderSantaWishesList();
+                }, 4000);
+                renderSantaWishesList();
+                return;
+              }
+              pendingDeleteWishId = null;
+              if (pendingDeleteWishTimer) clearTimeout(pendingDeleteWishTimer);
               await db.collection('santa_wishes').doc(id).delete();
               showToast('Đã xóa điều ước!');
             }
           } catch (err) {
-            showToast('Thao tác thất bại!', true);
+            const msg = (err && err.code === 'permission-denied')
+              ? 'Firestore từ chối quyền thao tác (kiểm tra lại Rules santa_wishes)!'
+              : 'Thao tác thất bại, thử lại sau!';
+            showToast(msg, true);
           }
         });
       }
 
-      if (!currentSantaWishesList || currentSantaWishesList.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">Chưa có điều ước Noel nào gửi tới!</div>`;
+      if (santaWishesError) {
+        const isPerm = santaWishesError.code === 'permission-denied';
+        const errTitle = isPerm ? 'Firestore đang chặn quyền đọc Hòm Thư Điều Ước' : 'Không tải được Hòm Thư Điều Ước';
+        const errDetail = isPerm
+          ? 'Hãy kiểm tra lại block match /santa_wishes/{wishId} trên Firebase Console -> Firestore Database -> Rules và bấm Publish.'
+          : (santaWishesError.message || 'Lỗi kết nối mạng hoặc phiên đăng nhập.');
+        wrap.innerHTML = `
+          <div class="wish-error-box">
+            <div class="wish-error-title">${escapeHtml(errTitle)}</div>
+            <div class="wish-error-desc">${escapeHtml(errDetail)}</div>
+            <button type="button" class="btn-poke" data-wish-action="retry" style="margin-top:10px;">Thử tải lại</button>
+          </div>
+        `;
         return;
       }
 
-      wrap.innerHTML = currentSantaWishesList.map(w => {
+      if (!santaWishesLoaded) {
+        wrap.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải Hòm Thư Điều Ước...</div>`;
+        return;
+      }
+
+      const filtered = currentSantaWishFilter === 'unread'
+        ? currentSantaWishesList.filter(w => !w.isRead)
+        : currentSantaWishesList;
+
+      if (!filtered || filtered.length === 0) {
+        const emptyText = currentSantaWishFilter === 'unread'
+          ? 'Không còn điều ước chưa đọc nào!'
+          : 'Chưa có điều ước Noel nào gửi tới!';
+        wrap.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">${escapeHtml(emptyText)}</div>`;
+        return;
+      }
+
+      const onlineUidSet = new Set((window.currentOnlineList || []).map(u => u.uid));
+      const waxSealMiniSvg = `<svg class="wish-mini-seal" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="#b91c1c" stroke="rgba(245,242,237,0.45)" stroke-width="1.2"/><path d="M8.5 11.5 L7.2 7 L11.5 9.5 Z M16.5 9.5 L20.8 7 L19.5 11.5 Z" fill="#e88b3d"/><ellipse cx="14" cy="15.2" rx="6.4" ry="5.4" fill="#e88b3d"/><circle cx="11.8" cy="14.6" r="1" fill="#1a120d"/><circle cx="16.2" cy="14.6" r="1" fill="#1a120d"/></svg>`;
+
+      wrap.innerHTML = filtered.map(w => {
         const safeId = escapeHtml(w.id || '');
+        const safeUid = escapeHtml(w.fromUid || '');
         const safeName = escapeHtml(w.fromName || 'Khách Noel');
         const safeText = escapeHtml(w.wishText || '');
         const tsMs = (w.createdAt && typeof w.createdAt.toMillis === 'function')
           ? w.createdAt.toMillis()
           : (typeof w.createdAt === 'number' ? w.createdAt : Date.now());
         const timeStr = escapeHtml(formatTimeAgo(tsMs));
+        const canPokeBack = Boolean(w.fromUid && w.fromUid !== currentUser.uid);
+        const isOnlineNow = Boolean(w.fromUid && onlineUidSet.has(w.fromUid));
+        const isConfirmingDel = pendingDeleteWishId === w.id;
 
         return `
-          <div class="wish-inbox-item ${!w.isRead ? 'unread' : ''}">
-            <div class="wish-inbox-top">
-              <strong>${safeName}</strong>
-              <span class="wish-inbox-time">${timeStr}</span>
+          <article class="wish-card-mini ${!w.isRead ? 'unread' : ''}">
+            <div class="wish-card-head">
+              <div class="wish-card-sender">
+                ${waxSealMiniSvg}
+                <div style="min-width:0;">
+                  <div class="wish-sender-row">
+                    <strong>${safeName}</strong>
+                    ${!w.isRead ? '<span class="wish-new-pill"><span class="wish-new-dot"></span>Mới</span>' : ''}
+                  </div>
+                  <div class="wish-inbox-time">${timeStr}${isOnlineNow ? ' • Đang online' : ''}</div>
+                </div>
+              </div>
             </div>
             <div class="wish-inbox-text">${safeText}</div>
             <div class="wish-inbox-actions">
-              ${!w.isRead ? `<button type="button" class="btn-poke" data-wish-action="read" data-wish-id="${safeId}">Đánh dấu đã đọc</button>` : '<span class="wish-read-tag">Đã đọc</span>'}
-              <button type="button" class="btn-poke-mute" data-wish-action="delete" data-wish-id="${safeId}">Xóa</button>
+              ${!w.isRead ? `<button type="button" class="btn-poke" data-wish-action="read" data-wish-id="${safeId}">Đã đọc</button>` : '<span class="wish-read-tag">Đã đọc</span>'}
+              ${canPokeBack ? `<button type="button" class="btn-poke-mute" data-wish-action="poke-back" data-wish-id="${safeId}" data-from-uid="${safeUid}" data-from-name="${safeName}">Chọc lại</button>` : ''}
+              <button type="button" class="btn-poke-mute ${isConfirmingDel ? 'is-confirm-del' : ''}" data-wish-action="delete" data-wish-id="${safeId}">${isConfirmingDel ? 'Xác nhận xóa?' : 'Xóa'}</button>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
@@ -1413,9 +1545,10 @@
         const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên');
         const photo = sanitizeUrl(getMyAvatar(), defaultAvatar);
         const adminBadge = isWebAdmin(user) ? ' <span class="role-badge role-badge-admin">Admin</span>' : '';
+        const adminDot = isWebAdmin(user) ? '<span id="adminAvatarWishDot" class="admin-avatar-wish-dot" style="display:none;" aria-hidden="true"></span>' : '';
         authContainer.innerHTML = `
-          <div class="user-profile-btn" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân">
-            <img src="${escapeHtml(photo)}" class="user-avatar-img" alt="${escapeHtml(name)}">
+          <div class="user-profile-btn" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân" style="position:relative;">
+            <img src="${escapeHtml(photo)}" class="user-avatar-img" alt="${escapeHtml(name)}">${adminDot}
             <span style="font-size:0.85rem;font-weight:700;padding:0 4px;">${escapeHtml(name)}</span>${adminBadge}
           </div>
         `;

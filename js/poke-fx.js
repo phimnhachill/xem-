@@ -5,6 +5,9 @@
     // ========================================================
     (function () {
       const SFX_STORAGE_KEY = 'phimnha_poke_sfx_off';
+      // Đổi USE_CUSTOM_JADE_ART = true nếu bạn đặt file PNG vẽ sẵn tại assets/jade-emperor-cat.png
+      const JADE_EMPEROR_ART_URL = 'assets/jade-emperor-cat.png';
+      const USE_CUSTOM_JADE_ART = false;
       let activeSession = null;
       let cachedReverbNode = null;
       let cachedReverbCtx = null;
@@ -210,30 +213,40 @@
         }
 
         if (type === 'jade_emperor_cat') {
-          // Pha 1: Sub-bass nén không gian + gió hút ngược + chuông đạo quan vọng sâu
-          playSfxNote(ctx, 82, 0.02, 1.45, 'sine', 0.22, 38, 0.45);
-          playReverseSwellNoise(ctx, 0.08, 1.25, 0.09, 950);
-          playSfxNote(ctx, 196, 0.32, 1.7, 'triangle', 0.11, 192, 0.65);
-          playSfxNote(ctx, 392, 0.32, 1.4, 'sine', 0.065, 388, 0.65);
+          // Hồi 1 (0.0-1.3s): Sub-bass nén ~45Hz + gió hút ngược + chuông đồng cổ ngân dài
+          playSfxNote(ctx, 48, 0.02, 1.35, 'sine', 0.25, 36, 0.45);
+          playReverseSwellNoise(ctx, 0.06, 1.15, 0.095, 880);
+          playSfxNote(ctx, 174.61, 0.28, 1.9, 'triangle', 0.12, 171, 0.7);
+          playSfxNote(ctx, 349.23, 0.28, 1.5, 'sine', 0.065, 346, 0.7);
 
-          // Pha 2: Hợp âm ngũ cung cổ cầm khi mở mắt (~1.95s)
-          [293.66, 329.63, 440, 587.33, 659.25, 880].forEach((f, idx) => {
-            playSfxNote(ctx, f, 1.92 + idx * 0.085, 0.95, 'triangle', 0.075, f * 0.995, 0.55);
+          // Hồi 2 (1.3-3.2s): Sấm rền + đàn tranh ngũ cung trầm khi mở mắt (~2.0s) + xung bass tĩnh điện
+          playSfxNoise(ctx, 1.35, 0.65, 0.14, 340, 'lowpass', 0.55);
+          playSfxNote(ctx, 65, 1.35, 0.55, 'sine', 0.18, 38, 0.4);
+          [196, 220, 293.66, 329.63, 440, 587.33].forEach((f, idx) => {
+            playSfxNote(ctx, f, 1.96 + idx * 0.08, 1.05, 'triangle', 0.08, f * 0.996, 0.6);
           });
+          playSfxNote(ctx, 55, 2.02, 0.45, 'sawtooth', 0.06, 42, 0.35);
 
-          // Pha 3: Rút kiếm kim loại bén ngót (keng!) + sấm nổ khi bổ kiếm (~3.15s - 3.45s)
-          playSfxNote(ctx, 2950, 3.05, 0.32, 'sine', 0.09, 1980, 0.5);
-          playSfxNote(ctx, 4180, 3.05, 0.24, 'triangle', 0.06, 2800, 0.45);
-          playSfxNoise(ctx, 3.05, 0.18, 0.07, 5600, 'highpass', 0.35);
+          // Hồi 3 (3.2-4.68s): Tiếng rút kiếm kim loại dâng cao tần số -> CẮT IM LẶNG 120ms (4.68s -> 4.80s)
+          playSfxNote(ctx, 1450, 3.25, 1.38, 'sawtooth', 0.045, 3400, 0.4);
+          playSfxNote(ctx, 2200, 3.3, 1.32, 'sine', 0.055, 4200, 0.45);
+          playSfxNoise(ctx, 3.25, 1.35, 0.065, 3600, 'bandpass', 0.3);
 
-          // Sấm nổ bổ kiếm
-          playSfxNote(ctx, 118, 3.42, 0.65, 'sine', 0.28, 28, 0.55);
-          playSfxNoise(ctx, 3.42, 0.55, 0.18, 420, 'lowpass', 0.5);
-          playSfxNoise(ctx, 3.44, 0.32, 0.11, 2600, 'bandpass', 0.4);
-
-          // Chuỗi chuông ngọc rơi theo 6 poster phim
+          // Hồi 4 (4.80s+): KENG! chói lực + nổ trầm + kính vỡ tan tành nhiều lớp (0-500ms)
+          playSfxNote(ctx, 3600, 4.80, 0.34, 'sine', 0.14, 2400, 0.55);
+          playSfxNote(ctx, 5200, 4.80, 0.24, 'triangle', 0.09, 3100, 0.5);
+          playSfxNote(ctx, 112, 4.81, 0.72, 'sine', 0.29, 28, 0.6);
+          playSfxNoise(ctx, 4.81, 0.48, 0.2, 520, 'lowpass', 0.5);
+          // Kính vỡ nhiều lớp (bandpass burst + 14 leng keng cao tần lệch nhịp)
+          playSfxNoise(ctx, 4.84, 0.38, 0.16, 4200, 'bandpass', 0.45);
+          for (let g = 0; g < 14; g++) {
+            const tGlass = 4.86 + g * 0.036 + (g % 3) * 0.012;
+            const fGlass = 2600 + (g * 437) % 3400;
+            playSfxNote(ctx, fGlass, tGlass, 0.16, 'triangle', 0.055 * (1 - g * 0.045), fGlass * 0.88, 0.5);
+          }
+          // 6 chuông ngọc rơi theo poster phim
           [1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32].forEach((f, idx) => {
-            playSfxNote(ctx, f, 3.85 + idx * 0.13, 0.48, 'sine', 0.07, null, 0.55);
+            playSfxNote(ctx, f, 5.45 + idx * 0.12, 0.5, 'sine', 0.072, null, 0.58);
           });
           return true;
         }
@@ -1195,58 +1208,108 @@
       }
 
       // ========================================================
-      // 5. CHIÊU #4 — ĐẦU ẢNH NGỌC HOÀNG MÈO CAM ĐẠI ĐẾ ('jade_emperor_cat')
+      // 5. CHIÊU #4 — NGỌC HOÀNG MÈO CAM ĐẠI ĐẾ ĐẠI THUẬT (DOMAIN EXPANSION 6.8s)
       // ========================================================
-      function buildJadeEmperorCatSvg() {
+      function buildJadeEmperorBustSvg() {
+        const tassels = Array.from({ length: 12 }, (_, idx) => {
+          const x = 148 + idx * 11.3;
+          const delay = (idx % 4) * 0.18;
+          return `
+            <g class="jade-tassel-strand" style="--tassel-delay:${delay}s; transform-origin:${x}px 96px;">
+              <line x1="${x}" y1="96" x2="${x}" y2="146" stroke="#ffea94" stroke-width="1.35" opacity="0.92"/>
+              <circle cx="${x}" cy="112" r="2.1" fill="#ffea94"/>
+              <circle cx="${x}" cy="128" r="2.1" fill="#ffd166"/>
+              <circle cx="${x}" cy="145" r="2.7" fill="#ffd166" stroke="#e5484d" stroke-width="0.7"/>
+            </g>
+          `;
+        }).join('');
+
         return `
-          <svg class="jade-emperor-svg" viewBox="0 0 260 240" fill="none">
-            <!-- Vòng kim quang sau gáy -->
-            <g class="jade-halo-spin">
-              <circle cx="130" cy="126" r="88" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.85"/>
-              <circle cx="130" cy="126" r="74" stroke="#ffea94" stroke-width="1.4" opacity="0.6"/>
-              <path d="M130 22 V42 M130 210 V230 M26 126 H46 M214 126 H234 M56 52 L70 66 M190 186 L204 200 M204 52 L190 66 M70 186 L56 200" stroke="#ffd166" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-            <!-- Tai & Đầu Mèo Cam Đại Đế -->
-            <path d="M74 106 L64 68 L104 88 Z" fill="#e88b3d"/>
-            <path d="M78 100 L72 78 L98 90 Z" fill="#f0949c"/>
-            <path d="M156 88 L196 68 L186 106 Z" fill="#e88b3d"/>
-            <path d="M162 90 L188 78 L182 100 Z" fill="#f0949c"/>
-            <ellipse cx="130" cy="134" rx="58" ry="48" fill="#e88b3d" stroke="#ffd166" stroke-width="2"/>
-            <path d="M108 92 L113 108 M130 88 L130 106 M152 92 L147 108" stroke="#b85c1b" stroke-width="4" stroke-linecap="round"/>
-            <ellipse cx="130" cy="150" rx="28" ry="18" fill="#f7e4cd"/>
-            <path d="M125 142 h10 l-5 5.5 z" fill="#f0949c"/>
-            <path d="M114 156 Q130 148 146 156" stroke="#7a1f24" stroke-width="2.6" stroke-linecap="round"/>
+          <svg class="jade-bust-svg" viewBox="0 0 420 460" fill="none">
+            <defs>
+              <linearGradient id="jadeRobeGrad" x1="210" y1="220" x2="210" y2="455" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#160708"/>
+                <stop offset="55%" stop-color="#6b1116"/>
+                <stop offset="100%" stop-color="#e5484d"/>
+              </linearGradient>
+              <linearGradient id="jadeArmorGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffea94"/>
+                <stop offset="50%" stop-color="#ffd166"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <linearGradient id="jadeFurGrad" x1="210" y1="100" x2="210" y2="245" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f59e42"/>
+                <stop offset="65%" stop-color="#d97324"/>
+                <stop offset="100%" stop-color="#9a4412"/>
+              </linearGradient>
+            </defs>
 
-            <!-- Mũ miện bình thiên Ngọc Hoàng + rèm hạt ngọc -->
-            <g class="jade-crown-group">
-              <path d="M62 72 L130 56 L198 72 L130 84 Z" fill="#1a120d" stroke="#ffd166" stroke-width="2.6"/>
-              <rect x="92" y="76" width="76" height="16" rx="4" fill="#b91c1c" stroke="#ffd166" stroke-width="2"/>
-              <circle cx="130" cy="84" r="5" fill="#ffd166"/>
-              <!-- Chuỗi hạt ngọc rủ trước trán -->
-              <g stroke="#ffea94" stroke-width="1.4" opacity="0.9">
-                <line x1="84" y1="78" x2="84" y2="112"/><circle cx="84" cy="92" r="2.2" fill="#ffea94"/><circle cx="84" cy="108" r="2.6" fill="#ffd166"/>
-                <line x1="102" y1="81" x2="102" y2="115"/><circle cx="102" cy="95" r="2.2" fill="#ffea94"/><circle cx="102" cy="112" r="2.6" fill="#ffd166"/>
-                <line x1="120" y1="83" x2="120" y2="114"/><circle cx="120" cy="97" r="2.2" fill="#ffea94"/><circle cx="120" cy="112" r="2.6" fill="#ffd166"/>
-                <line x1="140" y1="83" x2="140" y2="114"/><circle cx="140" cy="97" r="2.2" fill="#ffea94"/><circle cx="140" cy="112" r="2.6" fill="#ffd166"/>
-                <line x1="158" y1="81" x2="158" y2="115"/><circle cx="158" cy="95" r="2.2" fill="#ffea94"/><circle cx="158" cy="112" r="2.6" fill="#ffd166"/>
-                <line x1="176" y1="78" x2="176" y2="112"/><circle cx="176" cy="92" r="2.2" fill="#ffea94"/><circle cx="176" cy="108" r="2.6" fill="#ffd166"/>
-              </g>
+            <!-- 3 vòng Thần Hoàn xoay ngược nhau sau gáy -->
+            <g class="jade-halo-ring-1">
+              <circle cx="210" cy="175" r="144" stroke="#ffd166" stroke-width="2" stroke-dasharray="14 8" opacity="0.72"/>
+            </g>
+            <g class="jade-halo-ring-2">
+              <circle cx="210" cy="175" r="118" stroke="#ffea94" stroke-width="1.6" stroke-dasharray="6 10" opacity="0.82"/>
+              <polygon points="210,58 292,92 326,175 292,258 210,292 128,258 94,175 128,92" stroke="#ffd166" stroke-width="1.3" opacity="0.55"/>
+            </g>
+            <g class="jade-halo-ring-3">
+              <circle cx="210" cy="175" r="92" stroke="#e5484d" stroke-width="1.5" stroke-dasharray="20 6" opacity="0.7"/>
             </g>
 
-            <!-- Mắt nhắm ban đầu -> mở bừng ánh kim/đỏ khinh thường ở 2.0s -->
+            <!-- Bán thân Hoàng Bào vai rộng + giáp vai long lân + rim light mạnh -->
+            <path d="M46 456 L78 278 C96 244, 146 226, 210 226 C274 226, 324 244, 342 278 L374 456 Z" fill="url(#jadeRobeGrad)" stroke="#ffd166" stroke-width="2.6"/>
+            <!-- Cổ áo cao viền vàng -->
+            <path d="M148 230 L176 284 L210 264 L244 284 L272 230 L254 218 L210 242 L166 218 Z" fill="#160708" stroke="url(#jadeArmorGold)" stroke-width="2.4"/>
+            <!-- Giáp vai long lân trái & phải -->
+            <path d="M62 288 C74 248, 114 232, 152 246 L136 296 C106 292, 80 296, 62 288 Z" fill="url(#jadeArmorGold)" stroke="#7c2d12" stroke-width="2"/>
+            <path d="M358 288 C346 248, 306 232, 268 246 L284 296 C314 292, 340 296, 358 288 Z" fill="url(#jadeArmorGold)" stroke="#7c2d12" stroke-width="2"/>
+            <!-- Đai ngọc Thiên Đạo phát sáng trước ngực -->
+            <path d="M150 320 L210 294 L270 320 L254 356 L210 374 L166 356 Z" fill="#1a0b0d" stroke="#ffd166" stroke-width="2.4"/>
+            <circle cx="210" cy="334" r="18" fill="#e5484d" stroke="#ffea94" stroke-width="2.4"/>
+            <path d="M210 318 L215 334 L210 350 L205 334 Z" fill="#ffea94"/>
+
+            <!-- Đầu Mèo Cam Đại Đế sắc lạnh kiểu linh miêu/hổ -->
+            <!-- Tai tam giác sắc có viền kim quang -->
+            <path d="M146 140 L124 72 L182 114 Z" fill="url(#jadeFurGrad)" stroke="#ffea94" stroke-width="2"/>
+            <path d="M148 130 L136 92 L172 118 Z" fill="#7a1f24"/>
+            <path d="M274 140 L296 72 L238 114 Z" fill="url(#jadeFurGrad)" stroke="#ffea94" stroke-width="2"/>
+            <path d="M272 130 L284 92 L248 118 Z" fill="#7a1f24"/>
+            <!-- Khung mặt góc cạnh uy nghiêm -->
+            <path d="M142 146 C140 112, 170 98, 210 98 C250 98, 280 112, 278 146 L270 198 L242 232 L210 242 L178 232 L150 198 Z" fill="url(#jadeFurGrad)" stroke="#ffd166" stroke-width="2.2"/>
+            <!-- Sọc vương trên trán + Ấn ký Thiên Đạo rực đỏ-vàng -->
+            <path d="M188 108 L194 126 M232 108 L226 126" stroke="#7c2d12" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M210 110 L218 128 L210 144 L202 128 Z" fill="#e5484d" stroke="#ffea94" stroke-width="1.8"/>
+            <!-- Mõm sắc + râu dài hất ngược theo gió linh khí -->
+            <path d="M180 196 L210 184 L240 196 L230 226 L210 234 L190 226 Z" fill="#f7e4cd"/>
+            <path d="M203 196 H217 L210 205 Z" fill="#991b1b"/>
+            <path d="M192 215 Q210 206 228 215" stroke="#5c1317" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M150 190 C112 184, 84 166, 62 148 M152 204 C112 206, 82 198, 56 184 M270 190 C308 184, 336 166, 358 148 M268 204 C308 206, 338 198, 364 184" stroke="#ffea94" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>
+
+            <!-- Mắt nhắm -> mở bừng ánh kim/đỏ + tia lens flare ngang -->
             <g class="jade-eyes-closed">
-              <path d="M94 128 Q106 134 118 128" stroke="#1a120d" stroke-width="3.2" stroke-linecap="round"/>
-              <path d="M142 128 Q154 134 166 128" stroke="#1a120d" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M162 164 L196 171" stroke="#1a120d" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M258 164 L224 171" stroke="#1a120d" stroke-width="3.4" stroke-linecap="round"/>
             </g>
             <g class="jade-eyes-open">
-              <!-- Mí nửa khép uy nghiêm -->
-              <path d="M90 124 L120 128 Q106 138 90 124 Z" fill="#ffd166" stroke="#1a120d" stroke-width="2"/>
-              <path d="M170 124 L140 128 Q154 138 170 124 Z" fill="#ffd166" stroke="#1a120d" stroke-width="2"/>
-              <!-- Con ngươi dọc đỏ #e5484d -->
-              <ellipse cx="106" cy="129" rx="2.6" ry="5.5" fill="#e5484d"/>
-              <ellipse cx="154" cy="129" rx="2.6" ry="5.5" fill="#e5484d"/>
-              <!-- Tia lóe -->
-              <path d="M106 118 V140 M96 129 H116 M154 118 V140 M144 129 H164" stroke="#ffea94" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M158 158 L198 168 L184 178 L160 172 Z" fill="#ffea94" stroke="#1a120d" stroke-width="2"/>
+              <path d="M262 158 L222 168 L236 178 L260 172 Z" fill="#ffea94" stroke="#1a120d" stroke-width="2"/>
+              <ellipse cx="179" cy="169" rx="2.8" ry="6.8" fill="#e5484d"/>
+              <ellipse cx="241" cy="169" rx="2.8" ry="6.8" fill="#e5484d"/>
+              <line x1="120" y1="169" x2="300" y2="169" stroke="#ffea94" stroke-width="2" opacity="0.85" class="jade-eye-flare"/>
+            </g>
+
+            <!-- Mũ miện Bình Thiên rộng đen-vàng chạm rồng + 12 chuỗi miện lưu -->
+            <g class="jade-crown-group">
+              <path d="M104 82 L210 60 L316 82 L210 98 Z" fill="#140d0e" stroke="url(#jadeArmorGold)" stroke-width="3"/>
+              <rect x="152" y="88" width="116" height="18" rx="4" fill="#7f1d1d" stroke="#ffd166" stroke-width="2.2"/>
+              <circle cx="210" cy="97" r="6" fill="#ffd166" stroke="#ffea94" stroke-width="1.5"/>
+              ${tassels}
+            </g>
+
+            <!-- Tay phải nắm Kim Kiếm (ẩn khi chuyển sang Hồi 3 Kiếm trực chỉ camera) -->
+            <g class="jade-right-sword-arm">
+              <path d="M332 346 L392 178 L404 184 L350 356 Z" fill="url(#jadeArmorGold)" stroke="#e5484d" stroke-width="1.8"/>
+              <rect x="318" y="344" width="44" height="10" rx="4" transform="rotate(20 340 349)" fill="#ffd166" stroke="#7c2d12" stroke-width="1.6"/>
             </g>
           </svg>
         `;
@@ -1281,7 +1344,7 @@
               const safeYear = escapeHtml(String(m.year || 2026));
               const safeImg = escapeHtml(sanitizeUrl(formatImageUrl(m.poster_url || m.thumb_url), ''));
               return `
-                <article class="edict-movie-card" style="--drop-delay:${idx * 90}ms;" data-edict-slug="${safeSlug}">
+                <article class="edict-movie-card is-rift-burst" style="--drop-delay:${idx * 85}ms;" data-edict-slug="${safeSlug}">
                   <div class="edict-poster-wrap">
                     <img src="${safeImg}" alt="${safeName}" loading="lazy">
                     <span class="edict-year-tag">${safeYear}</span>
@@ -1325,6 +1388,61 @@
         document.body.appendChild(root);
       }
 
+      function buildVoronoiGlassShards(w, h, count) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const shards = [];
+        const rings = [0, 0.22, 0.52, 0.95];
+        const sectors = Math.max(8, Math.floor(count / 3));
+        const maxR = Math.hypot(cx, cy) * 1.15;
+
+        for (let rIdx = 0; rIdx < rings.length - 1; rIdx++) {
+          const r1 = maxR * rings[rIdx];
+          const r2 = maxR * rings[rIdx + 1];
+          for (let s = 0; s < sectors; s++) {
+            const a1 = (s / sectors) * Math.PI * 2 + (rIdx * 0.14);
+            const a2 = ((s + 1) / sectors) * Math.PI * 2 + (rIdx * 0.14);
+            const midA = (a1 + a2) / 2;
+            const midR = (r1 + r2) / 2;
+            const j1 = (Math.random() - 0.5) * 0.08;
+            const j2 = (Math.random() - 0.5) * 0.08;
+
+            const pts = rIdx === 0
+              ? [
+                  [0, 0],
+                  [Math.cos(a1 + j1) * r2, Math.sin(a1 + j1) * r2],
+                  [Math.cos(a2 + j2) * r2, Math.sin(a2 + j2) * r2]
+                ]
+              : [
+                  [Math.cos(a1) * r1, Math.sin(a1) * r1],
+                  [Math.cos(a1 + j1) * r2, Math.sin(a1 + j1) * r2],
+                  [Math.cos(a2 + j2) * r2, Math.sin(a2 + j2) * r2],
+                  [Math.cos(a2) * r1, Math.sin(a2) * r1]
+                ];
+
+            const px = cx + Math.cos(midA) * midR;
+            const py = cy + Math.sin(midA) * midR;
+            const localPts = pts.map(([x, y]) => [x - Math.cos(midA) * midR, y - Math.sin(midA) * midR]);
+            const push = 7 + Math.random() * 14;
+
+            shards.push({
+              x: px,
+              y: py,
+              vx: Math.cos(midA) * push,
+              vy: Math.sin(midA) * push - 2.5,
+              rot: 0,
+              vrot: (Math.random() - 0.5) * 0.18,
+              scale: 1,
+              vscale: 0.02 + Math.random() * 0.03,
+              pts: localPts,
+              edgeColor: (s + rIdx) % 2 === 0 ? '#7dd3fc' : '#ffd166',
+              alpha: 0.92
+            });
+          }
+        }
+        return shards;
+      }
+
       function runJadeEmperorCatFx(session, overlay, sender) {
         overlay.classList.add('fx-jade');
 
@@ -1336,135 +1454,207 @@
         }
 
         if (session.reducedMotion) {
-          // Bỏ rung/flash, bỏ khóa ngay, mở thẳng khay Thánh Chỉ + thông báo
           if (typeof showToast === 'function') showToast(`${sender} giáng Thánh Chỉ Ngọc Hoàng Mèo Cam!`);
           openJadeEdictMovieTray(wasVideoPlaying, sender);
           scheduleFx(session, 400, cleanupPokeFx);
           return;
         }
 
-        // Pha 1: Lớp đóng băng không gian (pointer-events: auto tạm khóa ~3.8s, watchdog mở khóa chắc chắn)
+        // HỒI 1: Đóng băng không gian (watchdog 7.4s mở khóa tuyệt đối)
         overlay.classList.add('is-space-locked');
         const freezeLayer = document.createElement('div');
         freezeLayer.className = 'jade-freeze-backdrop';
         overlay.appendChild(freezeLayer);
 
-        // Watchdog an toàn tuyệt đối: không bao giờ kẹt khóa màn hình
-        scheduleFx(session, 5600, () => {
+        scheduleFx(session, 7400, () => {
           overlay.classList.remove('is-space-locked');
         });
 
         const { ctx } = createCanvasLayer(overlay, session);
 
-        // Trận pháp Bát Quái SVG xoay ngược hút sáng
-        const arrayWrap = document.createElement('div');
-        arrayWrap.className = 'jade-bagua-array';
-        arrayWrap.innerHTML = `
-          <svg viewBox="0 0 280 280" fill="none">
-            <circle cx="140" cy="140" r="126" stroke="#ffd166" stroke-width="2" stroke-dasharray="14 8" opacity="0.8"/>
-            <circle cx="140" cy="140" r="98" stroke="#ffea94" stroke-width="1.4" opacity="0.65"/>
-            <polygon points="140,22 224,56 258,140 224,224 140,258 56,224 22,140 56,56" stroke="#ffd166" stroke-width="1.8" opacity="0.72"/>
-            <polygon points="140,46 206,74 234,140 206,206 140,234 74,206 46,140 74,74" stroke="#ffea94" stroke-width="1.2" opacity="0.5"/>
-          </svg>
-        `;
-        overlay.appendChild(arrayWrap);
+        // Dấu ấn chéo "THIÊN ĐẠO • NGƯNG!"
+        const sealBanner = document.createElement('div');
+        sealBanner.className = 'jade-seal-stamp';
+        sealBanner.textContent = 'THIÊN ĐẠO • NGƯNG!';
+        overlay.appendChild(sealBanner);
 
-        // Pha 2: Đầu ảnh Ngọc Hoàng Mèo Cam Đại Đế + câu thoại (textContent)
+        // HỒI 2: Bán thân Ngọc Hoàng Mèo Cam Đại Đế + Hạo Bàn 3D + phụ đề
         const emperorStage = document.createElement('div');
         emperorStage.className = 'jade-emperor-stage';
-        emperorStage.innerHTML = buildJadeEmperorCatSvg();
+
+        if (USE_CUSTOM_JADE_ART) {
+          const customImg = document.createElement('img');
+          customImg.className = 'jade-custom-art';
+          customImg.src = sanitizeUrl(JADE_EMPEROR_ART_URL, '');
+          customImg.alt = '';
+          customImg.addEventListener('error', () => {
+            customImg.remove();
+            emperorStage.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
+          });
+          emperorStage.appendChild(customImg);
+        } else {
+          emperorStage.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
+        }
+
+        // Hạo Bàn 3D nghiêng phối cảnh (tay trái nâng)
+        const haoBan = document.createElement('div');
+        haoBan.className = 'jade-haoban-3d';
+        haoBan.innerHTML = `
+          <div class="haoban-beam"></div>
+          <svg class="haoban-disc" viewBox="0 0 220 220" fill="none">
+            <circle cx="110" cy="110" r="102" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="14 6" class="hb-r1"/>
+            <circle cx="110" cy="110" r="82" stroke="#ffea94" stroke-width="1.6" stroke-dasharray="6 8" class="hb-r2"/>
+            <polygon points="110,18 175,45 202,110 175,175 110,202 45,175 18,110 45,45" stroke="#ffd166" stroke-width="1.6" class="hb-r3"/>
+            <circle cx="110" cy="110" r="46" stroke="#e5484d" stroke-width="2" stroke-dasharray="10 5" class="hb-r4"/>
+            <circle cx="110" cy="110" r="16" fill="#ffea94" opacity="0.85"/>
+          </svg>
+        `;
+        emperorStage.appendChild(haoBan);
+
         const quoteEl = document.createElement('div');
         quoteEl.className = 'jade-emperor-quote';
-        quoteEl.textContent = 'Phàm nhân, tiếp Thánh Chỉ Phim Nổi 2026!';
         emperorStage.appendChild(quoteEl);
         overlay.appendChild(emperorStage);
 
-        // Pha 3: Thanh kim kiếm hư ảnh bổ xuống + flash trắng-kim + vệt chém
-        const swordWrap = document.createElement('div');
-        swordWrap.className = 'jade-sword-strike';
-        swordWrap.innerHTML = `
-          <svg viewBox="0 0 120 420" fill="none">
-            <path d="M60 10 L76 74 L70 330 L60 408 L50 330 L44 74 Z" fill="url(#jadeSwordGrad)" stroke="#ffea94" stroke-width="2"/>
-            <rect x="24" y="66" width="72" height="14" rx="6" fill="#ffd166" stroke="#b45309" stroke-width="2"/>
-            <rect x="52" y="20" width="16" height="48" rx="4" fill="#b91c1c" stroke="#ffd166" stroke-width="2"/>
-            <defs>
-              <linearGradient id="jadeSwordGrad" x1="60" y1="10" x2="60" y2="408" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#ffffff"/>
-                <stop offset="0.35" stop-color="#ffea94"/>
-                <stop offset="1" stop-color="#ffd166"/>
-              </linearGradient>
-            </defs>
+        // Anime Eye Cut-in ngang ở ~2.0s (chớp đỏ-kim + chromatic split)
+        const eyeCutin = document.createElement('div');
+        eyeCutin.className = 'jade-eye-cutin';
+        eyeCutin.innerHTML = `
+          <svg viewBox="0 0 420 110" fill="none">
+            <rect width="420" height="110" fill="#09070a"/>
+            <path d="M55 44 L185 62 L152 84 L62 72 Z" fill="#ffea94" stroke="#e5484d" stroke-width="2.5"/>
+            <path d="M365 44 L235 62 L268 84 L358 72 Z" fill="#ffea94" stroke="#e5484d" stroke-width="2.5"/>
+            <ellipse cx="128" cy="64" rx="7" ry="18" fill="#e5484d"/>
+            <ellipse cx="292" cy="64" rx="7" ry="18" fill="#e5484d"/>
+            <line x1="10" y1="64" x2="410" y2="64" stroke="#ffea94" stroke-width="3" opacity="0.9"/>
           </svg>
         `;
-        overlay.appendChild(swordWrap);
+        overlay.appendChild(eyeCutin);
 
-        const slashLine = document.createElement('div');
-        slashLine.className = 'jade-slash-scar';
-        overlay.appendChild(slashLine);
+        // HỒI 3: Mũi Kim Kiếm trực chỉ 100% tâm camera (foreshortening)
+        const swordPoint = document.createElement('div');
+        swordPoint.className = 'jade-sword-foreshorten';
+        swordPoint.innerHTML = `
+          <svg viewBox="0 0 260 260" fill="none">
+            <!-- Chắn kiếm chữ thập vàng rực phía sau -->
+            <rect x="30" y="120" width="200" height="20" rx="8" fill="#ffd166" stroke="#b45309" stroke-width="3"/>
+            <rect x="118" y="34" width="24" height="192" rx="10" fill="#7f1d1d" stroke="#ffd166" stroke-width="3"/>
+            <!-- Thân kiếm thu phối cảnh hướng thẳng vào mắt người xem -->
+            <polygon points="130,84 176,130 130,176 84,130" fill="#ffea94" stroke="#e5484d" stroke-width="3"/>
+            <polygon points="130,104 156,130 130,156 104,130" fill="#ffffff"/>
+            <!-- Điểm hội tụ chói lòa ở chính tâm -->
+            <circle cx="130" cy="130" r="14" fill="#ffffff"/>
+            <path d="M130 88 V172 M88 130 H172" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `;
+        overlay.appendChild(swordPoint);
 
-        const flashEl = document.createElement('div');
-        flashEl.className = 'jade-gold-flash';
-        overlay.appendChild(flashEl);
+        // HỒI 4: 3-frame anime impact flash + Khe nứt không gian giữ đôi mắt Đại Đế
+        const impact3Frame = document.createElement('div');
+        impact3Frame.className = 'jade-impact-3frame';
+        impact3Frame.innerHTML = `
+          <svg class="jade-silhouette-bolt" viewBox="0 0 360 360" fill="none">
+            <path d="M180 20 L145 155 L205 155 L165 340 L235 170 L175 170 Z" fill="#ffd166"/>
+          </svg>
+        `;
+        overlay.appendChild(impact3Frame);
+
+        const riftBackdrop = document.createElement('div');
+        riftBackdrop.className = 'jade-space-rift';
+        riftBackdrop.innerHTML = `
+          <div class="jade-rift-eyes">
+            <svg viewBox="0 0 240 60" fill="none">
+              <path d="M24 22 L98 32 L78 44 L28 38 Z" fill="#ffd166"/>
+              <path d="M216 22 L142 32 L162 44 L212 38 Z" fill="#ffd166"/>
+              <ellipse cx="64" cy="33" rx="4.5" ry="10" fill="#e5484d"/>
+              <ellipse cx="176" cy="33" rx="4.5" ry="10" fill="#e5484d"/>
+            </svg>
+          </div>
+        `;
+        overlay.appendChild(riftBackdrop);
 
         if (!triggerSynthesizedSfx('jade_emperor_cat')) {
           maybeShowAudioUnlockPill(overlay, session, 'jade_emperor_cat');
         }
-        if (typeof showToast === 'function') showToast(`${sender} giáng Đầu Ảnh Ngọc Hoàng Mèo Cam Đại Đế!`);
+        if (typeof showToast === 'function') showToast(`${sender} giáng Ngọc Hoàng Mèo Cam Đại Đế Đại Thuật!`);
 
-        // Timeline các pha
-        scheduleFx(session, 1450, () => {
+        let phase = 1; // 1: condense, 2: godrays+emperor, 3: sword_speedlines, 4: glass_hang, 5: glass_burst
+        let hitstopUntil = 0;
+        const particles = [];
+        const rings = [{ x: session.w / 2, y: session.h / 2, r: 14, maxR: Math.max(session.w, session.h) * 0.6, alpha: 0.9, color: '#ffd166', lw: 5 }];
+        let shards = [];
+        let lightningTimer = 0;
+
+        // Timeline 4 hồi (0.0s -> 6.8s)
+        scheduleFx(session, 1300, () => {
+          phase = 2;
+          sealBanner.classList.add('is-gone');
           emperorStage.classList.add('is-descended');
+          rings.push({ x: session.w / 2, y: session.h * 0.45, r: 20, maxR: Math.max(session.w, session.h) * 0.7, alpha: 0.85, color: '#ffea94', lw: 4 });
         });
+
         scheduleFx(session, 1980, () => {
           emperorStage.classList.add('is-eyes-open');
+          eyeCutin.classList.add('is-active');
+          quoteEl.textContent = 'Phàm nhân...';
         });
-        scheduleFx(session, 3150, () => {
-          swordWrap.classList.add('is-striking');
-        });
-
-        let hitstopUntil = 0;
-        const goldParticles = [];
-        const shockwaves = [];
-        let phaseMode = 'inward';
-
-        scheduleFx(session, 3320, () => {
-          hitstopUntil = performance.now() + 100;
+        scheduleFx(session, 2480, () => {
+          eyeCutin.classList.remove('is-active');
+          quoteEl.textContent = 'Phàm nhân... thứ ngươi đang xem cũng gọi là phim sao?';
         });
 
-        scheduleFx(session, 3420, () => {
-          phaseMode = 'burst';
-          flashEl.classList.add('is-flashing');
-          slashLine.classList.add('is-visible');
-          triggerContentShake(session, 'fx-shake-heavy', 550);
+        // Hồi 3 (3.2s): Hạo Bàn tăng tốc + Kiếm trực chỉ camera + speed lines
+        scheduleFx(session, 3200, () => {
+          phase = 3;
+          haoBan.classList.add('is-overdrive');
+          emperorStage.classList.add('is-charging');
+          swordPoint.classList.add('is-pointing');
+        });
 
+        // Hồi 4 (4.8s): Hitstop 110ms + 3-frame flash + Vỡ kính (khựng 0.25s -> bung vỡ)
+        scheduleFx(session, 4800, () => {
+          hitstopUntil = performance.now() + 110;
+          impact3Frame.classList.add('is-flashing');
+          triggerContentShake(session, 'fx-shake-heavy', 620);
+        });
+
+        scheduleFx(session, 4910, () => {
+          phase = 4;
+          swordPoint.classList.remove('is-pointing');
+          emperorStage.classList.add('is-fading');
+          riftBackdrop.classList.add('is-open');
+          shards = buildVoronoiGlassShards(session.w, session.h, 32);
+          rings.push({ x: session.w / 2, y: session.h / 2, r: 20, maxR: Math.max(session.w, session.h) * 0.8, alpha: 0.95, color: '#ffffff', lw: 7 });
+        });
+
+        // Sau 0.25s khựng căng -> Bung nổ mảnh kính văng về phía người xem!
+        scheduleFx(session, 5160, () => {
+          phase = 5;
           const cx = session.w / 2;
           const cy = session.h / 2;
-          shockwaves.push({ x: cx, y: cy, r: 24, maxR: Math.max(session.w, session.h) * 0.72, alpha: 0.95, color: '#ffd166', lw: 7 });
-          shockwaves.push({ x: cx, y: cy, r: 10, maxR: Math.max(session.w, session.h) * 0.5, alpha: 0.9, color: '#ffffff', lw: 3 });
-
-          for (let i = 0; i < 48; i++) {
-            const a = (Math.PI * 2 * i) / 48 + Math.random() * 0.2;
-            const spd = 4 + Math.random() * 10;
-            goldParticles.push({
+          for (let i = 0; i < 42; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 4 + Math.random() * 12;
+            particles.push({
               x: cx, y: cy,
-              vx: Math.cos(a) * spd,
-              vy: Math.sin(a) * spd,
-              size: 3.5 + Math.random() * 5,
-              color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#ffd166' : '#ffea94'),
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              size: 2.5 + Math.random() * 4,
+              color: i % 3 === 0 ? '#7dd3fc' : (i % 2 === 0 ? '#ffffff' : '#ffd166'),
               life: 1,
-              decay: 0.018 + Math.random() * 0.012
+              decay: 0.02
             });
           }
         });
 
-        // Quét tan khóa không gian & mở khay 6 phim nổi 2026
-        scheduleFx(session, 3820, () => {
+        // Mở khóa không gian & phóng 6 phim nổi 2026 ra từ khe nứt
+        scheduleFx(session, 5450, () => {
           overlay.classList.remove('is-space-locked');
           freezeLayer.classList.add('is-clearing');
-          emperorStage.classList.add('is-fading');
-          arrayWrap.classList.add('is-fading');
           openJadeEdictMovieTray(wasVideoPlaying, sender);
         });
+
+        scheduleFx(session, 6800, cleanupPokeFx);
 
         function frame(now) {
           if (session.stopped) return;
@@ -1478,26 +1668,122 @@
           const cy = h / 2;
           ctx.clearRect(0, 0, w, h);
 
-          if (phaseMode === 'inward' && goldParticles.length < 75 && Math.random() < 0.85) {
-            const ang = Math.random() * Math.PI * 2;
-            const dist = Math.max(w, h) * (0.35 + Math.random() * 0.25);
-            goldParticles.push({
-              x: cx + Math.cos(ang) * dist,
-              y: cy + Math.sin(ang) * dist,
-              vx: -Math.cos(ang) * (3.5 + Math.random() * 3.5),
-              vy: -Math.sin(ang) * (3.5 + Math.random() * 3.5),
-              size: 2.5 + Math.random() * 4,
+          // Hồi 1: Hút bụi sáng ngược lên đỉnh trời
+          if (phase === 1 && particles.length < 70 && Math.random() < 0.85) {
+            particles.push({
+              x: Math.random() * w,
+              y: h + 10,
+              vx: (cx - Math.random() * w) * 0.012,
+              vy: -(4.5 + Math.random() * 5),
+              size: 2.5 + Math.random() * 3.5,
               color: Math.random() < 0.5 ? '#ffd166' : '#ffea94',
               life: 1,
-              decay: 0.022
+              decay: 0.018
             });
           }
 
-          for (let i = shockwaves.length - 1; i >= 0; i--) {
-            const r = shockwaves[i];
+          // Hồi 2 & 3: 18 Volumetric God Rays quay chậm sau lưng + tia sét vàng đỏ
+          if (phase === 2 || phase === 3) {
+            const maxR = Math.hypot(cx, cy) * 1.15;
+            const rayCount = 18;
+            const rotBase = now * (phase === 3 ? 0.0012 : 0.00045);
+            ctx.save();
+            ctx.translate(cx, h * 0.42);
+            for (let i = 0; i < rayCount; i++) {
+              const a = rotBase + (i / rayCount) * Math.PI * 2;
+              const spread = 0.065;
+              const grad = ctx.createLinearGradient(0, 0, Math.cos(a) * maxR, Math.sin(a) * maxR);
+              grad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 209, 102, 0.36)' : 'rgba(255, 159, 28, 0.25)');
+              grad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(a - spread) * maxR, Math.sin(a - spread) * maxR);
+              ctx.lineTo(Math.cos(a + spread) * maxR, Math.sin(a + spread) * maxR);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+
+            // Tia sét chớp quanh vai
+            lightningTimer++;
+            if (lightningTimer % 11 === 0) {
+              ctx.save();
+              ctx.strokeStyle = lightningTimer % 22 === 0 ? '#ffd166' : '#e5484d';
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              let lx = cx + (Math.random() < 0.5 ? -1 : 1) * (w * 0.22 + Math.random() * 50);
+              let ly = h * 0.12;
+              ctx.moveTo(lx, ly);
+              for (let step = 0; step < 5; step++) {
+                lx += (Math.random() - 0.5) * 44;
+                ly += h * 0.12;
+                ctx.lineTo(lx, ly);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // Hồi 3: Radial anime speed lines xoáy hút vào mũi kiếm ở tâm
+          if (phase === 3) {
+            const maxR = Math.hypot(cx, cy);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 234, 148, 0.36)';
+            for (let i = 0; i < 38; i++) {
+              const a = (i / 38) * Math.PI * 2 + now * 0.004;
+              const inner = maxR * (0.14 + (i % 3) * 0.09);
+              ctx.lineWidth = (i % 4 === 0) ? 2.6 : 1.2;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+              ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Hồi 4 & 5: Vẽ 32 mảnh kính Voronoi (khựng 0.25s -> bung nổ văng về phía người xem)
+          if ((phase === 4 || phase === 5) && shards.length > 0) {
+            for (let i = shards.length - 1; i >= 0; i--) {
+              const sh = shards[i];
+              if (phase === 5) {
+                sh.x += sh.vx;
+                sh.y += sh.vy;
+                sh.vy += 0.42;
+                sh.rot += sh.vrot;
+                sh.scale += sh.vscale;
+                sh.alpha -= 0.022;
+              }
+              if (sh.alpha <= 0) {
+                shards.splice(i, 1);
+                continue;
+              }
+              ctx.save();
+              ctx.globalAlpha = sh.alpha;
+              ctx.translate(sh.x, sh.y);
+              ctx.rotate(sh.rot);
+              ctx.scale(sh.scale, sh.scale);
+              ctx.beginPath();
+              sh.pts.forEach(([px, py], idx) => {
+                if (idx === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              });
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(18, 22, 32, 0.45)';
+              ctx.fill();
+              ctx.strokeStyle = sh.edgeColor;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // Vòng shockwave
+          for (let i = rings.length - 1; i >= 0; i--) {
+            const r = rings[i];
             r.r += (r.maxR - r.r) * 0.16;
             r.alpha -= 0.032;
-            if (r.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+            if (r.alpha <= 0) { rings.splice(i, 1); continue; }
             ctx.save();
             ctx.globalAlpha = r.alpha;
             ctx.strokeStyle = r.color;
@@ -1508,23 +1794,19 @@
             ctx.restore();
           }
 
-          for (let i = goldParticles.length - 1; i >= 0; i--) {
-            const p = goldParticles[i];
+          // Hạt bụi sáng & mảnh kính nhỏ
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
             p.x += p.vx;
             p.y += p.vy;
-            if (phaseMode === 'burst') {
-              p.vx *= 0.95;
-              p.vy *= 0.95;
-            }
             p.life -= p.decay;
-            if (p.life <= 0) { goldParticles.splice(i, 1); continue; }
+            if (p.life <= 0) { particles.splice(i, 1); continue; }
             drawStar(ctx, p.x, p.y, p.size, p.color, p.life);
           }
 
           session.rafId = requestAnimationFrame(frame);
         }
         session.rafId = requestAnimationFrame(frame);
-        scheduleFx(session, 5600, cleanupPokeFx);
       }
 
       // ========================================================
@@ -1575,7 +1857,8 @@
               </div>
 
               <p class="santa-wish-intro" id="santaWishIntroText"></p>
-              ${isPreview ? '<div class="santa-wish-demo-note">Chế độ Xem thử cục bộ — bấm gửi chỉ chạy hoạt ảnh, không ghi vào Firestore.</div>' : ''}
+              ${isPreview ? '<div class="santa-wish-demo-note">Bản xem thử — không gửi vào hòm thư.</div>' : ''}
+              <div class="santa-wish-error-inline" id="santaWishErrorInline" style="display:none;"></div>
 
               <div class="santa-wish-field">
                 <label for="santaWishNameInput">Tên của bạn:</label>
@@ -1646,6 +1929,11 @@
           }
 
           sendBtn.disabled = true;
+          const errInline = root.querySelector('#santaWishErrorInline');
+          if (errInline) {
+            errInline.style.display = 'none';
+            errInline.textContent = '';
+          }
           try {
             if (!isPreview && typeof window.submitSantaWish === 'function') {
               await window.submitSantaWish({
@@ -1662,14 +1950,22 @@
               envEl.classList.add('is-sealing-fly');
             }
             if (typeof showToast === 'function') {
-              showToast(isPreview ? 'Đã chạy thử niêm phong & bay lên trời (không lưu DB)!' : 'Đã niêm phong & gửi điều ước tới Santa Đại Đế!');
+              showToast(isPreview ? 'Bản xem thử — không gửi vào hòm thư!' : 'Đã niêm phong & gửi điều ước tới Santa Đại Đế!');
             }
             setTimeout(() => {
               if (root.parentNode) root.remove();
             }, 1350);
           } catch (err) {
             sendBtn.disabled = false;
-            if (typeof showToast === 'function') showToast('Không thể gửi điều ước lúc này. Thử lại sau!', true);
+            const errCode = err && err.code ? err.code : '';
+            const errMsg = errCode === 'permission-denied'
+              ? 'Firestore đang chặn quyền gửi điều ước (permission-denied). Admin hãy kiểm tra lại Rules santa_wishes!'
+              : (err && err.message ? err.message : 'Không thể gửi điều ước lúc này. Thử lại sau!');
+            if (errInline) {
+              errInline.textContent = errMsg;
+              errInline.style.display = 'block';
+            }
+            if (typeof showToast === 'function') showToast(errMsg, true);
           }
         });
 
