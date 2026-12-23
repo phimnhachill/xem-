@@ -1275,6 +1275,201 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .jade-haoban-3d { left: 2%; bottom: 22%; width: 130px; height: 130px; }
 }
 
+/* ---------- CHIÊU #6: THIÊN MỆNH BIÊN KỊCH — NGHỊCH CHUYỂN NHÂN QUẢ ---------- */
+.karma-root {
+  position: fixed; inset: 0; z-index: 4460; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.karma-film-backdrop {
+  position: absolute; inset: 0; pointer-events: none;
+  background: rgba(10, 10, 12, 0.25);
+  backdrop-filter: grayscale(1) contrast(1.2) sepia(0.14);
+  -webkit-backdrop-filter: grayscale(1) contrast(1.2) sepia(0.14);
+  opacity: 0; animation: karmaBackdropFadeIn 0.45s ease forwards;
+  transition: opacity 0.65s ease;
+}
+@keyframes karmaBackdropFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.karma-dark-curtain {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(20, 12, 14, 0.92), #050507 72%);
+  opacity: 0; transition: opacity 0.55s ease;
+}
+.karma-dark-curtain.is-active { opacity: 1; }
+
+.karma-escape-btn {
+  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 14px; z-index: 12;
+  width: 38px; height: 38px; border-radius: 999px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(245, 242, 237, 0.72); background: rgba(10, 10, 12, 0.72);
+  border: 1px solid var(--border);
+}
+.karma-escape-btn:hover { color: #fff; border-color: var(--accent); }
+
+/* Hồi 1: Nét bút đỏ khoanh thẻ phim + mộc CẮT! */
+.karma-cut-marks {
+  position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  transition: opacity 0.35s ease;
+}
+.karma-cut-marks.is-fading { opacity: 0; }
+.karma-cut-box {
+  position: fixed; pointer-events: none;
+  animation: karmaCutPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes karmaCutPop {
+  from { transform: scale(1.12); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.karma-red-pen-svg { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }
+.karma-cut-stamp {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  padding: 4px 12px; border-radius: 4px;
+  font-size: 0.92rem; font-weight: 900; letter-spacing: 0.14em;
+  color: #e5484d; background: rgba(10, 10, 12, 0.88);
+  border: 2px solid #e5484d; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* Hồi 2: Thiên Bàn Thời Không + Đồng hồ số tua ngược */
+.karma-clock-stage {
+  position: relative; z-index: 5; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  opacity: 0; transform: scale(0.86); transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.karma-clock-stage.is-active { opacity: 1; transform: scale(1); }
+.karma-chrono-wheel {
+  width: min(64vw, 240px); height: auto;
+  animation: karmaWheelRewind 1.65s cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+.karma-hand-min { transform-origin: 140px 140px; animation: karmaHandSpin 0.9s linear infinite reverse; }
+.karma-hand-sec { transform-origin: 140px 140px; animation: karmaHandSpin 0.28s linear infinite reverse; }
+@keyframes karmaWheelRewind { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes karmaHandSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.karma-digital-clock {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: clamp(1.7rem, 7vw, 2.5rem); font-weight: 900; letter-spacing: 0.1em;
+  color: #f5f2ed; text-shadow: 0 0 18px rgba(229, 72, 77, 0.45);
+}
+.karma-clock-sub {
+  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.2em; color: #e5484d;
+}
+
+/* Hồi 3 & 4: Hắc ám độc bạch, silhouette Mèo Đế, dấu triện & 2 cánh cửa số phận */
+.karma-fate-stage {
+  position: relative; z-index: 6; width: min(92vw, 540px);
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  padding: 20px 16px; opacity: 0; pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.karma-fate-stage.is-active { opacity: 1; }
+.karma-fate-stage.is-choices-open { pointer-events: auto; }
+.karma-fate-stage.is-fading { opacity: 0 !important; pointer-events: none; }
+
+.karma-red-thread {
+  position: fixed; left: 0; right: 0; top: 50%; height: 1.5px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(229, 72, 77, 0.85) 20%, #e5484d 50%, rgba(229, 72, 77, 0.85) 80%, transparent);
+  opacity: 0.42;
+}
+.karma-cat-silhouette {
+  width: min(56vw, 210px); opacity: 0.88; pointer-events: none;
+  transition: transform 0.18s ease-out;
+  animation: karmaCatPulse 3.2s ease-in-out infinite alternate;
+}
+.karma-cat-silhouette svg { width: 100%; height: auto; filter: drop-shadow(0 0 24px rgba(229, 72, 77, 0.3)); }
+@keyframes karmaCatPulse {
+  from { opacity: 0.76; }
+  to { opacity: 0.96; }
+}
+
+.karma-monologue-box {
+  width: 100%; padding: 16px 18px; border-radius: 12px;
+  background: rgba(10, 10, 12, 0.86); border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem; line-height: 1.7; color: #f5f2ed;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.karma-line { min-height: 1.45em; word-break: break-word; }
+.karma-strike-wrap { position: relative; display: inline-block; padding: 0 3px; color: #9a9690; }
+.karma-brush-svg {
+  position: absolute; left: -4px; right: -4px; top: 50%; height: 18px; width: calc(100% + 8px);
+  transform: translateY(-50%) scaleX(0); transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.karma-strike-wrap.is-struck .karma-brush-svg { transform: translateY(-50%) scaleX(1); }
+
+.karma-stamp-seal {
+  align-self: flex-end; margin-top: 6px; padding: 5px 12px; border-radius: 5px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.76rem; font-weight: 900; letter-spacing: 0.1em;
+  color: #e5484d; border: 2px solid #e5484d; background: rgba(229, 72, 77, 0.1);
+  transform: rotate(-6deg) scale(1.6); opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+.karma-stamp-seal.is-stamped { transform: rotate(-6deg) scale(1); opacity: 1; }
+
+.karma-choices-wrap {
+  width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.karma-fate-stage.is-choices-open .karma-choices-wrap { opacity: 1; transform: translateY(0); }
+
+.karma-choice-btn {
+  min-height: 46px; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 800; letter-spacing: 0.06em;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.karma-choice-btn:active { transform: scale(0.97); }
+.karma-choice-btn.is-defy {
+  color: #ffffff; background: #e5484d; border: 1px solid #f06165;
+  box-shadow: 0 8px 24px rgba(229, 72, 77, 0.38);
+}
+.karma-choice-btn.is-defy:hover { background: #f06165; }
+.karma-choice-btn.is-yield {
+  color: #f5f2ed; background: rgba(245, 242, 237, 0.06); border: 1px solid rgba(245, 242, 237, 0.32);
+}
+.karma-choice-btn.is-yield:hover { background: rgba(245, 242, 237, 0.14); border-color: #f5f2ed; }
+
+.karma-timer-bar {
+  width: 100%; height: 3px; border-radius: 999px; overflow: hidden;
+  background: rgba(245, 242, 237, 0.12);
+}
+.karma-timer-fill {
+  width: 100%; height: 100%; background: #e5484d; transform-origin: left center; transform: scaleX(1);
+}
+.karma-timer-fill.is-running { animation: karmaCountdown10s 10s linear forwards; }
+@keyframes karmaCountdown10s { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Card Mệnh Thư Ẩn Số (khi chọn NGHỊCH MỆNH) */
+.karma-fate-backdrop {
+  position: fixed; inset: 0; z-index: 4470; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(5, 5, 7, 0.82);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.karma-fate-card {
+  width: 100%; max-width: 460px; padding: 18px; border-radius: 16px;
+  background: var(--surface); border: 1.5px solid rgba(229, 72, 77, 0.5);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.86); animation: popUp 0.24s ease;
+}
+.karma-fate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+.karma-fate-kicker { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); }
+.karma-fate-title { font-size: 1.08rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+.karma-fate-body { display: flex; gap: 14px; align-items: flex-start; }
+.karma-fate-poster {
+  width: 104px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--border); flex-shrink: 0; background: var(--bg);
+}
+.karma-fate-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.karma-fate-name { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+.karma-fate-sub { font-size: 0.78rem; color: var(--text-muted); }
+.karma-fate-note { font-size: 0.82rem; color: rgba(245, 242, 237, 0.8); line-height: 1.45; margin: 2px 0 6px; }
+.karma-fate-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.karma-fate-play { padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .karma-chrono-wheel, .karma-hand-min, .karma-hand-sec, .karma-cat-silhouette { animation: none !important; }
+  .karma-film-backdrop { animation: none !important; opacity: 1; }
+}
+
 /* ==========================================================================
    DESKTOP HOVER (>= 769px)
    ========================================================================== */

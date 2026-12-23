@@ -9,6 +9,7 @@
       const JADE_EMPEROR_ART_URL = 'assets/jade-emperor-cat.png';
       const USE_CUSTOM_JADE_ART = false;
       let activeSession = null;
+      let activeKarmaSession = null;
       let cachedReverbNode = null;
       let cachedReverbCtx = null;
 
@@ -282,6 +283,51 @@
           return true;
         }
 
+        if (type === 'karma_rewrite') {
+          // Hồi 1 (0.0-1.5s): Tape slowdown (pitch hạ mượt xuống trầm sâu) + clapperboard CẠCH!
+          playSfxNote(ctx, 440, 0.02, 0.72, 'sawtooth', 0.055, 52, 0.3);
+          playSfxNote(ctx, 220, 0.02, 0.85, 'sine', 0.16, 36, 0.35);
+          playSfxNoise(ctx, 0.55, 0.085, 0.19, 2800, 'bandpass', 0.42);
+          playSfxNote(ctx, 1400, 0.55, 0.05, 'triangle', 0.12, 260, 0.25);
+
+          // Hồi 2 (1.5-3.2s): Reversed swell thật + kim đồng hồ tick ngược tăng tốc dần
+          playReverseSwellNoise(ctx, 1.55, 1.55, 0.11, 1400);
+          playSfxNote(ctx, 90, 1.6, 1.5, 'sine', 0.12, 320, 0.35);
+          let tickT = 1.58;
+          let step = 0.17;
+          for (let i = 0; i < 13 && tickT < 3.12; i++) {
+            playSfxNote(ctx, 1800 + i * 75, tickT, 0.035, 'triangle', 0.075, 900, 0.18);
+            tickT += step;
+            step = Math.max(0.055, step * 0.88);
+          }
+
+          // Hồi 3 (3.2-5.0s): CẮT CÂM HOÀN TOÀN ~600ms (3.20s -> 3.80s)
+          // Tiếng gõ phím tối giản rất khẽ theo nhịp typewriter (3.80s -> 4.45s)
+          for (let k = 0; k < 14; k++) {
+            playSfxNoise(ctx, 3.80 + k * 0.045, 0.02, 0.028, 3200 + (k % 3) * 400, 'bandpass', 0.05);
+          }
+          // Tiếng quẹt cọ sắc gạch ngang (4.55s)
+          playSfxNoise(ctx, 4.55, 0.16, 0.11, 2100, 'bandpass', 0.25);
+          playSfxNote(ctx, 920, 4.55, 0.14, 'sawtooth', 0.045, 320, 0.2);
+
+          // Trống taiko trầm + chuông đồng lúc dập con dấu triện (4.82s)
+          playSfxNote(ctx, 108, 4.82, 0.58, 'sine', 0.28, 34, 0.5);
+          playSfxNoise(ctx, 4.82, 0.22, 0.12, 480, 'lowpass', 0.35);
+          playSfxNote(ctx, 293.66, 4.83, 1.45, 'triangle', 0.095, 290, 0.7);
+          playSfxNote(ctx, 587.33, 4.83, 1.1, 'sine', 0.055, 584, 0.65);
+          return true;
+        }
+
+        if (type === 'karma_restore') {
+          // Hồi 5: Reverse swell ngắn vọt lên vỡ thành hợp âm thủy tinh trong trẻo + tiếng khánh ngân dài
+          playReverseSwellNoise(ctx, 0.0, 0.32, 0.085, 2200);
+          [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, idx) => {
+            playSfxNote(ctx, f, 0.30 + idx * 0.045, 0.75, 'sine', 0.068, null, 0.62);
+          });
+          playSfxNote(ctx, 1567.98, 0.34, 1.4, 'triangle', 0.055, 1562, 0.72);
+          return true;
+        }
+
         return false;
       }
 
@@ -313,8 +359,24 @@
         });
       }
 
-      // ---- Dọn dẹp phiên VFX tạm (KHÔNG đụng vào thiệp Noel hoặc khay Thánh Chỉ đang mở) ----
-      function cleanupPokeFx() {
+      function cleanupKarmaRewrite() {
+        if (!activeKarmaSession) return;
+        const ks = activeKarmaSession;
+        activeKarmaSession = null;
+        ks.stopped = true;
+        if (ks.rafId) cancelAnimationFrame(ks.rafId);
+        ks.timers.forEach(id => clearTimeout(id));
+        if (ks.onResize) window.removeEventListener('resize', ks.onResize);
+        if (ks.onMouseMove) window.removeEventListener('mousemove', ks.onMouseMove);
+        if (ks.root && ks.root.parentNode) ks.root.remove();
+        document.body.classList.remove('fx-shake-light', 'fx-shake-med', 'fx-shake-heavy');
+      }
+
+      // ---- Dọn dẹp phiên VFX tạm (KHÔNG đụng vào thiệp Noel / khay Thánh Chỉ / karma_rewrite khi nhận poke normal) ----
+      function cleanupPokeFx(includeInteractive = false) {
+        if (includeInteractive) {
+          cleanupKarmaRewrite();
+        }
         if (!activeSession) {
           document.body.classList.remove('fx-shake-light', 'fx-shake-med', 'fx-shake-heavy');
           return;
@@ -2030,19 +2092,582 @@
         scheduleFx(session, 2400, cleanupPokeFx);
       }
 
+      // ========================================================
+      // 7. CHIÊU #6 — THIÊN MỆNH BIÊN KỊCH: NGHỊCH CHUYỂN NHÂN QUẢ ('karma_rewrite')
+      // Tách DOM tương tác (#karmaRewriteRoot) khỏi cleanupPokeFx() của poke normal
+      // ========================================================
+      function pickSurpriseMovieForKarma() {
+        const pool = Array.isArray(typeof allMoviesCache !== 'undefined' ? allMoviesCache : null)
+          ? allMoviesCache.filter(m => m && m.slug)
+          : [];
+        if (pool.length === 0) return null;
+
+        const heroSlugs = new Set(
+          Array.isArray(typeof trendingMoviesCache !== 'undefined' ? trendingMoviesCache : null)
+            ? trendingMoviesCache.map(m => m && m.slug).filter(Boolean)
+            : []
+        );
+        const nonHero = pool.filter(m => !heroSlugs.has(m.slug));
+        const candidates = nonHero.length > 0 ? nonHero : pool;
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      function openKarmaFateMovieCard(movie) {
+        const oldCard = document.getElementById('karmaFateCardRoot');
+        if (oldCard) oldCard.remove();
+
+        if (!movie || !movie.slug) {
+          if (typeof showToast === 'function') showToast('Kho phim đang cập nhật, hãy thử lại sau giây lát!', true);
+          return;
+        }
+
+        const root = document.createElement('div');
+        root.id = 'karmaFateCardRoot';
+        root.className = 'karma-fate-backdrop';
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-label', 'Mệnh Thư Ẩn Số');
+
+        const safeSlug = escapeHtml(movie.slug || '');
+        const safeName = escapeHtml(movie.name || 'Phim Ẩn Số');
+        const safeOrigin = escapeHtml(movie.origin_name || '');
+        const safeYear = escapeHtml(String(movie.year || 2026));
+        const safeImg = escapeHtml(sanitizeUrl(formatImageUrl(movie.poster_url || movie.thumb_url), ''));
+
+        root.innerHTML = `
+          <div class="karma-fate-card">
+            <div class="karma-fate-head">
+              <div>
+                <div class="karma-fate-kicker">MỆNH THƯ ẨN SỐ</div>
+                <h3 class="karma-fate-title">Kịch Bản Đã Được Viết Lại</h3>
+              </div>
+              <button type="button" class="btn-tool" data-fate-close="1" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="karma-fate-body">
+              <img src="${safeImg}" alt="${safeName}" class="karma-fate-poster">
+              <div class="karma-fate-info">
+                <div class="karma-fate-name" id="karmaFateMovieName"></div>
+                <div class="karma-fate-sub" id="karmaFateMovieSub"></div>
+                <p class="karma-fate-note">Thiên Đạo vừa cắt bỏ lối mòn cũ và chọn riêng bộ phim này cho bạn.</p>
+                <div class="karma-fate-actions">
+                  <button type="button" class="btn-hero-play karma-fate-play" data-fate-slug="${safeSlug}">Xem ngay</button>
+                  <button type="button" class="btn-poke-mute" data-fate-close="1">Để sau</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const nameEl = root.querySelector('#karmaFateMovieName');
+        if (nameEl) nameEl.textContent = movie.name || 'Phim Ẩn Số';
+        const subEl = root.querySelector('#karmaFateMovieSub');
+        if (subEl) subEl.textContent = safeOrigin ? `${movie.origin_name} • ${safeYear}` : `Năm ${safeYear}`;
+
+        root.addEventListener('click', (e) => {
+          if (e.target === root || e.target.closest('[data-fate-close]')) {
+            root.remove();
+            return;
+          }
+          const playBtn = e.target.closest('[data-fate-slug]');
+          if (playBtn && playBtn.dataset.fateSlug) {
+            const slug = playBtn.dataset.fateSlug;
+            root.remove();
+            if (typeof openPlayer === 'function') openPlayer(slug);
+          }
+        });
+
+        document.body.appendChild(root);
+      }
+
+      function measureVisibleCardsForDirectorCut() {
+        const playerModal = document.getElementById('playerModal');
+        const isPlayerOpen = Boolean(playerModal && getComputedStyle(playerModal).display !== 'none');
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        if (!isPlayerOpen) {
+          const nodes = Array.from(document.querySelectorAll('.movie-card, .shelf-card-16x9'));
+          const rects = [];
+          for (let i = 0; i < nodes.length && rects.length < 5; i++) {
+            const r = nodes[i].getBoundingClientRect();
+            if (r.width >= 60 && r.height >= 60 && r.bottom > 56 && r.top < h - 56 && r.right > 0 && r.left < w) {
+              rects.push({ left: r.left, top: r.top, width: r.width, height: r.height });
+            }
+          }
+          if (rects.length > 0) return rects;
+        }
+
+        // Fallback khi đang mở playerModal hoặc chưa có thẻ phim trong viewport: đánh dấu quanh mép viewport
+        const pad = Math.min(28, w * 0.06);
+        return [{ left: pad, top: 68, width: w - pad * 2, height: h - 148 }];
+      }
+
+      function runKarmaRewriteFx(sender, opts) {
+        cleanupPokeFx(true);
+
+        const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const video = document.getElementById('videoPlayer');
+        const wasVideoPlaying = Boolean(video && !video.paused && !video.ended);
+        if (wasVideoPlaying) {
+          try { video.pause(); } catch (e) {}
+        }
+
+        const root = document.createElement('div');
+        root.id = 'karmaRewriteRoot';
+        root.className = 'karma-root' + (reducedMotion ? ' is-reduced' : '');
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-label', 'Thiên Mệnh Biên Kịch: Nghịch Chuyển Nhân Quả');
+        document.body.appendChild(root);
+
+        const ks = {
+          stopped: false,
+          rafId: null,
+          timers: [],
+          root: root,
+          reducedMotion: reducedMotion,
+          onResize: null,
+          onMouseMove: null,
+          w: window.innerWidth,
+          h: window.innerHeight,
+          resolved: false
+        };
+        activeKarmaSession = ks;
+
+        const scheduleK = (ms, fn) => {
+          const id = setTimeout(() => {
+            if (ks.stopped) return;
+            fn();
+          }, ms);
+          ks.timers.push(id);
+        };
+
+        // Lớp backdrop đen trắng điện ảnh (cố định backdrop-filter, chỉ fade opacity)
+        const filmBackdrop = document.createElement('div');
+        filmBackdrop.className = 'karma-film-backdrop';
+        root.appendChild(filmBackdrop);
+
+        // Lớp tối Hồi 3 & Hồi 4
+        const darkCurtain = document.createElement('div');
+        darkCurtain.className = 'karma-dark-curtain';
+        root.appendChild(darkCurtain);
+
+        // Canvas 2D cho film grain, bụi tro bay ngược, mực loang & sóng hoàn nguyên
+        const { ctx } = createCanvasLayer(root, ks);
+
+        // Lớp Hồi 1: Bút đỏ đạo diễn khoanh thẻ phim + mộc "CẮT!"
+        const cutMarksLayer = document.createElement('div');
+        cutMarksLayer.className = 'karma-cut-marks';
+        root.appendChild(cutMarksLayer);
+
+        // Lớp Hồi 2: Thiên Bàn Thời Không + đồng hồ số tua ngược
+        const clockStage = document.createElement('div');
+        clockStage.className = 'karma-clock-stage';
+        clockStage.innerHTML = `
+          <svg class="karma-chrono-wheel" viewBox="0 0 280 280" fill="none" aria-hidden="true">
+            <circle cx="140" cy="140" r="126" stroke="rgba(245,242,237,0.32)" stroke-width="2" stroke-dasharray="10 8"/>
+            <circle cx="140" cy="140" r="102" stroke="#e5484d" stroke-width="1.6" stroke-dasharray="18 6"/>
+            <circle cx="140" cy="140" r="76" stroke="rgba(245,242,237,0.22)" stroke-width="1.2"/>
+            ${Array.from({ length: 12 }, (_, idx) => {
+              const a = (idx / 12) * Math.PI * 2;
+              const x = (140 + Math.cos(a) * 114).toFixed(1);
+              const y = (140 + Math.sin(a) * 114).toFixed(1);
+              return `<rect x="${x}" y="${y}" width="6" height="9" rx="1.5" transform="translate(-3,-4.5) rotate(${idx * 30} ${x} ${y})" fill="rgba(245,242,237,0.45)"/>`;
+            }).join('')}
+            <line x1="140" y1="140" x2="140" y2="54" stroke="#f5f2ed" stroke-width="2.4" stroke-linecap="round" class="karma-hand-min"/>
+            <line x1="140" y1="140" x2="196" y2="140" stroke="#e5484d" stroke-width="2" stroke-linecap="round" class="karma-hand-sec"/>
+            <circle cx="140" cy="140" r="5" fill="#e5484d"/>
+          </svg>
+          <div class="karma-digital-clock" id="karmaDigitalClock">00:00:00</div>
+          <div class="karma-clock-sub">NGHỊCH LƯU THỜI GIAN</div>
+        `;
+        root.appendChild(clockStage);
+
+        // Lớp Hồi 3 & 4: Sợi chỉ đỏ + Silhouette Mèo Đế + Typewriter + Con dấu + 2 nút chọn
+        const fateStage = document.createElement('div');
+        fateStage.className = 'karma-fate-stage';
+        fateStage.innerHTML = `
+          <div class="karma-red-thread" aria-hidden="true"></div>
+          <div class="karma-cat-silhouette" id="karmaCatSilhouette" aria-hidden="true">
+            <svg viewBox="0 0 260 220" fill="none">
+              <circle cx="130" cy="110" r="96" stroke="rgba(245,242,237,0.12)" stroke-width="1.5" stroke-dasharray="8 8"/>
+              <path d="M84 96 L72 48 L112 76 Z M176 96 L188 48 L148 76 Z" fill="#0d0d11" stroke="rgba(229,72,77,0.35)" stroke-width="1.5"/>
+              <path d="M80 100 C80 74, 102 64, 130 64 C158 64, 180 74, 180 100 L174 146 L152 172 L130 178 L108 172 L86 146 Z" fill="#0d0d11" stroke="rgba(245,242,237,0.12)" stroke-width="1.4"/>
+              <!-- Đôi mắt sáng đỏ #e5484d -->
+              <path d="M95 110 L121 116 L111 124 L96 119 Z" fill="#e5484d"/>
+              <path d="M165 110 L139 116 L149 124 L164 119 Z" fill="#e5484d"/>
+              <ellipse cx="109" cy="117" rx="1.8" ry="4.5" fill="#f5f2ed"/>
+              <ellipse cx="151" cy="117" rx="1.8" ry="4.5" fill="#f5f2ed"/>
+            </svg>
+          </div>
+          <div class="karma-monologue-box">
+            <div class="karma-line" id="karmaLine1"></div>
+            <div class="karma-line" id="karmaLine2"></div>
+            <div class="karma-line" id="karmaLine3">
+              <span id="karmaLine3Prefix"></span>
+              <span class="karma-strike-wrap" id="karmaStrikeWrap" style="display:none;">
+                <span class="karma-strike-text" id="karmaStrikeText"></span>
+                <svg class="karma-brush-svg" viewBox="0 0 180 28" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 18 C46 10, 128 16, 176 11" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="karma-stamp-seal" id="karmaStampSeal">DUYỆT • NGHỊCH MỆNH</div>
+          </div>
+
+          <div class="karma-choices-wrap" id="karmaChoicesWrap">
+            <button type="button" class="karma-choice-btn is-defy" data-karma-choice="defy">NGHỊCH MỆNH</button>
+            <button type="button" class="karma-choice-btn is-yield" data-karma-choice="yield">THUẬN ĐẠO</button>
+          </div>
+          <div class="karma-timer-bar" id="karmaTimerBar"><div class="karma-timer-fill" id="karmaTimerFill"></div></div>
+        `;
+        root.appendChild(fateStage);
+
+        // Nút đóng dự phòng góc trên phải
+        const closeCornerBtn = document.createElement('button');
+        closeCornerBtn.type = 'button';
+        closeCornerBtn.className = 'karma-escape-btn';
+        closeCornerBtn.setAttribute('aria-label', 'Đóng');
+        closeCornerBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        closeCornerBtn.addEventListener('click', (e) => {
+          resolveKarmaChoice('yield', e.clientX || ks.w / 2, e.clientY || ks.h / 2);
+        });
+        root.appendChild(closeCornerBtn);
+
+        // Chuẩn bị dữ liệu người xem & giờ thật
+        const nowDate = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const hhmm = `${pad2(nowDate.getHours())}:${pad2(nowDate.getMinutes())}`;
+        const rawViewerName = (typeof getMyName === 'function') ? getMyName() : '';
+        const viewerName = (rawViewerName && rawViewerName.trim()) ? rawViewerName.trim() : 'mọt phim ẩn danh';
+
+        const line1Text = `> [THIÊN ĐẠO]: Phát hiện ${viewerName} đang trôi vào lối mòn lúc ${hhmm}.`;
+        const line2Text = '> Đang ghi đè kịch bản gốc...';
+        const line3Prefix = '> XÓA BỎ: ';
+        const line3Target = 'Kết cục tầm thường';
+
+        // Âm thanh Web Audio
+        if (!triggerSynthesizedSfx('karma_rewrite')) {
+          maybeShowAudioUnlockPill(root, ks, 'karma_rewrite');
+        }
+
+        let fxPhase = 1; // 1: cut/grain, 2: reverse_ash, 3: ink_dark, 4: choice, 5: restore_wave
+        const ashParticles = [];
+        const inkBlobs = [];
+        let restoreWave = null;
+
+        // Parallax nhẹ theo chuột trên PC cho silhouette Mèo Đế
+        const silEl = root.querySelector('#karmaCatSilhouette');
+        if (!reducedMotion && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+          ks.onMouseMove = (ev) => {
+            if (!silEl) return;
+            const dx = ((ev.clientX / Math.max(1, ks.w)) - 0.5) * 18;
+            const dy = ((ev.clientY / Math.max(1, ks.h)) - 0.5) * 14;
+            silEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+          };
+          window.addEventListener('mousemove', ks.onMouseMove, { passive: true });
+        }
+
+        function resolveKarmaChoice(choice, clickX, clickY) {
+          if (ks.resolved || ks.stopped) return;
+          ks.resolved = true;
+          fxPhase = 5;
+
+          const cx = Number.isFinite(clickX) && clickX > 0 ? clickX : ks.w / 2;
+          const cy = Number.isFinite(clickY) && clickY > 0 ? clickY : ks.h / 2;
+          restoreWave = {
+            x: cx,
+            y: cy,
+            r: 18,
+            maxR: Math.hypot(ks.w, ks.h) * 1.15,
+            alpha: 0.95
+          };
+
+          if (typeof getAudioContext === 'function') getAudioContext();
+          triggerSynthesizedSfx('karma_restore');
+
+          root.classList.add('is-restoring');
+          filmBackdrop.style.opacity = '0';
+          darkCurtain.style.opacity = '0';
+          fateStage.classList.add('is-fading');
+          clockStage.classList.remove('is-active');
+          cutMarksLayer.style.opacity = '0';
+
+          scheduleK(820, () => {
+            cleanupKarmaRewrite();
+            if (choice === 'defy') {
+              const picked = pickSurpriseMovieForKarma();
+              openKarmaFateMovieCard(picked);
+            } else {
+              if (wasVideoPlaying) {
+                const v = document.getElementById('videoPlayer');
+                if (v && v.paused && v.src) v.play().catch(() => {});
+              }
+              if (typeof showToast === 'function') {
+                showToast('Dòng thời gian đã được khôi phục.');
+              }
+            }
+          });
+        }
+
+        fateStage.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-karma-choice]');
+          if (!btn) return;
+          resolveKarmaChoice(btn.dataset.karmaChoice, e.clientX, e.clientY);
+        });
+
+        // Chế độ giảm chuyển động: hiện thẳng monologue + 2 nút chọn gọn gàng
+        if (reducedMotion) {
+          darkCurtain.classList.add('is-active');
+          fateStage.classList.add('is-active', 'is-choices-open');
+          const l1 = root.querySelector('#karmaLine1');
+          const l2 = root.querySelector('#karmaLine2');
+          const l3p = root.querySelector('#karmaLine3Prefix');
+          const sw = root.querySelector('#karmaStrikeWrap');
+          const st = root.querySelector('#karmaStrikeText');
+          const seal = root.querySelector('#karmaStampSeal');
+          if (l1) l1.textContent = line1Text;
+          if (l2) l2.textContent = line2Text;
+          if (l3p) l3p.textContent = line3Prefix;
+          if (sw) sw.style.display = 'inline-block';
+          if (st) st.textContent = line3Target;
+          if (sw) sw.classList.add('is-struck');
+          if (seal) seal.classList.add('is-stamped');
+          const fillEl = root.querySelector('#karmaTimerFill');
+          if (fillEl) fillEl.classList.add('is-running');
+          scheduleK(10000, () => resolveKarmaChoice('yield', ks.w / 2, ks.h / 2));
+          return;
+        }
+
+        // ---- HỒI 1 (0.0-1.5s): Bút đỏ đạo diễn khoanh tối đa 5 thẻ phim + mộc "CẮT!" ----
+        const rects = measureVisibleCardsForDirectorCut();
+        rects.forEach((r, idx) => {
+          scheduleK(140 + idx * 170, () => {
+            const box = document.createElement('div');
+            box.className = 'karma-cut-box';
+            box.style.left = `${Math.round(r.left)}px`;
+            box.style.top = `${Math.round(r.top)}px`;
+            box.style.width = `${Math.round(r.width)}px`;
+            box.style.height = `${Math.round(r.height)}px`;
+            box.innerHTML = `
+              <svg class="karma-red-pen-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M8 14 C35 4, 86 6, 94 24 C98 54, 92 88, 72 93 C36 98, 10 92, 6 66 C4 38, 14 18, 28 10" stroke="#e5484d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <path d="M12 12 L88 88 M88 12 L12 88" stroke="#e5484d" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+              </svg>
+              <span class="karma-cut-stamp">CẮT!</span>
+            `;
+            cutMarksLayer.appendChild(box);
+          });
+        });
+
+        // ---- HỒI 2 (1.5-3.2s): Nghịch lưu thời gian + Đồng hồ thật tua ngược ----
+        const digitalClockEl = root.querySelector('#karmaDigitalClock');
+        const startSecOfDay = nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds();
+        let clockRewindStart = 0;
+
+        scheduleK(1500, () => {
+          fxPhase = 2;
+          cutMarksLayer.classList.add('is-fading');
+          clockStage.classList.add('is-active');
+          clockRewindStart = performance.now();
+        });
+
+        // ---- HỒI 3 (3.2-5.0s): Hắc ám độc bạch + Typewriter + Gạch bỏ + Con dấu triện ----
+        function typeLine(el, fullText, durationMs, doneCb) {
+          if (!el) return;
+          const len = fullText.length;
+          const stepMs = Math.max(12, Math.floor(durationMs / Math.max(1, len)));
+          let idx = 0;
+          function tick() {
+            if (ks.stopped) return;
+            idx++;
+            el.textContent = fullText.slice(0, idx);
+            if (idx < len) {
+              scheduleK(stepMs, tick);
+            } else if (doneCb) {
+              doneCb();
+            }
+          }
+          tick();
+        }
+
+        scheduleK(3200, () => {
+          fxPhase = 3;
+          clockStage.classList.remove('is-active');
+          darkCurtain.classList.add('is-active');
+          fateStage.classList.add('is-active');
+
+          // Sinh 5 mảng mực tàu loang mờ trên Canvas
+          for (let i = 0; i < 5; i++) {
+            inkBlobs.push({
+              x: ks.w * (0.15 + Math.random() * 0.7),
+              y: ks.h * (0.15 + Math.random() * 0.7),
+              r: 20,
+              maxR: 110 + Math.random() * 140,
+              alpha: 0.22
+            });
+          }
+
+          // Sau 600ms im lặng tuyệt đối -> gõ 3 dòng (3.80s -> 4.65s)
+          scheduleK(600, () => {
+            const l1 = root.querySelector('#karmaLine1');
+            const l2 = root.querySelector('#karmaLine2');
+            const l3p = root.querySelector('#karmaLine3Prefix');
+            const sw = root.querySelector('#karmaStrikeWrap');
+            const st = root.querySelector('#karmaStrikeText');
+
+            typeLine(l1, line1Text, 420, () => {
+              typeLine(l2, line2Text, 240, () => {
+                if (l3p) l3p.textContent = line3Prefix;
+                if (sw) sw.style.display = 'inline-block';
+                if (st) st.textContent = line3Target;
+                scheduleK(140, () => {
+                  if (sw) sw.classList.add('is-struck');
+                });
+              });
+            });
+          });
+
+          // Dập con dấu triện đỏ "DUYỆT • NGHỊCH MỆNH" ở ~4.82s
+          scheduleK(1620, () => {
+            const seal = root.querySelector('#karmaStampSeal');
+            if (seal) seal.classList.add('is-stamped');
+            triggerContentShake(ks, 'fx-shake-med', 340);
+          });
+        });
+
+        // ---- HỒI 4 (5.0s, tối đa 10s auto-resolve về THUẬN ĐẠO) ----
+        scheduleK(5050, () => {
+          fxPhase = 4;
+          fateStage.classList.add('is-choices-open');
+          const fillEl = root.querySelector('#karmaTimerFill');
+          if (fillEl) fillEl.classList.add('is-running');
+          scheduleK(10000, () => {
+            resolveKarmaChoice('yield', ks.w / 2, ks.h / 2);
+          });
+        });
+
+        // ---- Vòng lặp Canvas 2D ----
+        function frame(now) {
+          if (ks.stopped) return;
+          const w = ks.w;
+          const h = ks.h;
+          ctx.clearRect(0, 0, w, h);
+
+          // Hồi 1: Scanline & film grain nhẹ
+          if (fxPhase === 1) {
+            ctx.fillStyle = 'rgba(245, 242, 237, 0.045)';
+            for (let y = (Math.floor(now * 0.08) % 6); y < h; y += 6) {
+              ctx.fillRect(0, y, w, 1);
+            }
+            ctx.fillStyle = 'rgba(229, 72, 77, 0.14)';
+            for (let i = 0; i < 16; i++) {
+              ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            }
+          }
+
+          // Hồi 2: Đồng hồ tua ngược nhanh dần về 00:00:00 -> --:--:-- + bụi tro bay ngược lên trời
+          if (fxPhase === 2) {
+            const elapsed = Math.max(0, now - clockRewindStart);
+            const prog = Math.min(1, elapsed / 1450);
+            if (digitalClockEl) {
+              if (prog >= 0.94) {
+                digitalClockEl.textContent = '--:--:--';
+              } else {
+                const eased = Math.pow(prog / 0.94, 2.2);
+                const remSec = Math.max(0, Math.floor(startSecOfDay * (1 - eased)));
+                const hh = Math.floor(remSec / 3600);
+                const mm = Math.floor((remSec % 3600) / 60);
+                const ss = remSec % 60;
+                digitalClockEl.textContent = `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}`;
+              }
+            }
+
+            if (ashParticles.length < 75 && Math.random() < 0.9) {
+              ashParticles.push({
+                x: Math.random() * w,
+                y: h + 12,
+                vy: -(5 + Math.random() * 9),
+                len: 10 + Math.random() * 24,
+                a: 0.25 + Math.random() * 0.55,
+                red: Math.random() < 0.25
+              });
+            }
+            for (let i = ashParticles.length - 1; i >= 0; i--) {
+              const p = ashParticles[i];
+              p.y += p.vy;
+              if (p.y < -30) { ashParticles.splice(i, 1); continue; }
+              ctx.strokeStyle = p.red ? `rgba(229, 72, 77, ${p.a})` : `rgba(245, 242, 237, ${p.a})`;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x, p.y + p.len);
+              ctx.stroke();
+            }
+          }
+
+          // Hồi 3 & 4: Mực tàu loang mờ trên Canvas
+          if (fxPhase === 3 || fxPhase === 4) {
+            for (let i = 0; i < inkBlobs.length; i++) {
+              const b = inkBlobs[i];
+              b.r += (b.maxR - b.r) * 0.03;
+              const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+              grad.addColorStop(0, 'rgba(229, 72, 77, 0.12)');
+              grad.addColorStop(0.6, 'rgba(20, 12, 16, 0.18)');
+              grad.addColorStop(1, 'rgba(5, 5, 7, 0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Hồi 5: Sóng xung kích hoàn nguyên từ tọa độ chạm
+          if (fxPhase === 5 && restoreWave) {
+            restoreWave.r += (restoreWave.maxR - restoreWave.r) * 0.16;
+            restoreWave.alpha -= 0.03;
+            if (restoreWave.alpha > 0) {
+              ctx.save();
+              ctx.globalAlpha = restoreWave.alpha;
+              ctx.strokeStyle = '#f5f2ed';
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.arc(restoreWave.x, restoreWave.y, restoreWave.r, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = '#e5484d';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(restoreWave.x, restoreWave.y, Math.max(0, restoreWave.r - 18), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          ks.rafId = requestAnimationFrame(frame);
+        }
+        ks.rafId = requestAnimationFrame(frame);
+      }
+
       // ---- Entry point dùng chung ----
       function playPokeFx(pokeType, fromName, opts) {
-        cleanupPokeFx();
-
         const validTypes = [
           'normal',
           'santa_cat_gift',
           'cat_combo_punch',
           'cat_kiss',
           'jade_emperor_cat',
-          'santa_wish_card'
+          'santa_wish_card',
+          'karma_rewrite'
         ];
         const safeType = validTypes.includes(pokeType) ? pokeType : 'normal';
+
+        // Nếu đang ở chiêu thường 'normal', KHÔNG hủy màn chọn karma_rewrite đang mở
+        if (safeType === 'karma_rewrite') {
+          runKarmaRewriteFx(fromName || 'Admin', opts);
+          return;
+        }
+        cleanupPokeFx(safeType !== 'normal');
+
         const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
         const overlay = document.createElement('div');
@@ -2074,6 +2699,7 @@
 
       window.playPokeFx = playPokeFx;
       window.cleanupPokeFx = cleanupPokeFx;
+      window.cleanupKarmaRewrite = cleanupKarmaRewrite;
       window.isPokeSfxEnabled = isPokeSfxEnabled;
       window.togglePokeSfx = togglePokeSfx;
     })();

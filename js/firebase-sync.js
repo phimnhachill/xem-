@@ -312,7 +312,8 @@
       'cat_combo_punch',
       'cat_kiss',
       'jade_emperor_cat',
-      'santa_wish_card'
+      'santa_wish_card',
+      'karma_rewrite'
     ];
     const ADMIN_POKE_META = {
       normal: { label: 'Chọc thường', toastSent: 'Đã gửi đòn chọc tới' },
@@ -340,6 +341,11 @@
         label: 'Thiệp Điều Ước Noel',
         msg: 'Santa Đại Đế Admin vừa gửi cho bạn một tấm Thiệp Điều Ước Noel!',
         toastSent: 'Đã gửi Thiệp Điều Ước Noel tới'
+      },
+      karma_rewrite: {
+        label: 'Thiên Mệnh Biên Kịch',
+        msg: 'Thiên Đạo vừa cắt cảnh và nghịch chuyển kịch bản của bạn!',
+        toastSent: 'Đã kích hoạt Thiên Mệnh Biên Kịch tới'
       }
     };
 
@@ -457,6 +463,13 @@
             <span>Thiệp Điều Ước Noel</span>
           </button>
           <button type="button" class="poke-preview-btn" data-preview-type="santa_wish_card" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="karma_rewrite">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 8.5 14"/></svg>
+            <span>Thiên Mệnh Biên Kịch</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="karma_rewrite" title="Xem thử cục bộ">Xem thử</button>
         </div>
       `;
 
