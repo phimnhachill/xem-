@@ -370,21 +370,6 @@
       .c-actions { gap: 10px; flex-wrap: wrap; }
     }
 
-    /* MODAL HỘP QUÀ CHỮA LÀNH (11 CÂU QUOTE) */
-    .gift-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(12px); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; }
-    .gift-card { background: linear-gradient(145deg, #181c28, #11141e); border: 1.5px solid rgba(245, 158, 11, 0.4); width: 100%; max-width: 480px; border-radius: 20px; padding: 30px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.95); animation: popGift 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
-    @keyframes popGift { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-    .gift-icon-wrap { width: 72px; height: 72px; margin: 0 auto 16px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(229, 9, 20, 0.2)); border: 2px solid #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #f59e0b; animation: giftBounce 2s infinite ease-in-out; }
-    @keyframes giftBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .gift-title { font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .gift-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 20px; }
-    .gift-quote-box { background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 18px 16px; margin-bottom: 24px; font-size: 0.95rem; font-style: italic; line-height: 1.65; color: #fef08a; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
-    .gift-actions { display: flex; flex-direction: column; gap: 10px; }
-    .btn-gift-close { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .btn-gift-close:hover { background: var(--primary-hover); }
-    .btn-gift-mute { background: none; border: none; color: var(--text-muted); font-size: 0.78rem; cursor: pointer; padding: 6px; transition: 0.2s; }
-    .btn-gift-mute:hover { color: #fff; text-decoration: underline; }
-    
     /* GIAO DIỆN HÒM THƯ & CHIA SẺ PHIM */
     .inbox-badge-count { background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 1px 6px; border-radius: 50px; margin-left: 2px; animation: pulse 1.5s infinite; }
     .inbox-item { display: flex; gap: 12px; padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; transition: var(--transition); position: relative; }

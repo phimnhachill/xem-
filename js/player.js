@@ -1,6 +1,3 @@
-    let currentGiftPack = [];
-    let currentGiftIndex = 0;
-    let hasShownGiftForThisEp = false;
     let playbackLoadTimer = null;
     let nativeLoadedMetaHandler = null;
     let nativeErrorHandler = null;
@@ -42,65 +39,6 @@
       hlsMediaRetries = 0;
     }
 
-    function renderGiftQuote() {
-      const txtEl = document.getElementById('giftQuoteText');
-      const btnNext = document.getElementById('btnGiftNext');
-      const stepBadge = document.getElementById('giftStepBadge');
-      if (!txtEl || !btnNext) return;
-
-      txtEl.innerText = `"${currentGiftPack[currentGiftIndex]}"`;
-      if (stepBadge) {
-        stepBadge.innerText = `Thông điệp (${currentGiftIndex + 1}/${currentGiftPack.length}):`;
-      }
-      if (currentGiftIndex === currentGiftPack.length - 1) {
-        btnNext.innerHTML = `<i class="fa-solid fa-heart"></i> Cảm Ơn & Hoàn Tất`;
-      } else {
-        btnNext.innerHTML = `Tiếp Tục 👉 (${currentGiftIndex + 1}/${currentGiftPack.length})`;
-      }
-    }
-
-    function checkAndShowGiftBox() {
-      const modal = document.getElementById('giftBoxModal');
-      if (!modal) return;
-      const muteUntil = localStorage.getItem('phimnha_gift_mute_until');
-      if (muteUntil && Date.now() < parseInt(muteUntil)) return;
-
-      const randomPackIndex = Math.floor(Math.random() * giftPacks.length);
-      currentGiftPack = giftPacks[randomPackIndex];
-      currentGiftIndex = 0;
-
-      const titleEl = document.getElementById('giftTitle');
-      if (titleEl) {
-        titleEl.innerText = randomPackIndex === 0 ? "HỘP QUÀ THANH XUÂN" : "HỘP QUÀ BÌNH YÊN";
-      }
-
-      renderGiftQuote();
-      playSoftChime();
-      modal.style.display = 'flex';
-    }
-
-    function nextGiftQuote() {
-      if (currentGiftIndex < currentGiftPack.length - 1) {
-        currentGiftIndex++;
-        renderGiftQuote();
-      } else {
-        closeGiftBox();
-      }
-    }
-
-    function closeGiftBox() {
-      const modal = document.getElementById('giftBoxModal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function muteGiftBox24h() {
-      const until = Date.now() + (24 * 60 * 60 * 1000);
-      localStorage.setItem('phimnha_gift_mute_until', until.toString());
-      const modal = document.getElementById('giftBoxModal');
-      if (modal) modal.style.display = 'none';
-      showToast("🔕 Đã tắt thông điệp hộp quà trong 24 giờ!");
-    }
-
     function initVideoProgressTracking() {
       if (isVideoProgressTrackingInit) return;
       const video = document.getElementById('videoPlayer');
@@ -108,7 +46,6 @@
       isVideoProgressTrackingInit = true;
 
       video.addEventListener('loadedmetadata', () => {
-        hasShownGiftForThisEp = false;
         clearPlaybackLoadTimer();
       });
 
@@ -127,37 +64,11 @@
         if (video.currentTime > 10 && (video.duration - video.currentTime > 15)) {
           localStorage.setItem(getResumeKey(currentPlayingMovie.slug, currentEpIndex), Math.floor(video.currentTime).toString());
         }
-
-        const progress = video.currentTime / video.duration;
-        if (!hasShownGiftForThisEp && progress >= 0.8) {
-          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || video.webkitDisplayingFullscreen;
-          if (!isFullscreen) {
-            hasShownGiftForThisEp = true;
-            checkAndShowGiftBox();
-          }
-        }
       });
-
-      const onFullscreenExit = () => {
-        const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || video.webkitDisplayingFullscreen;
-        if (!isFullscreen && !hasShownGiftForThisEp && video.duration > 30) {
-          if ((video.currentTime / video.duration) >= 0.8) {
-            hasShownGiftForThisEp = true;
-            checkAndShowGiftBox();
-          }
-        }
-      };
-      document.addEventListener('fullscreenchange', onFullscreenExit);
-      document.addEventListener('webkitfullscreenchange', onFullscreenExit);
-      video.addEventListener('webkitendfullscreen', onFullscreenExit);
 
       video.addEventListener('ended', () => {
         if (currentPlayingMovie) {
           localStorage.removeItem(getResumeKey(currentPlayingMovie.slug, currentEpIndex));
-        }
-        if (!hasShownGiftForThisEp) {
-          hasShownGiftForThisEp = true;
-          checkAndShowGiftBox();
         }
       });
     }

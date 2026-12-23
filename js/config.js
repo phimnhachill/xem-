@@ -52,26 +52,3 @@
       if (saved) guestId = saved;
       else localStorage.setItem('phimnha_guest_id', guestId);
     } catch(e){}
-
-    // ========================================================
-    // 2 BỘ HỘP QUÀ THÔNG ĐIỆP (LẬT TỪNG CÂU & LỜI CHÚC CUỐI)
-    // ========================================================
-    const giftPacks = [
-      [
-        "Bạn đang trong độ tuổi đẹp nhất cuộc đời. Đây là khoảng thời gian đẹp mà bạn sẽ không bao giờ quay lại được.",
-        "Vậy nên hãy làm những điều khiến trái tim mình vui, trước khi mọi thứ trở thành ký ức.",
-        "Rồi bạn sẽ nhận ra điều đáng tiếc nhất không phải là đã sai, mà là chưa từng dám sống.",
-        "Vì thế, hãy cứ sống, cứ trải nghiệm và chọn những điều khiến mình hạnh phúc.",
-        "Hãy đi những nơi muốn đi, làm những điều muốn làm và sống một cuộc đời khiến mình tự hào.",
-        "Bạn sẽ không bao giờ quay lại độ tuổi này nữa, nên hãy làm những điều khiến bản thân mình hạnh phúc.",
-        "Chúc bạn một ngày tốt lành, hi vọng cuộc sống sau này sẽ tốt hơn."
-      ],
-      [
-        "Hãy hạnh phúc. Vì cuộc đời này ngắn lắm, đừng để những chuyện không đáng lấy mất niềm vui.",
-        "Hãy khỏe mạnh. Vì còn rất nhiều điều đẹp đẽ đang chờ bạn ở phía trước.",
-        "Hãy tự tin. Chính vì bạn là điều đặc biệt nhất.",
-        "Hãy là phiên bản tốt nhất. Vì bạn chỉ có một cuộc đời.",
-        "Hãy hạnh phúc, hãy khỏe mạnh, hãy tự tin, hãy là phiên bản tốt nhất và hãy tự hào về chính mình.",
-        "Chúc bạn một ngày tốt lành, hi vọng cuộc sống sau này sẽ tốt hơn."
-      ]
-    ];
