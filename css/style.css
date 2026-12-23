@@ -940,16 +940,87 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 }
 
 .jade-emperor-stage {
-  position: absolute; left: 50%; bottom: -4vh;
+  position: absolute; left: 50%; bottom: -4vh; z-index: 3;
   height: min(82vh, 660px); width: min(92vw, 560px);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   transform: translate3d(-50%, 38%, 0) scale(0.76);
   opacity: 0;
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
 }
 .jade-emperor-stage.is-descended { transform: translate3d(-50%, 0, 0) scale(1); opacity: 1; }
-.jade-emperor-stage.is-charging { transform: translate3d(-50%, -2vh, 0) scale(1.06); }
-.jade-emperor-stage.is-fading { opacity: 0; transform: translate3d(-50%, -6vh, 0) scale(1.16); }
+.jade-emperor-stage.is-exploded { opacity: 0; transform: translate3d(-50%, -4vh, 0) scale(1.32); transition: transform 0.24s ease-out, opacity 0.22s ease; }
+
+.jade-bust-layer {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  pointer-events: none;
+}
+.jade-bust-layer.is-proj-gold,
+.jade-bust-layer.is-proj-red { opacity: 0; }
+.jade-emperor-stage.is-splitting .jade-bust-layer.is-proj-gold {
+  animation: jadeProjSplitGold 0.82s ease-in-out forwards;
+}
+.jade-emperor-stage.is-splitting .jade-bust-layer.is-proj-red {
+  animation: jadeProjSplitRed 0.82s ease-in-out forwards;
+}
+@keyframes jadeProjSplitGold {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1); }
+  25% { opacity: 0.72; transform: translate3d(-18px, -8px, 0) scale(1.1); filter: brightness(1.5) drop-shadow(0 0 24px #ffd166); }
+  60% { opacity: 0.55; transform: translate3d(14px, -12px, 0) scale(1.18); filter: brightness(1.8) drop-shadow(0 0 32px #ffea94); }
+  100% { opacity: 0.95; transform: translate3d(-6px, -4px, 0) scale(1.26); filter: brightness(2.4); }
+}
+@keyframes jadeProjSplitRed {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1); }
+  25% { opacity: 0.65; transform: translate3d(18px, 6px, 0) scale(1.08); filter: drop-shadow(0 0 24px #e5484d); }
+  60% { opacity: 0.5; transform: translate3d(-16px, -6px, 0) scale(1.16); filter: drop-shadow(0 0 30px #e5484d); }
+  100% { opacity: 0.9; transform: translate3d(8px, 4px, 0) scale(1.25); filter: brightness(2.2); }
+}
+
+/* Layer chữ bay 3D trước/sau thân Ngọc Hoàng */
+.jade-orbit-back, .jade-orbit-front {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.jade-orbit-back { z-index: 2; }
+.jade-orbit-front { z-index: 4; }
+.jade-orbit-token {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity;
+  padding: 4px 11px; border-radius: 999px;
+  font-size: clamp(0.76rem, 2.8vw, 0.94rem); font-weight: 800; letter-spacing: 0.04em;
+  color: #ffea94; background: rgba(12, 8, 10, 0.72);
+  border: 1px solid rgba(229, 72, 77, 0.72);
+  text-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
+  box-shadow: 0 0 14px rgba(229, 72, 77, 0.35);
+}
+.jade-orbit-token.is-back {
+  color: rgba(255, 234, 148, 0.75); border-color: rgba(255, 209, 102, 0.35);
+  box-shadow: none;
+}
+.jade-orbit-token.is-burning {
+  color: #ffffff; background: rgba(255, 209, 102, 0.35);
+  border-color: #ffffff; text-shadow: 0 0 16px #ffffff, 0 0 26px #ffd166;
+}
+
+/* Phụ đề Thiên Đạo Pháp Ngôn */
+.jade-dao-subtitle {
+  position: fixed; left: 50%; bottom: calc(var(--dock-h) + 28px); z-index: 6;
+  width: min(92vw, 620px); padding: 10px 18px; border-radius: 12px;
+  text-align: center; font-size: clamp(0.88rem, 3.2vw, 1.04rem); font-weight: 800; line-height: 1.45;
+  color: #ffea94; background: rgba(10, 10, 12, 0.88);
+  border: 1px solid rgba(255, 209, 102, 0.55); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  transform: translate3d(-50%, 10px, 0); opacity: 0; letter-spacing: 0.01em;
+  transition: opacity 0.35s ease, transform 0.35s ease, letter-spacing 0.45s ease;
+  pointer-events: none;
+}
+.jade-dao-subtitle.is-show { opacity: 1; transform: translate3d(-50%, 0, 0); letter-spacing: 0.03em; }
+.jade-dao-subtitle.is-climax {
+  font-size: clamp(1rem, 4vw, 1.28rem); color: #ffffff;
+  border-color: #e5484d; background: rgba(18, 6, 8, 0.94);
+  text-shadow: 0 0 16px #ffd166, 0 0 24px #e5484d;
+  animation: jadeClimaxPulse 0.22s ease-in-out infinite alternate;
+}
+@keyframes jadeClimaxPulse {
+  from { box-shadow: 0 0 16px rgba(229, 72, 77, 0.5); }
+  to { box-shadow: 0 0 32px rgba(255, 209, 102, 0.85); }
+}
 
 .jade-bust-svg, .jade-custom-art {
   height: 100%; width: auto; max-width: 100%; object-fit: contain;
@@ -1040,6 +1111,15 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 .jade-sword-foreshorten.is-pointing {
   animation: jadeSwordLungeCamera 1.58s cubic-bezier(0.45, 0, 0.85, 0.35) forwards;
 }
+.jade-sword-foreshorten.is-fast-lunge {
+  animation: jadeSwordFastLunge 0.6s cubic-bezier(0.45, 0, 0.9, 0.25) forwards;
+}
+@keyframes jadeSwordFastLunge {
+  0% { transform: translate3d(-50%, -50%, 0) scale(0.18) rotate(-10deg); opacity: 0; }
+  18% { opacity: 1; }
+  75% { transform: translate3d(-50%, -50%, 0) scale(1.55) rotate(2deg); opacity: 1; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(3.8) rotate(0deg); opacity: 1; }
+}
 @keyframes jadeSwordLungeCamera {
   0% { transform: translate3d(-50%, -50%, 0) scale(0.24) rotate(-8deg); opacity: 0; }
   16% { opacity: 1; }
@@ -1094,7 +1174,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
-/* Khay Thánh Chỉ Phim Nổi 2026 (giữ mở sau khi VFX tan) */
+/* Khay Thánh Chỉ Ngọc Hoàng (giữ mở sau khi VFX tan) */
 .jade-edict-tray-backdrop {
   position: fixed; inset: 0; z-index: 4400; display: flex; align-items: center; justify-content: center;
   padding: 14px; background: rgba(5, 5, 8, 0.82);
@@ -1112,6 +1192,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 }
 .jade-edict-kicker { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); }
 .jade-edict-title { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+.jade-edict-subtitle { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
 .jade-edict-grid {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 6px;

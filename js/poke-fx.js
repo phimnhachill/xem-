@@ -214,40 +214,54 @@
         }
 
         if (type === 'jade_emperor_cat') {
-          // Hồi 1 (0.0-1.3s): Sub-bass nén ~45Hz + gió hút ngược + chuông đồng cổ ngân dài
-          playSfxNote(ctx, 48, 0.02, 1.35, 'sine', 0.25, 36, 0.45);
-          playReverseSwellNoise(ctx, 0.06, 1.15, 0.095, 880);
-          playSfxNote(ctx, 174.61, 0.28, 1.9, 'triangle', 0.12, 171, 0.7);
-          playSfxNote(ctx, 349.23, 0.28, 1.5, 'sine', 0.065, 346, 0.7);
+          // Hồi 1 (0.0-1.4s): Sub-bass đạo quan trầm sâu + chuông đồng cổ ngân dài
+          playSfxNote(ctx, 44, 0.02, 1.5, 'sine', 0.25, 34, 0.5);
+          playReverseSwellNoise(ctx, 0.06, 1.25, 0.09, 820);
+          playSfxNote(ctx, 164.81, 0.26, 2.1, 'triangle', 0.12, 162, 0.72);
+          playSfxNote(ctx, 329.63, 0.26, 1.7, 'sine', 0.065, 327, 0.7);
 
-          // Hồi 2 (1.3-3.2s): Sấm rền + đàn tranh ngũ cung trầm khi mở mắt (~2.0s) + xung bass tĩnh điện
-          playSfxNoise(ctx, 1.35, 0.65, 0.14, 340, 'lowpass', 0.55);
-          playSfxNote(ctx, 65, 1.35, 0.55, 'sine', 0.18, 38, 0.4);
-          [196, 220, 293.66, 329.63, 440, 587.33].forEach((f, idx) => {
-            playSfxNote(ctx, f, 1.96 + idx * 0.08, 1.05, 'triangle', 0.08, f * 0.996, 0.6);
+          // Hồi 2 (1.4-9.9s): 5 câu Thiên Đạo — mỗi câu 1 nốt đàn tranh/chuông ngũ cung leo dần cao độ + gió xoáy chữ
+          const daoPentatonic = [261.63, 293.66, 329.63, 392.0, 440.0];
+          daoPentatonic.forEach((f, idx) => {
+            const tLine = 1.45 + idx * 1.7;
+            playSfxNote(ctx, f, tLine, 1.15, 'triangle', 0.09, f * 0.996, 0.62);
+            playSfxNote(ctx, f * 2, tLine + 0.06, 0.75, 'sine', 0.045, null, 0.58);
+            playSfxNoise(ctx, tLine + 0.12, 0.45, 0.045, 1100 + idx * 240, 'bandpass', 0.35);
           });
-          playSfxNote(ctx, 55, 2.02, 0.45, 'sawtooth', 0.06, 42, 0.35);
+          // Nhấn mở mắt ở câu 5 (~8.5s)
+          playSfxNote(ctx, 587.33, 8.5, 0.9, 'triangle', 0.08, 582, 0.65);
 
-          // Hồi 3 (3.2-4.68s): Tiếng rút kiếm kim loại dâng cao tần số -> CẮT IM LẶNG 120ms (4.68s -> 4.80s)
-          playSfxNote(ctx, 1450, 3.25, 1.38, 'sawtooth', 0.045, 3400, 0.4);
-          playSfxNote(ctx, 2200, 3.3, 1.32, 'sine', 0.055, 4200, 0.45);
-          playSfxNoise(ctx, 3.25, 1.35, 0.065, 3600, 'bandpass', 0.3);
+          // Hồi 3 (9.9-11.5s): Hút năng lượng xoắn lên -> NỔ ảnh chiếu trầm nặng + chuông vàng vỡ vang + rèn kiếm keng!
+          playReverseSwellNoise(ctx, 9.92, 0.78, 0.13, 1800);
+          playSfxNote(ctx, 140, 9.95, 0.75, 'sawtooth', 0.045, 520, 0.4);
+          // Vụ nổ ảnh chiếu ở 10.72s
+          playSfxNote(ctx, 92, 10.72, 0.72, 'sine', 0.29, 28, 0.62);
+          playSfxNoise(ctx, 10.72, 0.52, 0.18, 460, 'lowpass', 0.52);
+          [587.33, 880, 1174.66, 1760].forEach((f, i) => {
+            playSfxNote(ctx, f, 10.74 + i * 0.03, 0.85, 'triangle', 0.065, f * 0.97, 0.65);
+          });
+          // Tiếng rèn kiếm keng! ở 11.25s
+          playSfxNote(ctx, 3200, 11.25, 0.25, 'sine', 0.1, 2200, 0.5);
 
-          // Hồi 4 (4.80s+): KENG! chói lực + nổ trầm + kính vỡ tan tành nhiều lớp (0-500ms)
-          playSfxNote(ctx, 3600, 4.80, 0.34, 'sine', 0.14, 2400, 0.55);
-          playSfxNote(ctx, 5200, 4.80, 0.24, 'triangle', 0.09, 3100, 0.5);
-          playSfxNote(ctx, 112, 4.81, 0.72, 'sine', 0.29, 28, 0.6);
-          playSfxNoise(ctx, 4.81, 0.48, 0.2, 520, 'lowpass', 0.5);
-          // Kính vỡ nhiều lớp (bandpass burst + 14 leng keng cao tần lệch nhịp)
-          playSfxNoise(ctx, 4.84, 0.38, 0.16, 4200, 'bandpass', 0.45);
+          // Hồi 4 (11.5-12.1s): Rising metallic whoosh (11.50-11.98s) -> CẮT CÂM 120ms (11.98-12.10s)
+          playSfxNote(ctx, 1500, 11.50, 0.46, 'sawtooth', 0.05, 3600, 0.38);
+          playSfxNoise(ctx, 11.50, 0.46, 0.085, 3800, 'bandpass', 0.32);
+
+          // Hồi 5 (12.10s+): KENG! cực mạnh + kính vỡ nhiều lớp + sấm rền + 6 chuông ngọc rơi theo poster
+          playSfxNote(ctx, 3750, 12.10, 0.35, 'sine', 0.15, 2400, 0.58);
+          playSfxNote(ctx, 5400, 12.10, 0.25, 'triangle', 0.095, 3200, 0.5);
+          playSfxNote(ctx, 108, 12.11, 0.75, 'sine', 0.3, 26, 0.62);
+          playSfxNoise(ctx, 12.11, 0.55, 0.2, 480, 'lowpass', 0.52);
+          // Kính vỡ tan tành nhiều lớp
+          playSfxNoise(ctx, 12.14, 0.42, 0.17, 4300, 'bandpass', 0.45);
           for (let g = 0; g < 14; g++) {
-            const tGlass = 4.86 + g * 0.036 + (g % 3) * 0.012;
+            const tGlass = 12.16 + g * 0.036 + (g % 3) * 0.012;
             const fGlass = 2600 + (g * 437) % 3400;
             playSfxNote(ctx, fGlass, tGlass, 0.16, 'triangle', 0.055 * (1 - g * 0.045), fGlass * 0.88, 0.5);
           }
-          // 6 chuông ngọc rơi theo poster phim
+          // 6 chuông ngọc rơi theo 6 poster phim ngẫu nhiên
           [1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32].forEach((f, idx) => {
-            playSfxNote(ctx, f, 5.45 + idx * 0.12, 0.5, 'sine', 0.072, null, 0.58);
+            playSfxNote(ctx, f, 12.75 + idx * 0.12, 0.52, 'sine', 0.072, null, 0.58);
           });
           return true;
         }
@@ -517,25 +531,62 @@
         ctx.restore();
       }
 
-      // ---- Đọc động 6 phim nổi nhất năm 2026 từ dữ liệu phim sẵn có trên web ----
-      function getTopMovies2026(limit = 6) {
+      // ---- Bốc NGẪU NHIÊN 6 phim từ toàn bộ kho phim (Fisher-Yates, bỏ lọc 2026/trending/hot) ----
+      function getRandomMoviesFromCatalog(limit = 6) {
         const seen = new Set();
         const pool = [];
-        const addList = (arr) => {
-          if (!Array.isArray(arr)) return;
-          arr.forEach(m => {
-            if (!m || !m.slug || seen.has(m.slug)) return;
-            seen.add(m.slug);
-            pool.push(m);
+
+        const pushMovie = (m) => {
+          if (!m) return;
+          const slug = String(m.slug || '').trim();
+          const name = String(m.name || '').trim();
+          const key = slug || name.toLowerCase();
+          if (!key || seen.has(key)) return;
+          seen.add(key);
+          pool.push({
+            slug: slug,
+            name: name || 'Phim hữu duyên',
+            year: m.year || '',
+            poster_url: m.poster_url || '',
+            thumb_url: m.thumb_url || ''
           });
         };
 
-        if (typeof trendingMoviesCache !== 'undefined') addList(trendingMoviesCache);
-        if (typeof allMoviesCache !== 'undefined') addList(allMoviesCache);
+        if (typeof allMoviesCache !== 'undefined' && Array.isArray(allMoviesCache)) {
+          allMoviesCache.forEach(pushMovie);
+        }
+        if (typeof trendingMoviesCache !== 'undefined' && Array.isArray(trendingMoviesCache)) {
+          trendingMoviesCache.forEach(pushMovie);
+        }
 
-        const movies2026 = pool.filter(m => String(m.year || '') === '2026');
-        const others = pool.filter(m => String(m.year || '') !== '2026');
-        return [...movies2026, ...others].slice(0, limit);
+        // Bổ sung / fallback từ các thẻ phim đang có trên DOM (kệ ngang + lưới chính)
+        try {
+          const domCards = document.querySelectorAll('.movie-card[data-slug], .shelf-card-16x9[data-slug]');
+          domCards.forEach(card => {
+            const slug = card.dataset.slug || '';
+            if (!slug) return;
+            const imgEl = card.querySelector('img');
+            const titleEl = card.querySelector('.movie-name, .card16-title');
+            const name = (titleEl && titleEl.textContent) ? titleEl.textContent.trim() : (card.getAttribute('title') || '');
+            const imgSrc = imgEl ? (imgEl.getAttribute('src') || '') : '';
+            pushMovie({
+              slug: slug,
+              name: name,
+              poster_url: imgSrc,
+              thumb_url: imgSrc
+            });
+          });
+        } catch (e) {}
+
+        // Xáo trộn bằng thuật toán Fisher-Yates chuẩn
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+
+        return pool.slice(0, limit);
       }
 
       // ========================================================
@@ -1388,28 +1439,51 @@
         }
       }
 
+      const JADE_DAO_LINES = [
+        {
+          text: 'Thiên Đạo vô tình, xem vạn cổ nhân sinh chẳng qua một cuộn phim dài.',
+          orbitTokens: ['Thiên Đạo vô tình', 'vạn cổ nhân sinh', 'một cuộn phim dài']
+        },
+        {
+          text: 'Ngươi trốn trong màn ảnh tìm vui, nào biết chính mình cũng đang bị kẻ khác dõi theo.',
+          orbitTokens: ['màn ảnh tìm vui', 'kẻ khác dõi theo']
+        },
+        {
+          text: 'Cái gọi là định mệnh, chỉ là kịch bản kẻ mạnh viết sẵn cho kẻ yếu diễn tròn vai.',
+          orbitTokens: ['định mệnh', 'kịch bản kẻ mạnh', 'diễn tròn vai']
+        },
+        {
+          text: 'Màn sáng rồi màn tắt — phàm nhân khóc cười vì ảo ảnh, mà chẳng nhìn rõ chân tâm.',
+          orbitTokens: ['màn sáng màn tắt', 'khóc cười ảo ảnh', 'chân tâm']
+        },
+        {
+          text: 'Đã gặp bản đế, thì hãy để Thiên Đạo soi lại nhân quả của ngươi.',
+          orbitTokens: ['Thiên Đạo', 'soi lại nhân quả']
+        }
+      ];
+
       function openJadeEdictMovieTray(wasVideoPlaying, sender) {
         closeJadeEdictTray(false);
-        const movies = getTopMovies2026(6);
+        const movies = getRandomMoviesFromCatalog(6);
 
         const root = document.createElement('div');
         root.id = 'jadeEdictTrayRoot';
         root.className = 'jade-edict-tray-backdrop';
         root.setAttribute('role', 'dialog');
         root.setAttribute('aria-modal', 'true');
-        root.setAttribute('aria-label', 'Thánh Chỉ Phim Nổi 2026');
+        root.setAttribute('aria-label', 'Thánh Chỉ Ngọc Hoàng');
 
         const cardsHtml = movies.length > 0
           ? movies.map((m, idx) => {
               const safeSlug = escapeHtml(m.slug || '');
-              const safeName = escapeHtml(m.name || 'Phim nổi bật');
-              const safeYear = escapeHtml(String(m.year || 2026));
+              const safeName = escapeHtml(m.name || 'Phim hữu duyên');
+              const safeYear = m.year ? `<span class="edict-year-tag">${escapeHtml(String(m.year))}</span>` : '';
               const safeImg = escapeHtml(sanitizeUrl(formatImageUrl(m.poster_url || m.thumb_url), ''));
               return `
                 <article class="edict-movie-card is-rift-burst" style="--drop-delay:${idx * 85}ms;" data-edict-slug="${safeSlug}">
                   <div class="edict-poster-wrap">
                     <img src="${safeImg}" alt="${safeName}" loading="lazy">
-                    <span class="edict-year-tag">${safeYear}</span>
+                    ${safeYear}
                   </div>
                   <div class="edict-movie-name" title="${safeName}">${safeName}</div>
                   <button type="button" class="edict-play-btn" data-edict-slug="${safeSlug}">Xem ngay</button>
@@ -1423,7 +1497,8 @@
             <div class="jade-edict-head">
               <div>
                 <div class="jade-edict-kicker">THÁNH CHỈ TỪ ${escapeHtml(String(sender || 'ADMIN').toUpperCase())}</div>
-                <h3 class="jade-edict-title">Thánh Chỉ Phim Nổi 2026</h3>
+                <h3 class="jade-edict-title">Thánh Chỉ Ngọc Hoàng</h3>
+                <div class="jade-edict-subtitle">6 bộ phim hữu duyên do bản đế tùy ý ban thưởng</div>
               </div>
               <button type="button" class="btn-tool" data-edict-close="1" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1522,28 +1597,29 @@
           return;
         }
 
-        // HỒI 1: Đóng băng không gian (watchdog 7.4s mở khóa tuyệt đối)
+        // HỒI 1 (0.0-1.4s): Đóng băng không gian (watchdog 16.5s chắc chắn mở khóa)
         overlay.classList.add('is-space-locked');
         const freezeLayer = document.createElement('div');
         freezeLayer.className = 'jade-freeze-backdrop';
         overlay.appendChild(freezeLayer);
 
-        scheduleFx(session, 7400, () => {
+        scheduleFx(session, 16500, () => {
           overlay.classList.remove('is-space-locked');
         });
 
         const { ctx } = createCanvasLayer(overlay, session);
 
-        // Dấu ấn chéo "THIÊN ĐẠO • NGƯNG!"
-        const sealBanner = document.createElement('div');
-        sealBanner.className = 'jade-seal-stamp';
-        sealBanner.textContent = 'THIÊN ĐẠO • NGƯNG!';
-        overlay.appendChild(sealBanner);
+        // Layer chữ bay 3D PHÍA SAU thân Ngọc Hoàng
+        const orbitBackLayer = document.createElement('div');
+        orbitBackLayer.className = 'jade-orbit-back';
+        overlay.appendChild(orbitBackLayer);
 
-        // HỒI 2: Bán thân Ngọc Hoàng Mèo Cam Đại Đế + Hạo Bàn 3D + phụ đề
+        // Bán thân Ngọc Hoàng Mèo Cam Đại Đế + 2 lớp ảnh chiếu (afterimage) khi nổ + Hạo Bàn 3D
         const emperorStage = document.createElement('div');
         emperorStage.className = 'jade-emperor-stage';
 
+        const bustPrimaryWrap = document.createElement('div');
+        bustPrimaryWrap.className = 'jade-bust-layer is-primary';
         if (USE_CUSTOM_JADE_ART) {
           const customImg = document.createElement('img');
           customImg.className = 'jade-custom-art';
@@ -1551,12 +1627,24 @@
           customImg.alt = '';
           customImg.addEventListener('error', () => {
             customImg.remove();
-            emperorStage.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
+            bustPrimaryWrap.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
           });
-          emperorStage.appendChild(customImg);
+          bustPrimaryWrap.appendChild(customImg);
         } else {
-          emperorStage.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
+          bustPrimaryWrap.insertAdjacentHTML('afterbegin', buildJadeEmperorBustSvg());
         }
+        emperorStage.appendChild(bustPrimaryWrap);
+
+        // 2 lớp ảnh chiếu tách bóng khi sắp nổ ở Hồi 3
+        const projGold = document.createElement('div');
+        projGold.className = 'jade-bust-layer is-proj-gold';
+        projGold.innerHTML = buildJadeEmperorBustSvg();
+        emperorStage.appendChild(projGold);
+
+        const projRed = document.createElement('div');
+        projRed.className = 'jade-bust-layer is-proj-red';
+        projRed.innerHTML = buildJadeEmperorBustSvg();
+        emperorStage.appendChild(projRed);
 
         // Hạo Bàn 3D nghiêng phối cảnh (tay trái nâng)
         const haoBan = document.createElement('div');
@@ -1572,46 +1660,34 @@
           </svg>
         `;
         emperorStage.appendChild(haoBan);
-
-        const quoteEl = document.createElement('div');
-        quoteEl.className = 'jade-emperor-quote';
-        emperorStage.appendChild(quoteEl);
         overlay.appendChild(emperorStage);
 
-        // Anime Eye Cut-in ngang ở ~2.0s (chớp đỏ-kim + chromatic split)
-        const eyeCutin = document.createElement('div');
-        eyeCutin.className = 'jade-eye-cutin';
-        eyeCutin.innerHTML = `
-          <svg viewBox="0 0 420 110" fill="none">
-            <rect width="420" height="110" fill="#09070a"/>
-            <path d="M55 44 L185 62 L152 84 L62 72 Z" fill="#ffea94" stroke="#e5484d" stroke-width="2.5"/>
-            <path d="M365 44 L235 62 L268 84 L358 72 Z" fill="#ffea94" stroke="#e5484d" stroke-width="2.5"/>
-            <ellipse cx="128" cy="64" rx="7" ry="18" fill="#e5484d"/>
-            <ellipse cx="292" cy="64" rx="7" ry="18" fill="#e5484d"/>
-            <line x1="10" y1="64" x2="410" y2="64" stroke="#ffea94" stroke-width="3" opacity="0.9"/>
-          </svg>
-        `;
-        overlay.appendChild(eyeCutin);
+        // Layer chữ bay 3D PHÍA TRƯỚC thân Ngọc Hoàng
+        const orbitFrontLayer = document.createElement('div');
+        orbitFrontLayer.className = 'jade-orbit-front';
+        overlay.appendChild(orbitFrontLayer);
 
-        // HỒI 3: Mũi Kim Kiếm trực chỉ 100% tâm camera (foreshortening)
+        // Phụ đề Thiên Đạo Pháp Ngôn (gán bằng textContent)
+        const subtitleEl = document.createElement('div');
+        subtitleEl.className = 'jade-dao-subtitle';
+        overlay.appendChild(subtitleEl);
+
+        // HỒI 4: Mũi Kim Kiếm trực chỉ 100% tâm camera phóng ra từ tâm nổ
         const swordPoint = document.createElement('div');
         swordPoint.className = 'jade-sword-foreshorten';
         swordPoint.innerHTML = `
           <svg viewBox="0 0 260 260" fill="none">
-            <!-- Chắn kiếm chữ thập vàng rực phía sau -->
             <rect x="30" y="120" width="200" height="20" rx="8" fill="#ffd166" stroke="#b45309" stroke-width="3"/>
             <rect x="118" y="34" width="24" height="192" rx="10" fill="#7f1d1d" stroke="#ffd166" stroke-width="3"/>
-            <!-- Thân kiếm thu phối cảnh hướng thẳng vào mắt người xem -->
             <polygon points="130,84 176,130 130,176 84,130" fill="#ffea94" stroke="#e5484d" stroke-width="3"/>
             <polygon points="130,104 156,130 130,156 104,130" fill="#ffffff"/>
-            <!-- Điểm hội tụ chói lòa ở chính tâm -->
             <circle cx="130" cy="130" r="14" fill="#ffffff"/>
             <path d="M130 88 V172 M88 130 H172" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
           </svg>
         `;
         overlay.appendChild(swordPoint);
 
-        // HỒI 4: 3-frame anime impact flash + Khe nứt không gian giữ đôi mắt Đại Đế
+        // HỒI 5: 3-frame anime impact flash + Khe nứt không gian giữ đôi mắt Đại Đế
         const impact3Frame = document.createElement('div');
         impact3Frame.className = 'jade-impact-3frame';
         impact3Frame.innerHTML = `
@@ -1640,61 +1716,154 @@
         }
         if (typeof showToast === 'function') showToast(`${sender} giáng Ngọc Hoàng Mèo Cam Đại Đế Đại Thuật!`);
 
-        let phase = 1; // 1: condense, 2: godrays+emperor, 3: sword_speedlines, 4: glass_hang, 5: glass_burst
+        // Trạng thái 5 hồi
+        let phase = 1; // 1: arrive, 2: dao_orbit, 3: converge_implode, 4: proj_explode, 5: sword_lunge, 6: glass_hang, 7: glass_burst
         let hitstopUntil = 0;
-        const particles = [];
-        const rings = [{ x: session.w / 2, y: session.h / 2, r: 14, maxR: Math.max(session.w, session.h) * 0.6, alpha: 0.9, color: '#ffd166', lw: 5 }];
-        let shards = [];
+        let daoLevel = 0;
         let lightningTimer = 0;
+        const particles = [];
+        const rings = [{ x: session.w / 2, y: session.h * 0.48, r: 16, maxR: Math.max(session.w, session.h) * 0.65, alpha: 0.9, color: '#ffd166', lw: 5 }];
+        let shards = [];
+        const orbitNodes = [];
 
-        // Timeline 4 hồi (0.0s -> 6.8s)
-        scheduleFx(session, 1300, () => {
-          phase = 2;
-          sealBanner.classList.add('is-gone');
+        // 3 quỹ đạo elip 3D nghiêng: miện (0), vai/Hạo Bàn (1), thắt lưng (2)
+        const ORBIT_BANDS = [
+          { yRatio: 0.27, rxDesktop: 0.25, rxMobile: 0.34, ry: 34, tilt: -0.14, speed: 0.015 },
+          { yRatio: 0.45, rxDesktop: 0.33, rxMobile: 0.40, ry: 48, tilt: 0.12, speed: -0.018 },
+          { yRatio: 0.61, rxDesktop: 0.29, rxMobile: 0.36, ry: 40, tilt: -0.09, speed: 0.016 }
+        ];
+
+        function spawnOrbitTokens(tokens, lineIdx) {
+          tokens.forEach((tokText, tIdx) => {
+            if (orbitNodes.length >= 16) return;
+            const el = document.createElement('span');
+            el.className = 'jade-orbit-token';
+            el.textContent = tokText;
+            orbitFrontLayer.appendChild(el);
+
+            const bandIdx = (lineIdx + tIdx) % ORBIT_BANDS.length;
+            orbitNodes.push({
+              el: el,
+              bandIdx: bandIdx,
+              angle: (tIdx * 2.1 + lineIdx * 0.9) % (Math.PI * 2),
+              enterProg: 0,
+              convergeProg: 0,
+              layer: 'front'
+            });
+          });
+        }
+
+        // HỒI 1 (0.0-1.4s): Ngọc Hoàng Mèo Cam trồi lên ngay từ đầu
+        scheduleFx(session, 180, () => {
           emperorStage.classList.add('is-descended');
-          rings.push({ x: session.w / 2, y: session.h * 0.45, r: 20, maxR: Math.max(session.w, session.h) * 0.7, alpha: 0.85, color: '#ffea94', lw: 4 });
         });
 
-        scheduleFx(session, 1980, () => {
-          emperorStage.classList.add('is-eyes-open');
-          eyeCutin.classList.add('is-active');
-          quoteEl.textContent = 'Phàm nhân...';
-        });
-        scheduleFx(session, 2480, () => {
-          eyeCutin.classList.remove('is-active');
-          quoteEl.textContent = 'Phàm nhân... thứ ngươi đang xem cũng gọi là phim sao?';
+        // HỒI 2 (1.4-9.9s): 5 câu Thiên Đạo Pháp Ngôn × 1.7s
+        JADE_DAO_LINES.forEach((item, idx) => {
+          scheduleFx(session, 1400 + idx * 1700, () => {
+            phase = 2;
+            daoLevel = idx + 1;
+            subtitleEl.classList.remove('is-show', 'is-climax');
+            void subtitleEl.offsetWidth;
+            subtitleEl.textContent = item.text;
+            subtitleEl.classList.add('is-show');
+
+            spawnOrbitTokens(item.orbitTokens, idx);
+
+            // Tia sáng nhỏ bắn ra từ ngực Ngọc Hoàng mỗi khi thốt câu
+            const cx = session.w / 2;
+            const cy = session.h * 0.46;
+            for (let k = 0; k < 10; k++) {
+              if (particles.length > 90) particles.shift();
+              const a = Math.random() * Math.PI * 2;
+              const sp = 2.5 + Math.random() * 5;
+              particles.push({
+                x: cx, y: cy,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                size: 3 + Math.random() * 4,
+                color: k % 2 === 0 ? '#ffea94' : '#e5484d',
+                life: 1,
+                decay: 0.03
+              });
+            }
+
+            // Câu 5: mở bừng đôi mắt đỏ–kim với lens flare ngang
+            if (idx === 4) {
+              emperorStage.classList.add('is-eyes-open');
+              haoBan.classList.add('is-overdrive');
+            }
+          });
         });
 
-        // Hồi 3 (3.2s): Hạo Bàn tăng tốc + Kiếm trực chỉ camera + speed lines
-        scheduleFx(session, 3200, () => {
+        // HỒI 3 (9.9-11.5s): Câu chốt + Vạn chữ bốc cháy hút ngược vào ngực -> NỔ ảnh chiếu Ngọc Hoàng Mèo
+        scheduleFx(session, 9900, () => {
           phase = 3;
-          haoBan.classList.add('is-overdrive');
-          emperorStage.classList.add('is-charging');
-          swordPoint.classList.add('is-pointing');
+          subtitleEl.classList.remove('is-show');
+          void subtitleEl.offsetWidth;
+          subtitleEl.textContent = 'Mộng cảnh tàn rồi — KIẾM KHAI THIÊN MÔN!';
+          subtitleEl.classList.add('is-show', 'is-climax');
+
+          orbitNodes.forEach(n => n.el.classList.add('is-burning'));
+          emperorStage.classList.add('is-splitting');
         });
 
-        // Hồi 4 (4.8s): Hitstop 110ms + 3-frame flash + Vỡ kính (khựng 0.25s -> bung vỡ)
-        scheduleFx(session, 4800, () => {
+        // 10.72s: PHÁT NỔ ảnh chiếu Ngọc Hoàng Mèo thành vòng xung kích + tàn chữ ánh sáng
+        scheduleFx(session, 10720, () => {
+          phase = 4;
+          emperorStage.classList.add('is-exploded');
+          subtitleEl.classList.remove('is-show');
+          triggerContentShake(session, 'fx-shake-med', 420);
+
+          orbitNodes.forEach(n => { if (n.el.parentNode) n.el.remove(); });
+          orbitNodes.length = 0;
+
+          const cx = session.w / 2;
+          const cy = session.h * 0.48;
+          rings.push({ x: cx, y: cy, r: 22, maxR: Math.max(session.w, session.h) * 0.85, alpha: 0.98, color: '#ffd166', lw: 8 });
+          rings.push({ x: cx, y: cy, r: 12, maxR: Math.max(session.w, session.h) * 0.62, alpha: 0.9, color: '#e5484d', lw: 4 });
+          for (let i = 0; i < 48; i++) {
+            const a = (Math.PI * 2 * i) / 48 + Math.random() * 0.18;
+            const sp = 5 + Math.random() * 12;
+            particles.push({
+              x: cx, y: cy,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp,
+              size: 3.5 + Math.random() * 5,
+              color: i % 3 === 0 ? '#ffffff' : (i % 2 === 0 ? '#ffd166' : '#e5484d'),
+              life: 1,
+              decay: 0.018 + Math.random() * 0.01
+            });
+          }
+        });
+
+        // HỒI 4 (11.5-12.1s): 1 thanh Kim Kiếm ngưng tụ từ tâm nổ chĩa thẳng camera -> lao xuyên (scale 0.18 -> 3.8)
+        scheduleFx(session, 11500, () => {
+          phase = 5;
+          swordPoint.classList.add('is-fast-lunge');
+        });
+
+        // HỒI 5 (12.1-13.7s): Hitstop 110ms + 3-frame flash + vỡ kính Voronoi khựng 0.25s -> bung vỡ -> 6 phim ngẫu nhiên
+        scheduleFx(session, 12100, () => {
           hitstopUntil = performance.now() + 110;
           impact3Frame.classList.add('is-flashing');
           triggerContentShake(session, 'fx-shake-heavy', 620);
         });
 
-        scheduleFx(session, 4910, () => {
-          phase = 4;
-          swordPoint.classList.remove('is-pointing');
-          emperorStage.classList.add('is-fading');
+        scheduleFx(session, 12210, () => {
+          phase = 6;
+          swordPoint.classList.remove('is-fast-lunge');
           riftBackdrop.classList.add('is-open');
           shards = buildVoronoiGlassShards(session.w, session.h, 32);
-          rings.push({ x: session.w / 2, y: session.h / 2, r: 20, maxR: Math.max(session.w, session.h) * 0.8, alpha: 0.95, color: '#ffffff', lw: 7 });
+          rings.push({ x: session.w / 2, y: session.h / 2, r: 22, maxR: Math.max(session.w, session.h) * 0.85, alpha: 0.95, color: '#ffffff', lw: 7 });
         });
 
-        // Sau 0.25s khựng căng -> Bung nổ mảnh kính văng về phía người xem!
-        scheduleFx(session, 5160, () => {
-          phase = 5;
+        // Sau 0.25s khựng căng -> Bung nổ mảnh kính!
+        scheduleFx(session, 12460, () => {
+          phase = 7;
           const cx = session.w / 2;
           const cy = session.h / 2;
-          for (let i = 0; i < 42; i++) {
+          for (let i = 0; i < 40; i++) {
             const a = Math.random() * Math.PI * 2;
             const sp = 4 + Math.random() * 12;
             particles.push({
@@ -1709,14 +1878,14 @@
           }
         });
 
-        // Mở khóa không gian & phóng 6 phim nổi 2026 ra từ khe nứt
-        scheduleFx(session, 5450, () => {
+        // 12.75s: Mở khóa không gian & thả 6 phim ngẫu nhiên vào khay Thánh Chỉ Ngọc Hoàng
+        scheduleFx(session, 12750, () => {
           overlay.classList.remove('is-space-locked');
           freezeLayer.classList.add('is-clearing');
           openJadeEdictMovieTray(wasVideoPlaying, sender);
         });
 
-        scheduleFx(session, 6800, cleanupPokeFx);
+        scheduleFx(session, 13700, cleanupPokeFx);
 
         function frame(now) {
           if (session.stopped) return;
@@ -1728,34 +1897,22 @@
           const h = session.h;
           const cx = w / 2;
           const cy = h / 2;
+          const isMobile = w <= 640;
           ctx.clearRect(0, 0, w, h);
 
-          // Hồi 1: Hút bụi sáng ngược lên đỉnh trời
-          if (phase === 1 && particles.length < 70 && Math.random() < 0.85) {
-            particles.push({
-              x: Math.random() * w,
-              y: h + 10,
-              vx: (cx - Math.random() * w) * 0.012,
-              vy: -(4.5 + Math.random() * 5),
-              size: 2.5 + Math.random() * 3.5,
-              color: Math.random() < 0.5 ? '#ffd166' : '#ffea94',
-              life: 1,
-              decay: 0.018
-            });
-          }
-
-          // Hồi 2 & 3: 18 Volumetric God Rays quay chậm sau lưng + tia sét vàng đỏ
-          if (phase === 2 || phase === 3) {
+          // God rays sau lưng trong Hồi 1, 2, 3 (sáng dần theo daoLevel 1 -> 5)
+          if (phase <= 3) {
             const maxR = Math.hypot(cx, cy) * 1.15;
             const rayCount = 18;
-            const rotBase = now * (phase === 3 ? 0.0012 : 0.00045);
+            const intensity = 0.22 + daoLevel * 0.045 + (phase === 3 ? 0.14 : 0);
+            const rotBase = now * (0.00035 + daoLevel * 0.00012 + (phase === 3 ? 0.0009 : 0));
             ctx.save();
-            ctx.translate(cx, h * 0.42);
+            ctx.translate(cx, h * 0.44);
             for (let i = 0; i < rayCount; i++) {
               const a = rotBase + (i / rayCount) * Math.PI * 2;
-              const spread = 0.065;
+              const spread = 0.062;
               const grad = ctx.createLinearGradient(0, 0, Math.cos(a) * maxR, Math.sin(a) * maxR);
-              grad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 209, 102, 0.36)' : 'rgba(255, 159, 28, 0.25)');
+              grad.addColorStop(0, i % 2 === 0 ? `rgba(255, 209, 102, ${intensity.toFixed(2)})` : `rgba(255, 159, 28, ${(intensity * 0.72).toFixed(2)})`);
               grad.addColorStop(1, 'rgba(255, 209, 102, 0)');
               ctx.fillStyle = grad;
               ctx.beginPath();
@@ -1767,19 +1924,19 @@
             }
             ctx.restore();
 
-            // Tia sét chớp quanh vai
+            // Sét chớp quanh vai ở Hồi 2 & 3
             lightningTimer++;
-            if (lightningTimer % 11 === 0) {
+            if ((phase === 2 || phase === 3) && lightningTimer % (phase === 3 ? 6 : 14) === 0) {
               ctx.save();
-              ctx.strokeStyle = lightningTimer % 22 === 0 ? '#ffd166' : '#e5484d';
-              ctx.lineWidth = 2.4;
+              ctx.strokeStyle = lightningTimer % 28 === 0 ? '#ffd166' : '#e5484d';
+              ctx.lineWidth = 2.2;
               ctx.beginPath();
-              let lx = cx + (Math.random() < 0.5 ? -1 : 1) * (w * 0.22 + Math.random() * 50);
-              let ly = h * 0.12;
+              let lx = cx + (Math.random() < 0.5 ? -1 : 1) * (w * 0.2 + Math.random() * 48);
+              let ly = h * 0.14;
               ctx.moveTo(lx, ly);
               for (let step = 0; step < 5; step++) {
-                lx += (Math.random() - 0.5) * 44;
-                ly += h * 0.12;
+                lx += (Math.random() - 0.5) * 40;
+                ly += h * 0.11;
                 ctx.lineTo(lx, ly);
               }
               ctx.stroke();
@@ -1787,15 +1944,54 @@
             }
           }
 
-          // Hồi 3: Radial anime speed lines xoáy hút vào mũi kiếm ở tâm
-          if (phase === 3) {
+          // Cập nhật 3D orbit cho các cụm chữ bay quanh thân Ngọc Hoàng (Hồi 2 & Hồi 3 hút về tâm)
+          if (orbitNodes.length > 0 && (phase === 2 || phase === 3)) {
+            const speedBoost = 1 + daoLevel * 0.14 + (phase === 3 ? 2.4 : 0);
+            const targetChestX = cx;
+            const targetChestY = h * 0.48;
+
+            for (let i = 0; i < orbitNodes.length; i++) {
+              const n = orbitNodes[i];
+              const band = ORBIT_BANDS[n.bandIdx];
+              n.angle += band.speed * speedBoost;
+              if (n.enterProg < 1) n.enterProg = Math.min(1, n.enterProg + 0.065);
+              if (phase === 3) n.convergeProg = Math.min(1, n.convergeProg + 0.048);
+
+              const rx = w * (isMobile ? band.rxMobile : band.rxDesktop) * n.enterProg * (1 - n.convergeProg * 0.92);
+              const ry = band.ry * n.enterProg * (1 - n.convergeProg * 0.92);
+              const baseCenterY = h * band.yRatio + (targetChestY - h * band.yRatio) * n.convergeProg;
+
+              const cosA = Math.cos(n.angle);
+              const sinA = Math.sin(n.angle);
+              const x = cx + cosA * rx;
+              const y = baseCenterY + sinA * ry + cosA * rx * band.tilt;
+
+              const isFront = sinA >= 0;
+              if (isFront && n.layer !== 'front') {
+                orbitFrontLayer.appendChild(n.el);
+                n.layer = 'front';
+              } else if (!isFront && n.layer !== 'back') {
+                orbitBackLayer.appendChild(n.el);
+                n.layer = 'back';
+              }
+
+              const depthScale = (isFront ? (1.0 + sinA * 0.18) : (0.78 + (sinA + 1) * 0.12)) * (1 - n.convergeProg * 0.55);
+              const depthAlpha = (isFront ? 0.98 : 0.55) * n.enterProg * (1 - n.convergeProg * 0.5);
+              n.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${depthScale.toFixed(3)})`;
+              n.el.style.opacity = depthAlpha.toFixed(2);
+              n.el.classList.toggle('is-back', !isFront);
+            }
+          }
+
+          // Hồi 4: Radial speed lines xoáy tụ vào mũi kiếm ở tâm
+          if (phase === 5) {
             const maxR = Math.hypot(cx, cy);
             ctx.save();
-            ctx.strokeStyle = 'rgba(255, 234, 148, 0.36)';
-            for (let i = 0; i < 38; i++) {
-              const a = (i / 38) * Math.PI * 2 + now * 0.004;
-              const inner = maxR * (0.14 + (i % 3) * 0.09);
-              ctx.lineWidth = (i % 4 === 0) ? 2.6 : 1.2;
+            ctx.strokeStyle = 'rgba(255, 234, 148, 0.42)';
+            for (let i = 0; i < 40; i++) {
+              const a = (i / 40) * Math.PI * 2 + now * 0.006;
+              const inner = maxR * (0.12 + (i % 3) * 0.09);
+              ctx.lineWidth = (i % 4 === 0) ? 2.8 : 1.3;
               ctx.beginPath();
               ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
               ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
@@ -1804,11 +2000,11 @@
             ctx.restore();
           }
 
-          // Hồi 4 & 5: Vẽ 32 mảnh kính Voronoi (khựng 0.25s -> bung nổ văng về phía người xem)
-          if ((phase === 4 || phase === 5) && shards.length > 0) {
+          // Hồi 5: 32 mảnh kính Voronoi khựng 0.25s -> bung vỡ
+          if ((phase === 6 || phase === 7) && shards.length > 0) {
             for (let i = shards.length - 1; i >= 0; i--) {
               const sh = shards[i];
-              if (phase === 5) {
+              if (phase === 7) {
                 sh.x += sh.vx;
                 sh.y += sh.vy;
                 sh.vy += 0.42;
@@ -1816,10 +2012,7 @@
                 sh.scale += sh.vscale;
                 sh.alpha -= 0.022;
               }
-              if (sh.alpha <= 0) {
-                shards.splice(i, 1);
-                continue;
-              }
+              if (sh.alpha <= 0) { shards.splice(i, 1); continue; }
               ctx.save();
               ctx.globalAlpha = sh.alpha;
               ctx.translate(sh.x, sh.y);
@@ -1856,7 +2049,7 @@
             ctx.restore();
           }
 
-          // Hạt bụi sáng & mảnh kính nhỏ
+          // Hạt ánh sáng / tàn chữ
           for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
             p.x += p.vx;

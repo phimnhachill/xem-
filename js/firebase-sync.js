@@ -334,7 +334,7 @@
       },
       jade_emperor_cat: {
         label: 'Ngọc Hoàng Mèo Cam',
-        msg: 'Ngọc Hoàng Mèo Cam Đại Đế giáng Thánh Chỉ Phim Nổi 2026!',
+        msg: 'Ngọc Hoàng Mèo Cam Đại Đế giáng Thánh Chỉ Ban Phim!',
         toastSent: 'Đã giáng Ngọc Hoàng Mèo Cam tới'
       },
       santa_wish_card: {
