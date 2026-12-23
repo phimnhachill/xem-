@@ -384,33 +384,74 @@
 
       const safeUid = escapeHtml(targetUid || '');
       const safeName = escapeHtml(targetName || 'Người dùng');
+      const sfxOn = (typeof isPokeSfxEnabled === 'function') ? isPokeSfxEnabled() : true;
       const pop = document.createElement('div');
       pop.className = 'admin-poke-popover';
       pop.setAttribute('role', 'menu');
       pop.dataset.anchorUid = targetUid;
       pop.innerHTML = `
-        <div class="admin-poke-popover-head">Chọn chiêu chọc</div>
-        <button type="button" class="admin-poke-option" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="normal">
-          <span class="poke-opt-dot"></span><span>Chọc thường</span>
-        </button>
-        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="santa_cat_gift">
-          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
-          <span>Mèo Noel thả quà</span>
-        </button>
-        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_combo_punch">
-          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span>Mèo liên hoàn đấm</span>
-        </button>
-        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_kiss">
-          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          <span>Mèo hôn</span>
-        </button>
+        <div class="admin-poke-popover-head">
+          <span>Chọn chiêu chọc</span>
+          <button type="button" class="poke-sfx-toggle ${sfxOn ? 'is-on' : ''}" data-action="toggle-sfx" title="Bật hoặc tắt tiếng hiệu ứng" aria-pressed="${sfxOn ? 'true' : 'false'}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sfxOn ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'}</svg>
+            <span>${sfxOn ? 'Tiếng' : 'Tắt'}</span>
+          </button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="normal">
+            <span class="poke-opt-dot"></span><span>Chọc thường</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="normal" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="santa_cat_gift">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+            <span>Mèo Noel thả quà</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="santa_cat_gift" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_combo_punch">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Mèo liên hoàn đấm</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="cat_combo_punch" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_kiss">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>Mèo hôn</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="cat_kiss" title="Xem thử cục bộ">Xem thử</button>
+        </div>
       `;
 
       pop.addEventListener('click', (e) => {
+        const sfxBtn = e.target.closest('button[data-action="toggle-sfx"]');
+        if (sfxBtn) {
+          e.stopPropagation();
+          const nowOn = (typeof togglePokeSfx === 'function') ? togglePokeSfx() : true;
+          sfxBtn.classList.toggle('is-on', nowOn);
+          sfxBtn.setAttribute('aria-pressed', String(nowOn));
+          sfxBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${nowOn ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'}</svg><span>${nowOn ? 'Tiếng' : 'Tắt'}</span>`;
+          showToast(nowOn ? 'Đã bật tiếng hiệu ứng chọc mèo.' : 'Đã tắt tiếng hiệu ứng chọc mèo.');
+          return;
+        }
+
+        const previewBtn = e.target.closest('button[data-preview-type]');
+        if (previewBtn) {
+          e.stopPropagation();
+          if (typeof getAudioContext === 'function') getAudioContext();
+          const previewType = previewBtn.dataset.previewType;
+          closeAdminPokePopover();
+          if (typeof playPokeFx === 'function') playPokeFx(previewType, 'Xem thử');
+          return;
+        }
+
         const opt = e.target.closest('.admin-poke-option[data-poke-type]');
         if (!opt) return;
         e.stopPropagation();
+        if (typeof getAudioContext === 'function') getAudioContext();
         const uid = opt.dataset.targetUid;
         const name = opt.dataset.targetName;
         const type = opt.dataset.pokeType;
@@ -422,8 +463,8 @@
       activePokePopover = pop;
 
       const rect = anchorBtn.getBoundingClientRect();
-      const popW = pop.offsetWidth || 190;
-      const popH = pop.offsetHeight || 170;
+      const popW = pop.offsetWidth || 256;
+      const popH = pop.offsetHeight || 200;
       let left = rect.right - popW;
       if (left < 10) left = 10;
       if (left + popW > window.innerWidth - 10) left = window.innerWidth - popW - 10;
@@ -446,152 +487,6 @@
           if (e.key === 'Escape') closeAdminPokePopover();
         });
       }
-    }
-
-    function playAdminCatPokeEffect(pokeType, fromName) {
-      if (!ADMIN_POKE_TYPES.includes(pokeType)) return;
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const sender = fromName || 'Admin';
-
-      const oldOverlay = document.getElementById('adminCatPokeOverlay');
-      if (oldOverlay) oldOverlay.remove();
-
-      const overlay = document.createElement('div');
-      overlay.id = 'adminCatPokeOverlay';
-      overlay.className = `cat-poke-overlay effect-${pokeType}${reducedMotion ? ' is-reduced' : ''}`;
-      overlay.setAttribute('aria-hidden', 'true');
-
-      if (pokeType === 'santa_cat_gift') {
-        overlay.innerHTML = `
-          <div class="santa-sleigh-runner">
-            <svg class="santa-cat-svg" viewBox="0 0 180 86" fill="none">
-              <!-- Dây cương -->
-              <path d="M88 46 C106 42, 118 40, 130 36" stroke="#f5f2ed" stroke-width="1.6" stroke-dasharray="3 2"/>
-              <!-- Tuần lộc nâu -->
-              <g transform="translate(116,18)">
-                <path d="M18 12 L14 2 M16 7 L11 6 M24 12 L28 2 M26 7 L31 6" stroke="#b9895b" stroke-width="2" stroke-linecap="round"/>
-                <ellipse cx="22" cy="30" rx="16" ry="9" fill="#9c6b3f"/>
-                <circle cx="34" cy="20" r="8" fill="#9c6b3f"/>
-                <circle cx="42" cy="20" r="2.6" fill="#e5484d"/>
-                <circle cx="35" cy="18" r="1.4" fill="#1a120d"/>
-                <path d="M12 37 L8 50 M18 38 L16 51 M29 38 L32 50 M35 36 L40 49" stroke="#7c522d" stroke-width="2.4" stroke-linecap="round"/>
-              </g>
-              <!-- Xe trượt đỏ -->
-              <path d="M14 58 H78 C86 58 92 52 94 46" stroke="#f5f2ed" stroke-width="2.6" stroke-linecap="round"/>
-              <path d="M22 44 H78 L72 56 H26 Z" fill="#e5484d"/>
-              <!-- Mèo cam đội mũ Noel -->
-              <g transform="translate(34,12)">
-                <path d="M8 15 L6 6 L15 11 Z" fill="#e88b3d"/>
-                <path d="M24 11 L30 5 L31 15 Z" fill="#e88b3d"/>
-                <ellipse cx="19" cy="22" rx="12" ry="10.5" fill="#e88b3d"/>
-                <ellipse cx="22" cy="25" rx="6" ry="4.2" fill="#f7e4cd"/>
-                <circle cx="16" cy="20" r="1.5" fill="#1a120d"/>
-                <circle cx="24" cy="20" r="1.5" fill="#1a120d"/>
-                <path d="M19 23 h2.4 l-1.2 1.6 z" fill="#f0949c"/>
-                <path d="M17.5 26 c1 1 2 1 2.7 0 c.7 1 1.7 1 2.6 0" stroke="#7a3b18" stroke-width="1.4" stroke-linecap="round"/>
-                <!-- Mũ Noel -->
-                <path d="M8 14 C12 4, 22 1, 31 6 C27 8, 25 11, 25 14 Z" fill="#e5484d"/>
-                <rect x="7" y="12.5" width="19" height="3.4" rx="1.7" fill="#f5f2ed"/>
-                <circle cx="32" cy="6.5" r="2.4" fill="#f5f2ed"/>
-              </g>
-            </svg>
-          </div>
-          <div class="santa-gifts-layer">
-            ${[16, 33, 50, 67, 82].map((leftPct, idx) => `
-              <svg class="falling-gift g${idx + 1}" style="left:${leftPct}%;" viewBox="0 0 36 36" fill="none">
-                <rect x="4" y="12" width="28" height="20" rx="3" fill="${idx % 2 === 0 ? '#e5484d' : '#f5f2ed'}"/>
-                <rect x="2" y="9" width="32" height="6" rx="2" fill="${idx % 2 === 0 ? '#f06165' : '#e5484d'}"/>
-                <rect x="15.5" y="9" width="5" height="23" fill="${idx % 2 === 0 ? '#f5f2ed' : '#e5484d'}"/>
-                <path d="M18 9 C14 3, 9 4, 11 9 M18 9 C22 3, 27 4, 25 9" stroke="${idx % 2 === 0 ? '#f5f2ed' : '#e5484d'}" stroke-width="2.2" stroke-linecap="round"/>
-              </svg>
-            `).join('')}
-          </div>
-        `;
-        showToast(`${sender} gửi Mèo Noel thả mưa quà cho bạn!`);
-      } else if (pokeType === 'cat_combo_punch') {
-        overlay.innerHTML = `
-          <div class="punch-stage">
-            <svg class="punch-cat-svg" viewBox="0 0 180 120" fill="none">
-              <!-- Mèo cam chiến binh -->
-              <g class="punch-cat-body" transform="translate(18,22)">
-                <path d="M14 20 L10 5 L25 14 Z" fill="#e88b3d"/>
-                <path d="M40 14 L52 4 L53 20 Z" fill="#e88b3d"/>
-                <ellipse cx="32" cy="36" rx="22" ry="19" fill="#e88b3d"/>
-                <ellipse cx="38" cy="42" rx="10" ry="7" fill="#f7e4cd"/>
-                <!-- Mắt quyết tâm -->
-                <path d="M22 30 L30 34 M44 30 L36 34" stroke="#1a120d" stroke-width="2.6" stroke-linecap="round"/>
-                <circle cx="27" cy="35" r="2.2" fill="#1a120d"/>
-                <circle cx="40" cy="35" r="2.2" fill="#1a120d"/>
-                <path d="M35 39 h4 l-2 2.4 z" fill="#f0949c"/>
-                <path d="M32 45 Q38 41 44 45" stroke="#7a1f24" stroke-width="2" stroke-linecap="round"/>
-              </g>
-              <!-- 3 nắm đấm liên hoàn -->
-              <g class="punch-fist f1">
-                <path d="M74 42 H116" stroke="#f5f2ed" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-                <circle cx="122" cy="42" r="11" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
-                <circle cx="125" cy="42" r="4.5" fill="#f7e4cd"/>
-              </g>
-              <g class="punch-fist f2">
-                <path d="M70 62 H126" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
-                <circle cx="134" cy="62" r="12" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
-                <circle cx="137" cy="62" r="5" fill="#f7e4cd"/>
-              </g>
-              <g class="punch-fist f3">
-                <path d="M76 82 H118" stroke="#f5f2ed" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-                <circle cx="124" cy="82" r="11" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
-                <circle cx="127" cy="82" r="4.5" fill="#f7e4cd"/>
-              </g>
-              <!-- Tia va chạm -->
-              <g class="punch-sparks">
-                <path d="M150 26 L160 18 M156 44 L172 42 M158 62 L175 62 M156 80 L172 84 M148 96 L160 104" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>
-                <path d="M148 34 L156 30 M152 72 L164 74" stroke="#f5f2ed" stroke-width="2.2" stroke-linecap="round"/>
-              </g>
-            </svg>
-          </div>
-        `;
-        if (!reducedMotion) {
-          document.body.classList.remove('cat-punch-shake');
-          void document.body.offsetWidth;
-          document.body.classList.add('cat-punch-shake');
-          setTimeout(() => document.body.classList.remove('cat-punch-shake'), 950);
-        }
-        showToast(`${sender} vừa tung Mèo liên hoàn đấm vào bạn!`);
-      } else if (pokeType === 'cat_kiss') {
-        overlay.innerHTML = `
-          <div class="kiss-stage">
-            <svg class="kiss-cat-svg" viewBox="0 0 120 104" fill="none">
-              <path d="M26 36 L20 14 L42 26 Z" fill="#e88b3d"/>
-              <path d="M28 32 L24 20 L38 27 Z" fill="#f0949c"/>
-              <path d="M78 26 L98 14 L94 36 Z" fill="#e88b3d"/>
-              <path d="M82 27 L94 20 L91 32 Z" fill="#f0949c"/>
-              <ellipse cx="60" cy="56" rx="36" ry="30" fill="#e88b3d"/>
-              <ellipse cx="60" cy="64" rx="18" ry="12" fill="#f7e4cd"/>
-              <!-- Mắt nhắm cười -->
-              <path d="M38 50 Q45 42 52 50" stroke="#1a120d" stroke-width="3" stroke-linecap="round"/>
-              <path d="M68 50 Q75 42 82 50" stroke="#1a120d" stroke-width="3" stroke-linecap="round"/>
-              <!-- Má hồng -->
-              <ellipse cx="38" cy="60" rx="6.5" ry="3.6" fill="#f472b6" opacity="0.65"/>
-              <ellipse cx="82" cy="60" rx="6.5" ry="3.6" fill="#f472b6" opacity="0.65"/>
-              <!-- Mũi & miệng hôn -->
-              <path d="M57 57 h6 l-3 3.4 z" fill="#f0949c"/>
-              <path d="M54 66 Q60 62 66 66 Q60 72 54 66 Z" fill="#e5484d"/>
-            </svg>
-            <div class="kiss-particles">
-              ${[0, 1, 2, 3, 4, 5].map((idx) => idx % 2 === 0
-                ? `<svg class="kiss-float k${idx + 1}" viewBox="0 0 24 24" fill="#f472b6"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
-                : `<svg class="kiss-float k${idx + 1}" viewBox="0 0 28 20" fill="#e5484d"><path d="M2 10 C6 4, 11 4, 14 7 C17 4, 22 4, 26 10 C22 15, 17 17, 14 15 C11 17, 6 15, 2 10 Z"/><path d="M5 10 Q14 12.5 23 10" stroke="#f5f2ed" stroke-width="1.2" fill="none" opacity="0.7"/></svg>`
-              ).join('')}
-            </div>
-          </div>
-        `;
-        showToast(`${sender} gửi một nụ hôn mèo cam tới bạn!`);
-      }
-
-      document.body.appendChild(overlay);
-      const durationMs = reducedMotion ? 2600 : 3200;
-      setTimeout(() => {
-        if (overlay.parentNode) overlay.remove();
-      }, durationMs);
     }
 
     let isInitialPokeLoad = true;
@@ -629,9 +524,9 @@
       if (dndUntil && getSyncedNow() < parseInt(dndUntil, 10)) return;
 
       const isAdminSpecialPoke = isAdminUid(data.fromUid) && ADMIN_POKE_TYPES.includes(data.pokeType);
-      if (isAdminSpecialPoke) {
-        playAdminCatPokeEffect(data.pokeType, data.fromName || 'Admin');
-      } else {
+      if (typeof playPokeFx === 'function') {
+        playPokeFx(isAdminSpecialPoke ? data.pokeType : 'normal', data.fromName || (isAdminSpecialPoke ? 'Admin' : 'Ai đó'));
+      } else if (!isAdminSpecialPoke) {
         playSoftChime();
       }
 

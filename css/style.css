@@ -646,151 +646,260 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   display: flex; flex-direction: column; gap: 10px; padding-right: 2px; padding-bottom: 12px;
 }
 
-/* ---------- Popover 4 chiêu chọc của Admin ---------- */
+/* ---------- Popover 4 chiêu chọc của Admin + nút Xem thử & SFX ---------- */
 .admin-poke-popover {
-  position: fixed; z-index: 4500; min-width: 196px; padding: 6px;
+  position: fixed; z-index: 4500; min-width: 256px; padding: 6px;
   background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: 12px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78); display: flex; flex-direction: column; gap: 4px;
   animation: popUp 0.16s ease;
 }
 .admin-poke-popover-head {
-  padding: 4px 8px 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 6px 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
   border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.04em;
 }
+.poke-sfx-toggle {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px;
+  background: rgba(245, 242, 237, 0.06); border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text-muted); font-size: 0.68rem; font-weight: 700; cursor: pointer; text-transform: none;
+}
+.poke-sfx-toggle svg { width: 12px; height: 12px; }
+.poke-sfx-toggle.is-on { color: #fde2e3; background: var(--accent-soft); border-color: rgba(229, 72, 77, 0.45); }
+.admin-poke-row { display: flex; align-items: center; gap: 4px; }
 .admin-poke-option {
-  width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 9px;
   background: transparent; border: 1px solid transparent; border-radius: 8px;
-  color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left;
+  color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; text-align: left;
   transition: var(--ease);
 }
 .admin-poke-option:hover { background: var(--accent-soft); border-color: rgba(229, 72, 77, 0.4); color: #fff; }
 .admin-poke-option.is-special { color: #fde2e3; }
+.poke-preview-btn {
+  flex-shrink: 0; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+  font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+  background: rgba(245, 242, 237, 0.05); border: 1px solid var(--border);
+  transition: var(--ease);
+}
+.poke-preview-btn:hover { color: #fff; background: rgba(229, 72, 77, 0.22); border-color: rgba(229, 72, 77, 0.5); }
 .poke-opt-svg { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; }
 .poke-opt-dot { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
 
-/* ---------- Overlay 3 chiêu chọc mèo đặc quyền Admin ---------- */
-.cat-poke-overlay {
+/* ---------- Engine VFX Multi-Phase (pointer-events: none, z-index trên modal/Dock) ---------- */
+.poke-fx-overlay {
   position: fixed; inset: 0; z-index: 10050; pointer-events: none; overflow: hidden;
 }
-
-/* 1. Mèo Noel cưỡi tuần lộc thả quà */
-.santa-sleigh-runner {
-  position: absolute; top: 14%; left: -220px; width: 200px;
-  animation: santaFlyAcross 2.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+.poke-fx-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }
-.santa-cat-svg { width: 100%; height: auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)); }
-@keyframes santaFlyAcross {
-  0% { transform: translate3d(0, 12px, 0) rotate(-3deg); opacity: 0; }
+.fx-backdrop {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  animation: fxBackdropLife 3.5s ease forwards;
+}
+.fx-backdrop-xmas {
+  background: radial-gradient(circle at 50% 25%, rgba(14, 48, 38, 0.42), rgba(7, 13, 24, 0.72));
+}
+.fx-backdrop-dark {
+  background: radial-gradient(circle at 50% 50%, rgba(18, 12, 14, 0.35), rgba(5, 5, 8, 0.62));
+}
+.fx-backdrop-kiss {
+  background: radial-gradient(circle at 50% 52%, rgba(244, 114, 182, 0.22), rgba(229, 72, 77, 0.28) 65%, rgba(10, 8, 12, 0.56));
+}
+@keyframes fxBackdropLife {
+  0% { opacity: 0; }
   10% { opacity: 1; }
-  50% { transform: translate3d(calc(55vw + 100px), -14px, 0) rotate(2deg); opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translate3d(calc(115vw + 240px), 6px, 0) rotate(-2deg); opacity: 0; }
-}
-.santa-gifts-layer { position: absolute; inset: 0; }
-.falling-gift {
-  position: absolute; top: 16%; width: 38px; height: 38px; opacity: 0;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
-  animation: giftDropSway 2.3s ease-in forwards;
-}
-.falling-gift.g1 { animation-delay: 0.35s; }
-.falling-gift.g2 { animation-delay: 0.65s; }
-.falling-gift.g3 { animation-delay: 0.95s; }
-.falling-gift.g4 { animation-delay: 1.25s; }
-.falling-gift.g5 { animation-delay: 1.55s; }
-@keyframes giftDropSway {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); opacity: 0; }
-  15% { opacity: 1; transform: translate3d(-10px, 10vh, 0) rotate(-14deg) scale(1); }
-  50% { transform: translate3d(14px, 42vh, 0) rotate(12deg) scale(1); opacity: 1; }
-  85% { opacity: 1; transform: translate3d(-8px, 72vh, 0) rotate(-10deg) scale(0.95); }
-  100% { transform: translate3d(6px, 84vh, 0) rotate(8deg) scale(0.8); opacity: 0; }
+  82% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-/* 2. Mèo liên hoàn đấm */
-.punch-stage {
+/* Camera shake đa cấp gắn vào section nội dung & player-box (KHÔNG gắn transform lên body để giữ yên fixed Header/Dock/modal) */
+body.fx-shake-light > section,
+body.fx-shake-light .player-box,
+body.fx-shake-light .poke-fx-overlay { animation: fxShakeLight 0.16s linear 2; }
+body.fx-shake-med > section,
+body.fx-shake-med .player-box,
+body.fx-shake-med .poke-fx-overlay { animation: fxShakeMed 0.14s linear 4; }
+body.fx-shake-heavy > section,
+body.fx-shake-heavy .player-box,
+body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
+@keyframes fxShakeLight {
+  0%, 100% { transform: none; }
+  25% { transform: translate3d(-3px, 2px, 0); }
+  75% { transform: translate3d(3px, -2px, 0); }
+}
+@keyframes fxShakeMed {
+  0%, 100% { transform: none; }
+  20% { transform: translate3d(-6px, 3px, 0); }
+  50% { transform: translate3d(6px, -4px, 0); }
+  80% { transform: translate3d(-4px, -2px, 0); }
+}
+@keyframes fxShakeHeavy {
+  0%, 100% { transform: none; }
+  15% { transform: translate3d(-11px, 6px, 0); }
+  35% { transform: translate3d(11px, -7px, 0); }
+  60% { transform: translate3d(-8px, -5px, 0); }
+  85% { transform: translate3d(7px, 4px, 0); }
+}
+
+/* 1. Chọc thường ('normal') — 1 bàn chân mèo vỗ nhẹ + gợn sóng */
+.normal-paw-stage {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  width: 110px; height: 110px; display: flex; align-items: center; justify-content: center;
+}
+.normal-paw-svg {
+  width: 74px; height: 74px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+  animation: normalPawTap 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.normal-paw-ripple {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%;
+  border: 2.5px solid rgba(229, 72, 77, 0.75);
+  animation: normalPawRipple 0.9s ease-out 0.15s forwards; opacity: 0;
+}
+@keyframes normalPawTap {
+  0% { transform: translate3d(0, -34px, 0) scale(0.75) rotate(-12deg); opacity: 0; }
+  22% { transform: translate3d(0, 4px, 0) scale(1.12, 0.88) rotate(2deg); opacity: 1; }
+  45% { transform: translate3d(0, -6px, 0) scale(0.98) rotate(-2deg); opacity: 1; }
+  100% { transform: translate3d(0, -18px, 0) scale(0.86); opacity: 0; }
+}
+@keyframes normalPawRipple {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* 2. Mèo Noel cưỡi tuần lộc thả quà ('santa_cat_gift') */
+.santa-arc-runner {
+  position: absolute; top: 18%; left: -240px; width: min(56vw, 240px);
+  animation: santaArcFlight 2.25s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.santa-cat-hero-svg { width: 100%; height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6)); }
+@keyframes santaArcFlight {
+  0% { transform: translate3d(0, 26px, 0) scale(0.62) rotate(-6deg); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate3d(calc(55vw + 110px), -28px, 0) scale(1.18) rotate(2deg); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(calc(115vw + 260px), 16px, 0) scale(0.68) rotate(-4deg); opacity: 0; }
+}
+.santa-labels-layer {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 18vh; gap: 10px;
+}
+.santa-pop-label {
+  padding: 6px 14px; border-radius: 999px; font-weight: 900; font-size: 0.86rem; letter-spacing: 0.04em;
+  color: #ffffff; background: rgba(229, 72, 77, 0.92); border: 1.5px solid #f5f2ed;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); opacity: 0;
+  animation: santaLabelFloat 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.santa-pop-label.l2 { animation-delay: 0.14s; background: rgba(19, 19, 22, 0.92); color: #fde68a; border-color: #fde68a; }
+.santa-pop-label.l3 { animation-delay: 0.28s; background: rgba(14, 36, 27, 0.92); color: #f5f2ed; border-color: #e5484d; }
+@keyframes santaLabelFloat {
+  0% { transform: translate3d(0, 30px, 0) scale(0.7); opacity: 0; }
+  22% { transform: translate3d(0, -10px, 0) scale(1.06); opacity: 1; }
+  75% { transform: translate3d(0, -34px, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, -64px, 0) scale(0.92); opacity: 0; }
+}
+
+/* 3. Mèo liên hoàn đấm anime cut-in ('cat_combo_punch') */
+.anime-cutin-banner {
+  position: absolute; left: 0; right: 0; top: 32%; height: 118px;
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.94), rgba(229, 72, 77, 0.92) 48%, rgba(10, 10, 12, 0.96));
+  border-top: 2px solid #f5f2ed; border-bottom: 2px solid #f5f2ed;
+  clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%);
+  display: flex; align-items: center; justify-content: center;
+  animation: animeCutinSweep 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.anime-cutin-inner { display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+.anime-cat-face-svg { width: 108px; height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)); }
+.anime-cutin-text { display: flex; flex-direction: column; }
+.anime-cutin-text span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.16em; color: #fde68a; }
+.anime-cutin-text strong { font-size: clamp(1.1rem, 4.4vw, 1.55rem); font-weight: 900; color: #ffffff; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7); }
+@keyframes animeCutinSweep {
+  0% { transform: translate3d(-100%, 0, 0) skewX(-8deg); opacity: 0; }
+  18% { transform: translate3d(0, 0, 0) skewX(-4deg); opacity: 1; }
+  78% { transform: translate3d(0, 0, 0) skewX(-4deg); opacity: 1; }
+  100% { transform: translate3d(100%, 0, 0) skewX(-8deg); opacity: 0; }
+}
+.punch-impact-flash {
+  position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none;
+}
+.punch-impact-flash.is-flashing { animation: impactFlash2Frames 0.12s steps(2, end) forwards; }
+@keyframes impactFlash2Frames {
+  0% { opacity: 0.92; }
+  50% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+.glass-crack-layer {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  opacity: 0; transform: scale(0.82); transition: opacity 0.45s ease, transform 0.12s ease-out;
 }
-.punch-cat-svg {
-  width: min(76vw, 290px); height: auto;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
-  animation: punchPopIn 2.6s ease forwards;
+.glass-crack-layer.is-visible { opacity: 1; transform: scale(1); }
+.glass-crack-layer.is-fading { opacity: 0; transform: scale(1.03); }
+.glass-crack-svg { width: min(86vw, 380px); height: auto; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35)); }
+
+/* 4. Mèo hôn gió in dấu son trên mặt kính ('cat_kiss') */
+.kiss-cat-actor {
+  position: absolute; left: 50%; bottom: -20px; width: min(56vw, 220px);
+  transform: translate3d(-50%, 120%, 0);
+  animation: kissCatLunge 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.punch-fist { transform-origin: 95px 60px; animation: fistJab 0.16s ease-in-out infinite alternate; }
-.punch-fist.f2 { animation-delay: 0.06s; }
-.punch-fist.f3 { animation-delay: 0.12s; }
-.punch-sparks { animation: sparkFlash 0.14s linear infinite alternate; }
-@keyframes punchPopIn {
-  0% { transform: scale(0.5) translateX(-30px); opacity: 0; }
-  12% { transform: scale(1.06) translateX(0); opacity: 1; }
-  82% { transform: scale(1) translateX(0); opacity: 1; }
-  100% { transform: scale(0.85) translateX(14px); opacity: 0; }
+.kiss-cat-hero-svg { width: 100%; height: auto; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.6)); }
+@keyframes kissCatLunge {
+  0% { transform: translate3d(-50%, 110%, 0) scale(0.65); opacity: 0; }
+  22% { transform: translate3d(-50%, -18vh, 0) scale(1); opacity: 1; }
+  66% { transform: translate3d(-50%, -32vh, 0) scale(1.52); opacity: 1; }
+  78% { transform: translate3d(-50%, -26vh, 0) scale(1.22); opacity: 0.95; }
+  100% { transform: translate3d(-50%, 40%, 0) scale(0.75); opacity: 0; }
 }
-@keyframes fistJab {
-  from { transform: translateX(-12px) scale(0.92); }
-  to { transform: translateX(14px) scale(1.08); }
+.kiss-glass-mark {
+  position: absolute; left: 50%; top: 48%; transform: translate3d(-50%, -50%, 0) scale(0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; transition: transform 1.2s ease-in, opacity 1.1s ease;
 }
-@keyframes sparkFlash {
-  from { opacity: 0.25; transform: scale(0.88); }
-  to { opacity: 1; transform: scale(1.1); }
+.kiss-glass-mark.is-stamped {
+  opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1);
+  animation: kissStampPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-body.cat-punch-shake { animation: screenLightShake 0.45s linear 2; }
-@keyframes screenLightShake {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(-4px, 2px, 0); }
-  40% { transform: translate3d(4px, -2px, 0); }
-  60% { transform: translate3d(-3px, -1px, 0); }
-  80% { transform: translate3d(3px, 2px, 0); }
+.kiss-glass-mark.is-sliding {
+  transform: translate3d(-50%, calc(-50% + 42px), 0) scale(0.98);
+  opacity: 0;
+}
+@keyframes kissStampPop {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.38); }
+  100% { transform: translate3d(-50%, -50%, 0) scale(1); }
+}
+.kiss-frost-patch {
+  position: absolute; width: 210px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(244, 114, 182, 0.14) 55%, transparent 74%);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.kiss-lip-svg {
+  position: relative; width: 146px; height: auto;
+  filter: drop-shadow(0 6px 14px rgba(229, 72, 77, 0.55));
+}
+.kiss-chut-label {
+  position: relative; margin-top: 6px; padding: 3px 12px; border-radius: 999px;
+  font-size: 0.92rem; font-weight: 900; letter-spacing: 0.08em;
+  color: #ffffff; background: var(--accent); box-shadow: 0 6px 18px rgba(229, 72, 77, 0.5);
 }
 
-/* 3. Mèo hôn gió */
-.kiss-stage {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+/* Chế độ giảm chuyển động (prefers-reduced-motion: reduce) */
+.fx-reduced-center {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 22px; border-radius: 16px;
+  background: rgba(19, 19, 22, 0.9); border: 1px solid rgba(229, 72, 77, 0.5);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
 }
-.kiss-cat-svg {
-  width: min(50vw, 175px); height: auto;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
-  animation: kissCatPop 2.8s ease forwards;
+.fx-reduced-center svg { width: 140px; height: auto; }
+.fx-reduced-tag {
+  padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+  color: #ffffff; background: var(--accent);
 }
-@keyframes kissCatPop {
-  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
-  16% { transform: scale(1.06) translateY(0); opacity: 1; }
-  80% { transform: scale(1) translateY(0); opacity: 1; }
-  100% { transform: scale(0.85) translateY(-10px); opacity: 0; }
-}
-.kiss-particles { position: absolute; inset: 0; }
-.kiss-float {
-  position: absolute; left: 50%; top: 52%; width: 28px; height: 28px; opacity: 0;
-  animation: kissFloatUp 2.2s ease-out forwards;
-}
-.kiss-float.k1 { margin-left: -68px; animation-delay: 0.15s; }
-.kiss-float.k2 { margin-left: -34px; animation-delay: 0.35s; }
-.kiss-float.k3 { margin-left: 8px; animation-delay: 0.25s; }
-.kiss-float.k4 { margin-left: 44px; animation-delay: 0.45s; }
-.kiss-float.k5 { margin-left: -14px; animation-delay: 0.6s; }
-.kiss-float.k6 { margin-left: 26px; animation-delay: 0.75s; }
-@keyframes kissFloatUp {
-  0% { transform: translate3d(0, 12px, 0) scale(0.45); opacity: 0; }
-  20% { opacity: 1; }
-  80% { opacity: 0.95; }
-  100% { transform: translate3d(0, -170px, 0) scale(1.15); opacity: 0; }
-}
-
-/* Hỗ trợ prefers-reduced-motion: giữ icon tĩnh dễ thương, tắt rung/chuyển động mạnh */
 @media (prefers-reduced-motion: reduce) {
-  body.cat-punch-shake { animation: none !important; }
-  .santa-sleigh-runner { left: 50%; transform: translateX(-50%); animation: none; opacity: 1; }
-  .falling-gift, .punch-cat-svg, .punch-fist, .punch-sparks, .kiss-cat-svg, .kiss-float { animation: none !important; }
-  .falling-gift { top: 34%; opacity: 0.9; }
-  .kiss-float { top: 36%; opacity: 0.9; }
+  body.fx-shake-light > section, body.fx-shake-light .player-box, body.fx-shake-light .poke-fx-overlay,
+  body.fx-shake-med > section, body.fx-shake-med .player-box, body.fx-shake-med .poke-fx-overlay,
+  body.fx-shake-heavy > section, body.fx-shake-heavy .player-box, body.fx-shake-heavy .poke-fx-overlay { animation: none !important; transform: none !important; }
+  .poke-fx-overlay .fx-backdrop, .poke-fx-overlay .normal-paw-svg, .poke-fx-overlay .normal-paw-ripple { animation: none !important; opacity: 1; }
 }
-.cat-poke-overlay.is-reduced .santa-sleigh-runner { left: 50%; transform: translateX(-50%); animation: none; opacity: 1; }
-.cat-poke-overlay.is-reduced .falling-gift,
-.cat-poke-overlay.is-reduced .punch-cat-svg,
-.cat-poke-overlay.is-reduced .punch-fist,
-.cat-poke-overlay.is-reduced .punch-sparks,
-.cat-poke-overlay.is-reduced .kiss-cat-svg,
-.cat-poke-overlay.is-reduced .kiss-float { animation: none !important; opacity: 0.92; }
-.cat-poke-overlay.is-reduced .falling-gift { top: 34%; }
-.cat-poke-overlay.is-reduced .kiss-float { top: 36%; }
 
 /* ==========================================================================
    DESKTOP HOVER (>= 769px)
