@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body class="theme-xmas">
 
@@ -108,6 +108,16 @@
           <div class="num" id="statLocation" style="font-size: 0.9rem; color: var(--accent);">Đang lấy vị trí...</div>
           <div class="lbl">Vị trí</div>
         </div>
+      </div>
+
+      <div id="adminWishBox" style="display:none; margin-bottom:14px;">
+        <button type="button" class="admin-wish-btn" id="btnAdminSantaWishes" onclick="openSantaWishesModal()">
+          <span style="display:flex; align-items:center; gap:8px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;color:var(--accent);" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Hòm Thư Điều Ước Noel</span>
+          </span>
+          <span class="inbox-badge-count" id="santaWishUnreadBadge" style="display:none;">0</span>
+        </button>
       </div>
 
       <div class="form-group">
@@ -683,6 +693,21 @@
     </div>
   </div>
 
+  <!-- MODAL 3: HÒM THƯ ĐIỀU ƯỚC NOEL (CHỈ ADMIN) -->
+  <div class="auth-modal" id="santaWishesModal" style="z-index: 4300;">
+    <div class="auth-card online-users-card" style="max-width: 500px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0;">
+        <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
+          <i class="fa-solid fa-envelope-open-text" style="color:var(--accent);"></i> Hòm Thư Điều Ước Noel
+        </h3>
+        <button type="button" class="btn-tool" onclick="document.getElementById('santaWishesModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="santaWishesListContent" class="online-users-scroll">
+        <p style="text-align:center; padding:20px; color:var(--text-muted);">Đang tải điều ước...</p>
+      </div>
+    </div>
+  </div>
+
   <!-- TROLL MODAL -->
   <div class="troll-modal" id="trollModal">
     <div class="troll-card">
@@ -811,8 +836,8 @@
 
   <script src="js/config.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
-  <script src="js/poke-fx.js?v=1"></script>
-  <script src="js/firebase-sync.js?v=4"></script>
+  <script src="js/poke-fx.js?v=2"></script>
+  <script src="js/firebase-sync.js?v=5"></script>
   <script src="js/player.js?v=4"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

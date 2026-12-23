@@ -29,10 +29,14 @@
       document.getElementById('profileModalName').innerText = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Thành viên');
       document.getElementById('profileModalEmail').innerText = currentUser.email || '';
       const roleBadge = document.getElementById('profileModalRoleBadge');
+      const adminFlag = isWebAdmin(currentUser);
       if (roleBadge) {
-        const adminFlag = isWebAdmin(currentUser);
         roleBadge.innerText = adminFlag ? 'Admin' : 'Thành viên';
         roleBadge.className = adminFlag ? 'role-badge role-badge-admin' : 'role-badge role-badge-member';
+      }
+      const adminWishBox = document.getElementById('adminWishBox');
+      if (adminWishBox) {
+        adminWishBox.style.display = adminFlag ? 'block' : 'none';
       }
       document.getElementById('inputNewDisplayName').value = currentUser.displayName || '';
 
@@ -303,7 +307,13 @@
     // ========================================================
     // CHỌC BẠN BÈ & 3 CHIÊU CHỌC MÈO ĐẶC QUYỀN CHO ADMIN
     // ========================================================
-    const ADMIN_POKE_TYPES = ['santa_cat_gift', 'cat_combo_punch', 'cat_kiss'];
+    const ADMIN_POKE_TYPES = [
+      'santa_cat_gift',
+      'cat_combo_punch',
+      'cat_kiss',
+      'jade_emperor_cat',
+      'santa_wish_card'
+    ];
     const ADMIN_POKE_META = {
       normal: { label: 'Chọc thường', toastSent: 'Đã gửi đòn chọc tới' },
       santa_cat_gift: {
@@ -320,6 +330,16 @@
         label: 'Mèo hôn gió',
         msg: 'Mèo cam gửi một nụ hôn gió siêu cấp đáng yêu tới bạn!',
         toastSent: 'Đã gửi Mèo hôn gió tới'
+      },
+      jade_emperor_cat: {
+        label: 'Ngọc Hoàng Mèo Cam',
+        msg: 'Ngọc Hoàng Mèo Cam Đại Đế giáng Thánh Chỉ Phim Nổi 2026!',
+        toastSent: 'Đã giáng Ngọc Hoàng Mèo Cam tới'
+      },
+      santa_wish_card: {
+        label: 'Thiệp Điều Ước Noel',
+        msg: 'Santa Đại Đế Admin vừa gửi cho bạn một tấm Thiệp Điều Ước Noel!',
+        toastSent: 'Đã gửi Thiệp Điều Ước Noel tới'
       }
     };
 
@@ -424,6 +444,20 @@
           </button>
           <button type="button" class="poke-preview-btn" data-preview-type="cat_kiss" title="Xem thử cục bộ">Xem thử</button>
         </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="jade_emperor_cat">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+            <span>Ngọc Hoàng Mèo Cam</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="jade_emperor_cat" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-row">
+          <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="santa_wish_card">
+            <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Thiệp Điều Ước Noel</span>
+          </button>
+          <button type="button" class="poke-preview-btn" data-preview-type="santa_wish_card" title="Xem thử cục bộ">Xem thử</button>
+        </div>
       `;
 
       pop.addEventListener('click', (e) => {
@@ -444,7 +478,7 @@
           if (typeof getAudioContext === 'function') getAudioContext();
           const previewType = previewBtn.dataset.previewType;
           closeAdminPokePopover();
-          if (typeof playPokeFx === 'function') playPokeFx(previewType, 'Xem thử');
+          if (typeof playPokeFx === 'function') playPokeFx(previewType, 'Xem thử', { isPreview: true });
           return;
         }
 
@@ -1160,6 +1194,134 @@
       }).join('');
     }
 
+    // ========================================================
+    // HÒM THƯ ĐIỀU ƯỚC NOEL (GỬI TỪ THIỆP & CHỈ ADMIN ĐỌC/QUẢN LÝ)
+    // ========================================================
+    window.submitSantaWish = async function ({ fromName, wishText }) {
+      if (!currentUser) throw new Error('Chưa có phiên truy cập');
+      const cleanName = String(fromName || getMyName() || 'Khách Noel').trim().slice(0, 60);
+      const cleanWish = String(wishText || '').trim().slice(0, 300);
+      if (!cleanWish) throw new Error('Nội dung điều ước trống');
+
+      await db.collection('santa_wishes').add({
+        fromUid: currentUser.uid,
+        fromName: cleanName,
+        wishText: cleanWish,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        isRead: false
+      });
+    };
+
+    let unsubscribeSantaWishes = null;
+    let currentSantaWishesList = [];
+    let isSantaWishesDelegationBound = false;
+
+    function clearAdminWishState() {
+      if (unsubscribeSantaWishes) {
+        unsubscribeSantaWishes();
+        unsubscribeSantaWishes = null;
+      }
+      currentSantaWishesList = [];
+      const badge = document.getElementById('santaWishUnreadBadge');
+      if (badge) {
+        badge.innerText = '0';
+        badge.style.display = 'none';
+      }
+    }
+
+    function initAdminWishListener() {
+      clearAdminWishState();
+      if (!isWebAdmin(currentUser)) return;
+
+      unsubscribeSantaWishes = db.collection('santa_wishes')
+        .orderBy('createdAt', 'desc')
+        .limit(50)
+        .onSnapshot(snapshot => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+          currentSantaWishesList = list;
+
+          const unread = list.filter(w => !w.isRead).length;
+          const badge = document.getElementById('santaWishUnreadBadge');
+          if (badge) {
+            badge.innerText = unread;
+            badge.style.display = unread > 0 ? 'inline-block' : 'none';
+          }
+
+          const modal = document.getElementById('santaWishesModal');
+          if (modal && modal.style.display === 'flex') {
+            renderSantaWishesList();
+          }
+        }, err => console.warn('Lỗi santa_wishes:', err));
+    }
+
+    function openSantaWishesModal() {
+      if (!isWebAdmin(currentUser)) return showToast('Chỉ Admin mới có quyền mở Hòm Thư Điều Ước!', true);
+      renderSantaWishesList();
+      const modal = document.getElementById('santaWishesModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function renderSantaWishesList() {
+      const wrap = document.getElementById('santaWishesListContent');
+      if (!wrap) return;
+
+      if (!isSantaWishesDelegationBound) {
+        isSantaWishesDelegationBound = true;
+        wrap.addEventListener('click', async (e) => {
+          const btn = e.target.closest('button[data-wish-action]');
+          if (!btn || !isWebAdmin(currentUser)) return;
+          const id = btn.dataset.wishId;
+          const action = btn.dataset.wishAction;
+          if (!id) return;
+
+          try {
+            if (action === 'read') {
+              await db.collection('santa_wishes').doc(id).update({ isRead: true });
+              showToast('Đã đánh dấu đã đọc!');
+            } else if (action === 'delete') {
+              if (!confirm('Xóa điều ước này khỏi hòm thư?')) return;
+              await db.collection('santa_wishes').doc(id).delete();
+              showToast('Đã xóa điều ước!');
+            }
+          } catch (err) {
+            showToast('Thao tác thất bại!', true);
+          }
+        });
+      }
+
+      if (!currentSantaWishesList || currentSantaWishesList.length === 0) {
+        wrap.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);">Chưa có điều ước Noel nào gửi tới!</div>`;
+        return;
+      }
+
+      wrap.innerHTML = currentSantaWishesList.map(w => {
+        const safeId = escapeHtml(w.id || '');
+        const safeName = escapeHtml(w.fromName || 'Khách Noel');
+        const safeText = escapeHtml(w.wishText || '');
+        const tsMs = (w.createdAt && typeof w.createdAt.toMillis === 'function')
+          ? w.createdAt.toMillis()
+          : (typeof w.createdAt === 'number' ? w.createdAt : Date.now());
+        const timeStr = escapeHtml(formatTimeAgo(tsMs));
+
+        return `
+          <div class="wish-inbox-item ${!w.isRead ? 'unread' : ''}">
+            <div class="wish-inbox-top">
+              <strong>${safeName}</strong>
+              <span class="wish-inbox-time">${timeStr}</span>
+            </div>
+            <div class="wish-inbox-text">${safeText}</div>
+            <div class="wish-inbox-actions">
+              ${!w.isRead ? `<button type="button" class="btn-poke" data-wish-action="read" data-wish-id="${safeId}">Đánh dấu đã đọc</button>` : '<span class="wish-read-tag">Đã đọc</span>'}
+              <button type="button" class="btn-poke-mute" data-wish-action="delete" data-wish-id="${safeId}">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function openMovieFromInbox(docId, movieSlug) {
       document.getElementById('inboxModal').style.display = 'none';
       if (docId) db.collection('inbox_messages').doc(docId).update({ read: true }).catch(() => {});
@@ -1198,6 +1360,7 @@
       if (!user) {
         currentUser = null;
         clearInboxState();
+        clearAdminWishState();
         stopPresenceHeartbeat();
         renderAuthUI(null);
         if (!anonSignInAttempted) {
@@ -1226,8 +1389,11 @@
           } catch (e) {}
         }
         initInboxListener();
+        if (isWebAdmin(user)) initAdminWishListener();
+        else clearAdminWishState();
       } else {
         clearInboxState();
+        clearAdminWishState();
       }
 
       renderAuthUI(user);
