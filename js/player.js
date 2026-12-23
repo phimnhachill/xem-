@@ -1,6 +1,46 @@
     let currentGiftPack = [];
     let currentGiftIndex = 0;
     let hasShownGiftForThisEp = false;
+    let playbackLoadTimer = null;
+    let nativeLoadedMetaHandler = null;
+    let nativeErrorHandler = null;
+    let resumeLoadedMetaHandler = null;
+    let hlsNetworkRetries = 0;
+    let hlsMediaRetries = 0;
+    const MAX_HLS_RETRIES = 2;
+    let isVideoProgressTrackingInit = false;
+
+    function clearPlaybackLoadTimer() {
+      if (playbackLoadTimer) {
+        clearTimeout(playbackLoadTimer);
+        playbackLoadTimer = null;
+      }
+    }
+
+    function clearNativeVideoListeners(video) {
+      if (!video) return;
+      if (nativeLoadedMetaHandler) {
+        video.removeEventListener('loadedmetadata', nativeLoadedMetaHandler);
+        nativeLoadedMetaHandler = null;
+      }
+      if (nativeErrorHandler) {
+        video.removeEventListener('error', nativeErrorHandler);
+        nativeErrorHandler = null;
+      }
+    }
+
+    function clearResumeListener(video) {
+      if (!video) return;
+      if (resumeLoadedMetaHandler) {
+        video.removeEventListener('loadedmetadata', resumeLoadedMetaHandler);
+        resumeLoadedMetaHandler = null;
+      }
+    }
+
+    function resetHlsRetryCounters() {
+      hlsNetworkRetries = 0;
+      hlsMediaRetries = 0;
+    }
 
     function renderGiftQuote() {
       const txtEl = document.getElementById('giftQuoteText');
@@ -62,10 +102,23 @@
     }
 
     function initVideoProgressTracking() {
+      if (isVideoProgressTrackingInit) return;
       const video = document.getElementById('videoPlayer');
+      if (!video) return;
+      isVideoProgressTrackingInit = true;
 
       video.addEventListener('loadedmetadata', () => {
         hasShownGiftForThisEp = false;
+        clearPlaybackLoadTimer();
+      });
+
+      video.addEventListener('canplay', () => {
+        clearPlaybackLoadTimer();
+      });
+
+      video.addEventListener('playing', () => {
+        clearPlaybackLoadTimer();
+        resetHlsRetryCounters();
       });
 
       video.addEventListener('timeupdate', () => {
@@ -77,7 +130,7 @@
 
         const progress = video.currentTime / video.duration;
         if (!hasShownGiftForThisEp && progress >= 0.8) {
-          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || video.webkitDisplayingFullscreen;
           if (!isFullscreen) {
             hasShownGiftForThisEp = true;
             checkAndShowGiftBox();
@@ -86,7 +139,7 @@
       });
 
       const onFullscreenExit = () => {
-        const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+        const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || video.webkitDisplayingFullscreen;
         if (!isFullscreen && !hasShownGiftForThisEp && video.duration > 30) {
           if ((video.currentTime / video.duration) >= 0.8) {
             hasShownGiftForThisEp = true;
@@ -96,6 +149,7 @@
       };
       document.addEventListener('fullscreenchange', onFullscreenExit);
       document.addEventListener('webkitfullscreenchange', onFullscreenExit);
+      video.addEventListener('webkitendfullscreen', onFullscreenExit);
 
       video.addEventListener('ended', () => {
         if (currentPlayingMovie) {
@@ -109,19 +163,20 @@
     }
 
     function applyResumePlayback(slug, epIndex) {
+      const video = document.getElementById('videoPlayer');
+      clearResumeListener(video);
       const savedTimeStr = localStorage.getItem(getResumeKey(slug, epIndex));
       if (!savedTimeStr) return;
       const savedSeconds = parseInt(savedTimeStr);
       if (savedSeconds > 10) {
-        const video = document.getElementById('videoPlayer');
-        const onLoaded = () => {
+        resumeLoadedMetaHandler = () => {
+          clearResumeListener(video);
           video.currentTime = savedSeconds;
           const mins = Math.floor(savedSeconds / 60);
           const secs = savedSeconds % 60;
           showToast(`⏱ Đang tiếp tục từ ${mins}:${secs < 10 ? '0' : ''}${secs}`);
-          video.removeEventListener('loadedmetadata', onLoaded);
         };
-        video.addEventListener('loadedmetadata', onLoaded);
+        video.addEventListener('loadedmetadata', resumeLoadedMetaHandler);
       }
     }
 
@@ -229,9 +284,14 @@
           renderServerButtons();
           renderEpisodesList();
 
-          const epData = allMovieEpisodes[currentServerIndex].server_data;
+          const currentServer = allMovieEpisodes[currentServerIndex];
+          const epData = (currentServer && Array.isArray(currentServer.server_data)) ? currentServer.server_data : [];
           currentEpIndex = 0;
-          playEpisode(epData[0].link_m3u8, document.querySelector('.btn-ep'), 0);
+          if (epData[0] && epData[0].link_m3u8) {
+            playEpisode(epData[0].link_m3u8, document.querySelector('.btn-ep'), 0);
+          } else {
+            showToast("Phim hiện chưa có nguồn phát!", true);
+          }
           
           const related = allMoviesCache.filter(x => x.slug !== m.slug).sort(() => 0.5 - Math.random()).slice(0, 4);
           renderGrid('relatedMoviesGrid', related);
@@ -266,7 +326,8 @@
     }
 
     function renderEpisodesList() {
-      const epData = allMovieEpisodes[currentServerIndex].server_data;
+      const currentServer = allMovieEpisodes && allMovieEpisodes[currentServerIndex];
+      const epData = (currentServer && Array.isArray(currentServer.server_data)) ? currentServer.server_data : [];
       document.getElementById('episodesList').innerHTML = epData.map((ep, idx) => `
         <button class="btn-ep ${idx === currentEpIndex ? 'active' : ''}" onclick="onEpisodeClick('${ep.link_m3u8}', this, ${idx})">
           ${ep.name}
@@ -280,6 +341,7 @@
 
     function switchServer(serverIdx) {
       if (serverIdx === currentServerIndex) return;
+      if (!allMovieEpisodes || !allMovieEpisodes[serverIdx]) return;
       currentServerIndex = serverIdx;
       
       const badge = parseServerBadge(allMovieEpisodes[serverIdx].server_name);
@@ -289,11 +351,17 @@
       renderServerButtons();
       renderEpisodesList();
 
-      const epData = allMovieEpisodes[currentServerIndex].server_data;
+      const epData = Array.isArray(allMovieEpisodes[currentServerIndex].server_data)
+        ? allMovieEpisodes[currentServerIndex].server_data
+        : [];
+      const targetEp = epData[currentEpIndex] || epData[0];
+      if (!targetEp || !targetEp.link_m3u8) {
+        showToast("Máy chủ này chưa có nguồn phát!", true);
+        return;
+      }
+
       const video = document.getElementById('videoPlayer');
       const curTime = (!isNaN(video.currentTime) && video.currentTime > 0) ? video.currentTime : 0;
-      
-      const targetEp = epData[currentEpIndex] || epData[0];
       const actualEpIndex = epData[currentEpIndex] ? currentEpIndex : 0;
       
       playEpisode(targetEp.link_m3u8, document.querySelectorAll('.btn-ep')[actualEpIndex], actualEpIndex, curTime);
@@ -307,37 +375,106 @@
         btnElement.classList.add('active'); 
       }
       const video = document.getElementById('videoPlayer');
+
+      clearPlaybackLoadTimer();
+      clearNativeVideoListeners(video);
+      clearResumeListener(video);
+      resetHlsRetryCounters();
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      if (!m3u8Url || typeof m3u8Url !== 'string' || !m3u8Url.trim()) {
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        }
+        showToast("Không tìm thấy đường dẫn phát cho tập này!", true);
+        return;
+      }
+
+      playbackLoadTimer = setTimeout(() => {
+        if (!video.duration || isNaN(video.duration)) {
+          showToast("Video tải quá lâu, vui lòng tải lại hoặc đổi máy chủ khác!", true);
+        }
+      }, 11000);
       
       if (Hls.isSupported()) {
-        if (hlsInstance) hlsInstance.destroy();
         hlsInstance = new Hls(); 
         hlsInstance.loadSource(m3u8Url); 
         hlsInstance.attachMedia(video); 
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
-          video.play().catch(e=>{});
+          video.play().catch(() => {});
           if (seekTo !== null && seekTo > 0) {
             video.currentTime = seekTo;
           } else if (currentPlayingMovie) {
             applyResumePlayback(currentPlayingMovie.slug, currentEpIndex);
+          }
+        });
+        hlsInstance.on(Hls.Events.ERROR, function(event, data) {
+          if (!data || !data.fatal) return;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && hlsNetworkRetries < MAX_HLS_RETRIES) {
+            hlsNetworkRetries++;
+            hlsInstance.startLoad();
+          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && hlsMediaRetries < MAX_HLS_RETRIES) {
+            hlsMediaRetries++;
+            hlsInstance.recoverMediaError();
+          } else {
+            clearPlaybackLoadTimer();
+            if (hlsInstance) {
+              hlsInstance.destroy();
+              hlsInstance = null;
+            }
+            showToast("Không thể phát video! Vui lòng đổi máy chủ hoặc tải lại.", true);
           }
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = m3u8Url;
-        video.addEventListener('loadedmetadata', function() {
-          video.play();
+        nativeLoadedMetaHandler = function() {
+          clearPlaybackLoadTimer();
+          if (nativeLoadedMetaHandler) {
+            video.removeEventListener('loadedmetadata', nativeLoadedMetaHandler);
+            nativeLoadedMetaHandler = null;
+          }
+          video.play().catch(() => {});
           if (seekTo !== null && seekTo > 0) {
             video.currentTime = seekTo;
           } else if (currentPlayingMovie) {
             applyResumePlayback(currentPlayingMovie.slug, currentEpIndex);
           }
-        });
+        };
+        nativeErrorHandler = function() {
+          clearPlaybackLoadTimer();
+          showToast("Không thể phát video trên Safari! Vui lòng đổi máy chủ hoặc tải lại.", true);
+        };
+        video.addEventListener('loadedmetadata', nativeLoadedMetaHandler);
+        video.addEventListener('error', nativeErrorHandler);
+        video.src = m3u8Url;
+      } else {
+        clearPlaybackLoadTimer();
+        showToast("Trình duyệt không hỗ trợ định dạng video HLS!", true);
       }
     }
 
     function closePlayerModal() { 
       document.getElementById('playerModal').style.display = 'none'; 
-      if (hlsInstance) hlsInstance.destroy(); 
-      document.getElementById('videoPlayer').src = ""; 
+      const video = document.getElementById('videoPlayer');
+      clearPlaybackLoadTimer();
+      resetHlsRetryCounters();
+      if (video) {
+        clearNativeVideoListeners(video);
+        clearResumeListener(video);
+        video.pause();
+      }
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      if (video) {
+        video.removeAttribute('src');
+        video.load();
+      }
       if (unsubscribeComments) unsubscribeComments();
       currentPlayingMovie = null;
       updateOnlinePresence();
