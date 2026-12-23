@@ -23,6 +23,24 @@
       showToast(willTurnOff ? 'Đã tắt tuyết rơi.' : 'Đã bật tuyết rơi Giáng Sinh.');
     }
 
+    function initBrandCatPurr() {
+      const catBtn = document.getElementById('brandCatBtn');
+      if (!catBtn) return;
+      let purrTimer = null;
+
+      catBtn.addEventListener('click', () => {
+        clearTimeout(purrTimer);
+        if (catBtn.classList.contains('is-purring')) {
+          catBtn.classList.remove('is-purring');
+          void catBtn.offsetWidth;
+        }
+        catBtn.classList.add('is-purring');
+        purrTimer = setTimeout(() => {
+          catBtn.classList.remove('is-purring');
+        }, 1800);
+      });
+    }
+
     // ========================================================
     // TÌM KIẾM PHIM REALTIME & OVERLAY MOBILE
     // ========================================================
@@ -804,6 +822,7 @@
 
     window.onload = async () => {
       initSnowPreference();
+      initBrandCatPurr();
       initInboxDotObserver();
       initPlayerScrollLockObserver();
       initShelfNav();
