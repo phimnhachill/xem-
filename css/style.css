@@ -593,6 +593,12 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .lib-card-sub { margin-top: 3px; font-size: 0.74rem; color: var(--text-muted); }
 
 .auth-card, .troll-card { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.auth-tab { padding: 8px 10px; cursor: pointer; background: transparent; border: none; border-radius: 7px; color: var(--text-muted); font-size: 0.88rem; font-weight: 700; transition: var(--ease); }
+.auth-tab.active { background: var(--accent); color: var(--on-accent); }
+.inline-svg-icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
+.top-cmt-likes { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; }
+.online-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--online); display: inline-block; flex-shrink: 0; }
 .form-group { margin-bottom: 14px; }
 .form-group label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); }
 .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; outline: none; font-family: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
@@ -612,6 +618,179 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   padding: 10px 16px; font-size: 0.88rem; color: var(--text);
   background: var(--surface-elevated); border: 1px solid rgba(229, 72, 77, 0.5); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
+
+/* ---------- Huy hiệu vai trò (Admin / Thành viên / Khách) ---------- */
+.role-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; line-height: 1.25; letter-spacing: 0.02em;
+}
+.role-badge-admin {
+  color: #ffffff; background: var(--accent); border: 1px solid rgba(240, 97, 101, 0.75);
+  box-shadow: 0 0 10px rgba(229, 72, 77, 0.35);
+}
+.role-badge-member {
+  color: var(--text); background: rgba(245, 242, 237, 0.1); border: 1px solid var(--border);
+}
+.role-badge-guest {
+  color: var(--text-muted); background: rgba(245, 242, 237, 0.05); border: 1px solid var(--border);
+}
+
+/* ---------- Modal Online cuộn mượt không cắt bớt trên Safari iOS ---------- */
+#onlineUsersModal { z-index: 4200; }
+.online-users-card {
+  max-width: 460px; display: flex; flex-direction: column;
+  max-height: min(82dvh, 620px); overflow: hidden;
+}
+.online-users-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 10px; padding-right: 2px; padding-bottom: 12px;
+}
+
+/* ---------- Popover 4 chiêu chọc của Admin ---------- */
+.admin-poke-popover {
+  position: fixed; z-index: 4500; min-width: 196px; padding: 6px;
+  background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75); display: flex; flex-direction: column; gap: 4px;
+  animation: popUp 0.16s ease;
+}
+.admin-poke-popover-head {
+  padding: 4px 8px 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+  border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.admin-poke-option {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+  color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left;
+  transition: var(--ease);
+}
+.admin-poke-option:hover { background: var(--accent-soft); border-color: rgba(229, 72, 77, 0.4); color: #fff; }
+.admin-poke-option.is-special { color: #fde2e3; }
+.poke-opt-svg { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; }
+.poke-opt-dot { width: 8px; height: 8px; margin: 0 3px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
+
+/* ---------- Overlay 3 chiêu chọc mèo đặc quyền Admin ---------- */
+.cat-poke-overlay {
+  position: fixed; inset: 0; z-index: 10050; pointer-events: none; overflow: hidden;
+}
+
+/* 1. Mèo Noel cưỡi tuần lộc thả quà */
+.santa-sleigh-runner {
+  position: absolute; top: 14%; left: -220px; width: 200px;
+  animation: santaFlyAcross 2.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.santa-cat-svg { width: 100%; height: auto; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55)); }
+@keyframes santaFlyAcross {
+  0% { transform: translate3d(0, 12px, 0) rotate(-3deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translate3d(calc(55vw + 100px), -14px, 0) rotate(2deg); opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translate3d(calc(115vw + 240px), 6px, 0) rotate(-2deg); opacity: 0; }
+}
+.santa-gifts-layer { position: absolute; inset: 0; }
+.falling-gift {
+  position: absolute; top: 16%; width: 38px; height: 38px; opacity: 0;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  animation: giftDropSway 2.3s ease-in forwards;
+}
+.falling-gift.g1 { animation-delay: 0.35s; }
+.falling-gift.g2 { animation-delay: 0.65s; }
+.falling-gift.g3 { animation-delay: 0.95s; }
+.falling-gift.g4 { animation-delay: 1.25s; }
+.falling-gift.g5 { animation-delay: 1.55s; }
+@keyframes giftDropSway {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); opacity: 0; }
+  15% { opacity: 1; transform: translate3d(-10px, 10vh, 0) rotate(-14deg) scale(1); }
+  50% { transform: translate3d(14px, 42vh, 0) rotate(12deg) scale(1); opacity: 1; }
+  85% { opacity: 1; transform: translate3d(-8px, 72vh, 0) rotate(-10deg) scale(0.95); }
+  100% { transform: translate3d(6px, 84vh, 0) rotate(8deg) scale(0.8); opacity: 0; }
+}
+
+/* 2. Mèo liên hoàn đấm */
+.punch-stage {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+}
+.punch-cat-svg {
+  width: min(76vw, 290px); height: auto;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+  animation: punchPopIn 2.6s ease forwards;
+}
+.punch-fist { transform-origin: 95px 60px; animation: fistJab 0.16s ease-in-out infinite alternate; }
+.punch-fist.f2 { animation-delay: 0.06s; }
+.punch-fist.f3 { animation-delay: 0.12s; }
+.punch-sparks { animation: sparkFlash 0.14s linear infinite alternate; }
+@keyframes punchPopIn {
+  0% { transform: scale(0.5) translateX(-30px); opacity: 0; }
+  12% { transform: scale(1.06) translateX(0); opacity: 1; }
+  82% { transform: scale(1) translateX(0); opacity: 1; }
+  100% { transform: scale(0.85) translateX(14px); opacity: 0; }
+}
+@keyframes fistJab {
+  from { transform: translateX(-12px) scale(0.92); }
+  to { transform: translateX(14px) scale(1.08); }
+}
+@keyframes sparkFlash {
+  from { opacity: 0.25; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+body.cat-punch-shake { animation: screenLightShake 0.45s linear 2; }
+@keyframes screenLightShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-4px, 2px, 0); }
+  40% { transform: translate3d(4px, -2px, 0); }
+  60% { transform: translate3d(-3px, -1px, 0); }
+  80% { transform: translate3d(3px, 2px, 0); }
+}
+
+/* 3. Mèo hôn gió */
+.kiss-stage {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+}
+.kiss-cat-svg {
+  width: min(50vw, 175px); height: auto;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+  animation: kissCatPop 2.8s ease forwards;
+}
+@keyframes kissCatPop {
+  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+  16% { transform: scale(1.06) translateY(0); opacity: 1; }
+  80% { transform: scale(1) translateY(0); opacity: 1; }
+  100% { transform: scale(0.85) translateY(-10px); opacity: 0; }
+}
+.kiss-particles { position: absolute; inset: 0; }
+.kiss-float {
+  position: absolute; left: 50%; top: 52%; width: 28px; height: 28px; opacity: 0;
+  animation: kissFloatUp 2.2s ease-out forwards;
+}
+.kiss-float.k1 { margin-left: -68px; animation-delay: 0.15s; }
+.kiss-float.k2 { margin-left: -34px; animation-delay: 0.35s; }
+.kiss-float.k3 { margin-left: 8px; animation-delay: 0.25s; }
+.kiss-float.k4 { margin-left: 44px; animation-delay: 0.45s; }
+.kiss-float.k5 { margin-left: -14px; animation-delay: 0.6s; }
+.kiss-float.k6 { margin-left: 26px; animation-delay: 0.75s; }
+@keyframes kissFloatUp {
+  0% { transform: translate3d(0, 12px, 0) scale(0.45); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.95; }
+  100% { transform: translate3d(0, -170px, 0) scale(1.15); opacity: 0; }
+}
+
+/* Hỗ trợ prefers-reduced-motion: giữ icon tĩnh dễ thương, tắt rung/chuyển động mạnh */
+@media (prefers-reduced-motion: reduce) {
+  body.cat-punch-shake { animation: none !important; }
+  .santa-sleigh-runner { left: 50%; transform: translateX(-50%); animation: none; opacity: 1; }
+  .falling-gift, .punch-cat-svg, .punch-fist, .punch-sparks, .kiss-cat-svg, .kiss-float { animation: none !important; }
+  .falling-gift { top: 34%; opacity: 0.9; }
+  .kiss-float { top: 36%; opacity: 0.9; }
+}
+.cat-poke-overlay.is-reduced .santa-sleigh-runner { left: 50%; transform: translateX(-50%); animation: none; opacity: 1; }
+.cat-poke-overlay.is-reduced .falling-gift,
+.cat-poke-overlay.is-reduced .punch-cat-svg,
+.cat-poke-overlay.is-reduced .punch-fist,
+.cat-poke-overlay.is-reduced .punch-sparks,
+.cat-poke-overlay.is-reduced .kiss-cat-svg,
+.cat-poke-overlay.is-reduced .kiss-float { animation: none !important; opacity: 0.92; }
+.cat-poke-overlay.is-reduced .falling-gift { top: 34%; }
+.cat-poke-overlay.is-reduced .kiss-float { top: 36%; }
 
 /* ==========================================================================
    DESKTOP HOVER (>= 769px)

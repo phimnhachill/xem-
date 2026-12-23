@@ -2,6 +2,9 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth(); const db = firebase.firestore();
 
+    // User UID của tài khoản Admin (chunha@phimnha.vn)
+    const ADMIN_UID = "snmMskRF09PkXA06U3YfDDDifTD3";
+
     let currentUser = null; 
     let currentPlayingMovie = null; 
     let allMovieEpisodes = []; 

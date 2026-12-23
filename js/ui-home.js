@@ -70,7 +70,7 @@
                 const safeName = escapeHtml(m.name || 'Không rõ tên');
                 const safeSub = escapeHtml(`${m.year || 2026}`);
                 return `
-                  <div class="search-item" onclick="openPlayer('${safeSlugAttr(m.slug)}'); closeSearch();">
+                  <div class="search-item" data-slug="${escapeHtml(m.slug || '')}">
                     <img src="${escapeHtml(formatImageUrl(m.thumb_url || m.poster_url))}" alt="${safeName}" loading="lazy">
                     <div class="search-item-body">
                       <div class="search-item-title">${safeName}</div>
@@ -180,17 +180,20 @@
 
     function dockOpenLibrary() {
       closeAccountSheet();
-      if (typeof currentUser !== 'undefined' && currentUser) {
+      if (isSignedInMember()) {
         openLibraryModal();
       } else {
         showToast('Vui lòng đăng nhập để mở Tủ phim!', true);
-        const authModal = document.getElementById('authModal');
-        if (authModal) authModal.style.display = 'flex';
+        if (typeof openAuthModal === 'function') openAuthModal('login');
+        else {
+          const authModal = document.getElementById('authModal');
+          if (authModal) authModal.style.display = 'flex';
+        }
       }
     }
 
     function openLibraryHistory() {
-      if (typeof currentUser !== 'undefined' && currentUser) {
+      if (isSignedInMember()) {
         openLibraryModal();
         if (typeof switchLibTab === 'function') switchLibTab('history');
       } else {
@@ -199,7 +202,7 @@
     }
 
     function openLibraryFavorites() {
-      if (typeof currentUser !== 'undefined' && currentUser) {
+      if (isSignedInMember()) {
         openLibraryModal();
         if (typeof switchLibTab === 'function') switchLibTab('favorites');
       } else {
@@ -259,7 +262,7 @@
       const syncLock = () => {
         const isOpen = getComputedStyle(modal).display !== 'none';
         document.body.classList.toggle('player-open', isOpen);
-        if (wasOpen && !isOpen && typeof currentUser !== 'undefined' && currentUser) {
+        if (wasOpen && !isOpen && isSignedInMember()) {
           loadPersonalShelves(currentUser);
         }
         wasOpen = isOpen;
@@ -298,11 +301,11 @@
       const safeName = escapeHtml(m.name || 'Không rõ tên');
       const primaryImg = escapeHtml(formatImageUrl(m.thumb_url || m.poster_url));
       const fallbackImg = escapeHtml(formatImageUrl(m.poster_url || m.thumb_url));
-      const onErr = primaryImg !== fallbackImg ? ` onerror="this.onerror=null;this.src='${fallbackImg}';"` : '';
+      const fallbackAttr = primaryImg !== fallbackImg ? ` data-fallback-src="${fallbackImg}"` : '';
       return `
-        <article class="shelf-card-16x9" onclick="openPlayer('${safeSlugAttr(m.slug)}')" title="${safeName}">
+        <article class="shelf-card-16x9" data-slug="${escapeHtml(m.slug || '')}" title="${safeName}">
           <div class="card16-thumb">
-            <img src="${primaryImg}" alt="${safeName}" loading="lazy"${onErr}>
+            <img src="${primaryImg}" alt="${safeName}" loading="lazy"${fallbackAttr}>
             <div class="card16-scrim"></div>
             <div class="card16-overlay">
               <span class="card16-title">${safeName}</span>
@@ -339,7 +342,7 @@
       const contList = document.getElementById('continueShelfList');
       const favList = document.getElementById('favoritesShelfList');
 
-      if (!user) {
+      if (!isSignedInMember(user)) {
         continueHeroMovie = null;
         if (contList) contList.innerHTML = '';
         if (favList) favList.innerHTML = '';
@@ -731,7 +734,7 @@
       const buildItem = (m, idx) => {
         const safeName = escapeHtml(m.name || 'Không rõ tên');
         return `
-          <div class="comm-list-item" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
+          <div class="comm-list-item" data-slug="${escapeHtml(m.slug || '')}">
             <span class="comm-rank-num ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>
             <img src="${escapeHtml(formatImageUrl(m.thumb_url || m.poster_url))}" alt="${safeName}" loading="lazy">
             <span class="comm-list-title">${safeName}</span>
@@ -755,7 +758,7 @@
         const safeMeta = escapeHtml(`${m.year || 2026}`);
         const safeEp = escapeHtml(m.episode_current || '');
         return `
-          <article class="movie-card" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
+          <article class="movie-card" data-slug="${escapeHtml(m.slug || '')}">
             <div class="movie-poster-wrap">
               <img src="${escapeHtml(formatImageUrl(m.poster_url))}" alt="${safeName}" loading="lazy">
               ${safeEp ? `<span class="badge-episode">${safeEp}</span>` : ''}
@@ -820,17 +823,41 @@
       });
     });
 
+    function initHomeDelegatedEvents() {
+      if (dropdown) {
+        dropdown.addEventListener('click', (e) => {
+          const item = e.target.closest('.search-item[data-slug]');
+          if (!item || !item.dataset.slug) return;
+          openPlayer(item.dataset.slug);
+          closeSearch();
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest('.shelf-card-16x9[data-slug], .movie-card[data-slug], #hotMoviesList .comm-list-item[data-slug], #favMoviesList .comm-list-item[data-slug]');
+        if (!card || !card.dataset.slug) return;
+        openPlayer(card.dataset.slug);
+      });
+
+      document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && img.dataset.fallbackSrc) {
+          const fb = img.dataset.fallbackSrc;
+          delete img.dataset.fallbackSrc;
+          img.src = fb;
+        }
+      }, true);
+    }
+
     window.onload = async () => {
       initSnowPreference();
       initBrandCatPurr();
       initInboxDotObserver();
       initPlayerScrollLockObserver();
       initShelfNav();
+      initHomeDelegatedEvents();
       await syncGlobalClock();
       checkDisclaimerNotice();
-      updateOnlinePresence();
-      initPokeListener();
-      initInboxListener();
       initWatchTimeTracker();
       initVideoProgressTracking();
       initDoubleTapAndShortcuts();

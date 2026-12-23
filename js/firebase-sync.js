@@ -1,47 +1,85 @@
+    // ========================================================
+    // ĐỊNH VỊ CƠ BẢN (CHỈ LẤY THÀNH PHỐ, KHÔNG LƯU NHÀ MẠNG ORG)
+    // ========================================================
     async function fetchMyLocationInfo() {
       try {
         const res = await fetch('https://ipapi.co/json/');
         const data = await res.json();
         if (data && data.city) {
           myLocationData.city = `${data.city}, ${data.country_code || 'VN'}`;
-          myLocationData.org = data.org || "Không xác định";
         } else {
           myLocationData.city = "Trái Đất";
         }
       } catch (e) {
         myLocationData.city = "Hệ Mặt Trời";
       }
+      myLocationData.org = "";
     }
-    // Lấy vị trí ngay khi mở web
     fetchMyLocationInfo();
 
+    // ========================================================
+    // HỒ SƠ CÁ NHÂN (CHỈ DÀNH CHO THÀNH VIÊN ĐÃ ĐĂNG NHẬP)
+    // ========================================================
+    let isPresetAvatarDelegationBound = false;
+
     function openProfileModal() {
-      if (!currentUser) return;
+      if (!isSignedInMember()) return;
       const currentAvt = getMyAvatar();
-      document.getElementById('profileModalAvatar').src = currentAvt;
-      document.getElementById('profileModalName').innerText = currentUser.displayName || currentUser.email.split('@')[0];
-      document.getElementById('profileModalEmail').innerText = currentUser.email;
+      document.getElementById('profileModalAvatar').src = sanitizeUrl(currentAvt, defaultAvatar);
+      document.getElementById('profileModalName').innerText = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Thành viên');
+      document.getElementById('profileModalEmail').innerText = currentUser.email || '';
+      const roleBadge = document.getElementById('profileModalRoleBadge');
+      if (roleBadge) {
+        const adminFlag = isWebAdmin(currentUser);
+        roleBadge.innerText = adminFlag ? 'Admin' : 'Thành viên';
+        roleBadge.className = adminFlag ? 'role-badge role-badge-admin' : 'role-badge role-badge-member';
+      }
       document.getElementById('inputNewDisplayName').value = currentUser.displayName || '';
 
       const wrap = document.getElementById('avatarPresetsWrap');
-      wrap.innerHTML = presetAvatarsList.map(url => `
-        <img src="${url}" class="preset-img ${currentAvt === url ? 'active' : ''}" onclick="selectPresetAvatar('${url}', this)">
-      `).join('');
+      wrap.innerHTML = presetAvatarsList.map(url => {
+        const safeUrl = sanitizeUrl(url, defaultAvatar);
+        return `
+          <img src="${escapeHtml(safeUrl)}" class="preset-img ${currentAvt === safeUrl ? 'active' : ''}" data-avatar-url="${escapeHtml(safeUrl)}" alt="Avatar mẫu">
+        `;
+      }).join('');
+
+      if (!isPresetAvatarDelegationBound && wrap) {
+        isPresetAvatarDelegationBound = true;
+        wrap.addEventListener('click', (e) => {
+          const img = e.target.closest('.preset-img[data-avatar-url]');
+          if (!img) return;
+          selectPresetAvatar(img.dataset.avatarUrl, img);
+        });
+      }
 
       loadProfileStats();
       document.getElementById('profileModal').style.display = 'flex';
     }
 
     function selectPresetAvatar(url, el) {
+      const safeUrl = sanitizeUrl(url, '');
+      if (!safeUrl) return;
       document.querySelectorAll('.preset-img').forEach(x => x.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('inputCustomAvatarUrl').value = url;
+      if (el) el.classList.add('active');
+      document.getElementById('inputCustomAvatarUrl').value = safeUrl;
     }
 
+    const ALLOWED_AVATAR_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_AVATAR_FILE_BYTES = 3 * 1024 * 1024; // 3 MB
+
     function handleAvatarFileUpload(event) {
-      const file = event.target.files[0];
+      if (!isSignedInMember()) return showToast("Vui lòng đăng nhập để đổi ảnh đại diện!", true);
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (!file.type.startsWith('image/')) return showToast("Vui lòng chọn file hình ảnh!", true);
+      if (!ALLOWED_AVATAR_MIMES.includes(file.type)) {
+        event.target.value = '';
+        return showToast("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP!", true);
+      }
+      if (file.size > MAX_AVATAR_FILE_BYTES) {
+        event.target.value = '';
+        return showToast("Ảnh quá lớn! Vui lòng chọn ảnh <= 3 MB.", true);
+      }
 
       showToast("⏳ Đang xử lý ảnh...");
       const reader = new FileReader();
@@ -49,7 +87,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const MAX_SIZE = 160;
+          const MAX_SIZE = 128;
           let width = img.width;
           let height = img.height;
           if (width > height) {
@@ -68,10 +106,13 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
           document.getElementById('profileModalAvatar').src = compressedDataUrl;
           document.getElementById('inputCustomAvatarUrl').value = compressedDataUrl;
           applyAvatarUpdate(compressedDataUrl);
+        };
+        img.onerror = function() {
+          showToast("Không thể đọc tệp ảnh này!", true);
         };
         img.src = e.target.result;
       };
@@ -79,21 +120,26 @@
     }
 
     async function applyAvatarUpdate(url) {
-      if (!currentUser) return;
+      if (!isSignedInMember()) return;
+      const safeUrl = sanitizeUrl(url, '');
+      if (!safeUrl) {
+        return showToast("URL ảnh đại diện không hợp lệ! Chỉ chấp nhận https://, http:// hoặc ảnh tải lên.", true);
+      }
       try {
-        localStorage.setItem('phimnha_avatar_' + currentUser.uid, url);
-        document.getElementById('profileModalAvatar').src = url;
+        localStorage.setItem('phimnha_avatar_' + currentUser.uid, safeUrl);
+        document.getElementById('profileModalAvatar').src = safeUrl;
         renderAuthUI(currentUser);
 
-        db.collection('users').doc(currentUser.uid).set({ avatar: url }, { merge: true }).catch(()=>{});
-        db.collection('user_stats').doc(currentUser.uid).set({ avatar: url }, { merge: true }).catch(()=>{});
+        db.collection('users').doc(currentUser.uid).set({ avatar: safeUrl }, { merge: true }).catch(() => {});
+        db.collection('user_stats').doc(currentUser.uid).set({ avatar: safeUrl }, { merge: true }).catch(() => {});
 
-        if (url.length < 2000) {
-          currentUser.updateProfile({ photoURL: url }).catch(()=>{});
+        if (safeUrl.length < 2000 && !safeUrl.startsWith('data:')) {
+          currentUser.updateProfile({ photoURL: safeUrl }).catch(() => {});
         }
 
-        updateOnlinePresence();
-        showToast("✅ Đã cập nhật ảnh đại diện mới!");
+        lastSyncedPresenceAvatar = null;
+        updateOnlinePresence(true);
+        showToast("Đã cập nhật ảnh đại diện mới!");
       } catch (e) {
         showToast("Lỗi thay đổi avatar!", true);
       }
@@ -106,59 +152,59 @@
     }
 
     async function updateProfileName() {
-      if (!currentUser) return;
+      if (!isSignedInMember()) return;
       const newName = document.getElementById('inputNewDisplayName').value.trim();
       if (!newName) return showToast("Tên không được để trống!", true);
+      if (newName.length > 40) return showToast("Tên hiển thị tối đa 40 ký tự!", true);
       try {
         await currentUser.updateProfile({ displayName: newName });
-        db.collection('users').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(()=>{});
-        db.collection('user_stats').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(()=>{});
-        updateOnlinePresence();
+        db.collection('users').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(() => {});
+        db.collection('user_stats').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(() => {});
+        updateOnlinePresence(false);
         document.getElementById('profileModalName').innerText = newName;
         renderAuthUI(currentUser);
-        showToast("✅ Đã cập nhật biệt danh!");
+        showToast("Đã cập nhật biệt danh!");
       } catch (e) {
         showToast("Lỗi cập nhật tên!", true);
       }
     }
 
     async function updateProfileBio() {
-      if (!currentUser) return;
-      const bio = document.getElementById('inputUserBio').value.trim();
+      if (!isSignedInMember()) return;
+      const bio = document.getElementById('inputUserBio').value.trim().slice(0, 80);
       try {
         await db.collection('user_stats').doc(currentUser.uid).set({ bio: bio }, { merge: true });
-        updateOnlinePresence();
-        showToast("✅ Đã cập nhật tiểu sử!");
+        showToast("Đã cập nhật tiểu sử!");
       } catch (e) {
         showToast("Lỗi lưu tiểu sử!", true);
       }
     }
 
     async function updateProfilePassword() {
-      if (!currentUser) return;
+      if (!isSignedInMember()) return;
       const newPass = document.getElementById('inputNewPassword').value;
       if (!newPass || newPass.length < 6) return showToast("Mật khẩu mới phải từ 6 ký tự trở lên!", true);
       try {
         await currentUser.updatePassword(newPass);
         document.getElementById('inputNewPassword').value = '';
-        showToast("✅ Đổi mật khẩu thành công!");
+        showToast("Đổi mật khẩu thành công!");
       } catch (err) {
         if (err.code === 'auth/requires-recent-login') {
-          showToast("⚠ Vui lòng đăng xuất và đăng nhập lại để đổi mật khẩu!", true);
+          showToast("Vui lòng đăng xuất và đăng nhập lại để đổi mật khẩu!", true);
         } else {
-          showToast("Lỗi: " + err.message, true);
+          showToast("Lỗi đổi mật khẩu. Vui lòng thử lại!", true);
         }
       }
     }
 
     async function loadProfileStats() {
-      if (!currentUser) return;
+      if (!isSignedInMember()) return;
       try {
         const userDoc = await db.collection('users').doc(currentUser.uid).get();
         if (userDoc.exists && userDoc.data().avatar) {
-          const avt = userDoc.data().avatar;
-          localStorage.setItem('phimnha_avatar_' + currentUser.uid, avt);
-          document.getElementById('profileModalAvatar').src = avt;
+          const safeAvt = sanitizeUrl(userDoc.data().avatar, defaultAvatar);
+          localStorage.setItem('phimnha_avatar_' + currentUser.uid, safeAvt);
+          document.getElementById('profileModalAvatar').src = safeAvt;
           renderAuthUI(currentUser);
         }
 
@@ -170,11 +216,11 @@
           const mins = totalMin % 60;
           document.getElementById('statWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           document.getElementById('inputUserBio').value = data.bio || '';
-          
-          // Bật hiển thị Vị trí 
-          document.getElementById('statLocation').innerText = (data.locationInfo && data.locationInfo.city) 
-              ? `${data.locationInfo.city} (${data.locationInfo.org})` 
-              : `${myLocationData.city} (${myLocationData.org})`;
+          document.getElementById('statLocation').innerText = (data.locationInfo && data.locationInfo.city)
+            ? data.locationInfo.city
+            : (myLocationData.city || 'Ẩn danh');
+        } else {
+          document.getElementById('statLocation').innerText = myLocationData.city || 'Ẩn danh';
         }
         const favSnap = await db.collection('users').doc(currentUser.uid).collection('favorites').get();
         document.getElementById('statFavoritesCount').innerText = favSnap.size;
@@ -183,6 +229,8 @@
 
     function logoutAccount() {
       if (confirm("Bạn có chắc muốn đăng xuất?")) {
+        anonSignInAttempted = false;
+        stopPresenceHeartbeat();
         auth.signOut();
         document.getElementById('profileModal').style.display = 'none';
         showToast("Đã đăng xuất tài khoản.");
@@ -191,12 +239,29 @@
 
     async function viewUserProfile(targetUid, targetName, targetAvatar) {
       if (!targetUid) return;
-      if (currentUser && targetUid === currentUser.uid) {
+      if (isSignedInMember() && targetUid === currentUser.uid) {
         return openProfileModal();
       }
 
-      document.getElementById('publicModalAvatar').src = targetAvatar || defaultAvatar;
+      document.getElementById('publicModalAvatar').src = sanitizeUrl(targetAvatar, defaultAvatar);
       document.getElementById('publicModalName').innerText = targetName || 'Người dùng';
+      const pubBadge = document.getElementById('publicModalRoleBadge');
+      if (pubBadge) {
+        const onlineMatch = (window.currentOnlineList || []).find(u => u.uid === targetUid);
+        if (isAdminUid(targetUid)) {
+          pubBadge.innerText = 'Admin';
+          pubBadge.className = 'role-badge role-badge-admin';
+          pubBadge.style.display = 'inline-flex';
+        } else if (onlineMatch && !onlineMatch.isMember) {
+          pubBadge.innerText = 'Khách';
+          pubBadge.className = 'role-badge role-badge-guest';
+          pubBadge.style.display = 'inline-flex';
+        } else {
+          pubBadge.innerText = 'Thành viên';
+          pubBadge.className = 'role-badge role-badge-member';
+          pubBadge.style.display = 'inline-flex';
+        }
+      }
       document.getElementById('publicModalBio').innerText = "Đang tải thông tin...";
       document.getElementById('publicModalWatchTime').innerText = "...";
       document.getElementById('publicModalLocation').innerText = "Đang tải...";
@@ -216,11 +281,10 @@
           const mins = totalMin % 60;
           document.getElementById('publicModalWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           document.getElementById('publicModalBio').innerText = data.bio ? `"${data.bio}"` : `"Mọt phim chính hiệu 🍿"`;
-          if (data.avatar) document.getElementById('publicModalAvatar').src = data.avatar;
-          
-          // Bổ sung Vị trí từ db vào Modal soi thông tin
+          if (data.avatar) document.getElementById('publicModalAvatar').src = sanitizeUrl(data.avatar, defaultAvatar);
+
           if (data.locationInfo && data.locationInfo.city) {
-            document.getElementById('publicModalLocation').innerText = `${data.locationInfo.city} - ${data.locationInfo.org}`;
+            document.getElementById('publicModalLocation').innerText = data.locationInfo.city;
           } else {
             document.getElementById('publicModalLocation').innerText = "Ẩn danh";
           }
@@ -229,34 +293,305 @@
           document.getElementById('publicModalBio').innerText = `"Mọt phim chính hiệu 🍿"`;
           document.getElementById('publicModalLocation').innerText = "Ẩn danh";
         }
-      } catch(e) {}
+      } catch (e) {
+        document.getElementById('publicModalWatchTime').innerText = "0 phút";
+        document.getElementById('publicModalBio').innerText = `"Mọt phim chính hiệu 🍿"`;
+        document.getElementById('publicModalLocation').innerText = "Ẩn danh";
+      }
     }
 
+    // ========================================================
+    // CHỌC BẠN BÈ & 3 CHIÊU CHỌC MÈO ĐẶC QUYỀN CHO ADMIN
+    // ========================================================
+    const ADMIN_POKE_TYPES = ['santa_cat_gift', 'cat_combo_punch', 'cat_kiss'];
+    const ADMIN_POKE_META = {
+      normal: { label: 'Chọc thường', toastSent: 'Đã gửi đòn chọc tới' },
+      santa_cat_gift: {
+        label: 'Mèo Noel thả quà',
+        msg: 'Mèo cam Noel cưỡi tuần lộc thả mưa quà xuống cho bạn nè!',
+        toastSent: 'Đã thả Mèo Noel tặng quà tới'
+      },
+      cat_combo_punch: {
+        label: 'Mèo liên hoàn đấm',
+        msg: 'Mèo cam tung liên hoàn đấm tốc độ ánh sáng! Cày phim mau lên!',
+        toastSent: 'Đã tung Mèo liên hoàn đấm tới'
+      },
+      cat_kiss: {
+        label: 'Mèo hôn gió',
+        msg: 'Mèo cam gửi một nụ hôn gió siêu cấp đáng yêu tới bạn!',
+        toastSent: 'Đã gửi Mèo hôn gió tới'
+      }
+    };
+
     const pokeCooldowns = {};
-    async function pokeUser(targetUid, targetName) {
+    async function pokeUser(targetUid, targetName, requestedType = 'normal') {
+      if (!currentUser) return showToast("Đang kết nối phiên truy cập, thử lại sau giây lát!", true);
       const now = getSyncedNow();
       if (targetUid === getMyUid()) return showToast("Bạn không thể tự chọc chính mình!", true);
-      if (pokeCooldowns[targetUid] && (now - pokeCooldowns[targetUid] < 15000)) {
-        const remain = Math.ceil((15000 - (now - pokeCooldowns[targetUid])) / 1000);
-        return showToast(`⏳ Chờ ${remain}s để chọc lại ${targetName}!`, true);
+
+      const adminNow = isWebAdmin(currentUser);
+      const cooldownMs = adminNow ? 3000 : 15000;
+      if (pokeCooldowns[targetUid] && (now - pokeCooldowns[targetUid] < cooldownMs)) {
+        const remain = Math.ceil((cooldownMs - (now - pokeCooldowns[targetUid])) / 1000);
+        return showToast(`Chờ ${remain}s để chọc lại ${targetName}!`, true);
       }
 
-      const randomQuote = pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)];
+      const pokeType = (adminNow && ADMIN_POKE_TYPES.includes(requestedType)) ? requestedType : 'normal';
+      const meta = ADMIN_POKE_META[pokeType] || ADMIN_POKE_META.normal;
+      const pokeMsg = pokeType === 'normal'
+        ? pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)]
+        : meta.msg;
+
       pokeCooldowns[targetUid] = now;
+
+      const myAvt = getMyAvatar();
+      const safePokeAvatar = (myAvt && !myAvt.startsWith('data:')) ? myAvt : defaultAvatar;
 
       try {
         await db.collection('pokes').add({
           fromUid: getMyUid(),
-          fromName: getMyName(),
-          fromAvatar: getMyAvatar(),
+          fromName: getMyName().slice(0, 50),
+          fromAvatar: safePokeAvatar,
           toUid: targetUid,
-          message: randomQuote,
+          pokeType: pokeType,
+          message: pokeMsg.slice(0, 160),
           timestamp: now
         });
-        showToast(`👉 Đã gửi đòn chọc siêu bá khí tới ${targetName}!`);
+        showToast(`${meta.toastSent} ${targetName}!`);
       } catch (e) {
         showToast("Lỗi gửi chọc!", true);
       }
+    }
+
+    let activePokePopover = null;
+    let isPokePopoverListenersBound = false;
+
+    function closeAdminPokePopover() {
+      if (activePokePopover) {
+        activePokePopover.remove();
+        activePokePopover = null;
+      }
+    }
+
+    function openAdminPokePopover(anchorBtn, targetUid, targetName) {
+      if (!isWebAdmin(currentUser) || !anchorBtn) return;
+
+      if (activePokePopover && activePokePopover.dataset.anchorUid === targetUid) {
+        closeAdminPokePopover();
+        return;
+      }
+      closeAdminPokePopover();
+
+      const safeUid = escapeHtml(targetUid || '');
+      const safeName = escapeHtml(targetName || 'Người dùng');
+      const pop = document.createElement('div');
+      pop.className = 'admin-poke-popover';
+      pop.setAttribute('role', 'menu');
+      pop.dataset.anchorUid = targetUid;
+      pop.innerHTML = `
+        <div class="admin-poke-popover-head">Chọn chiêu chọc</div>
+        <button type="button" class="admin-poke-option" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="normal">
+          <span class="poke-opt-dot"></span><span>Chọc thường</span>
+        </button>
+        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="santa_cat_gift">
+          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+          <span>Mèo Noel thả quà</span>
+        </button>
+        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_combo_punch">
+          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Mèo liên hoàn đấm</span>
+        </button>
+        <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="cat_kiss">
+          <svg class="poke-opt-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Mèo hôn</span>
+        </button>
+      `;
+
+      pop.addEventListener('click', (e) => {
+        const opt = e.target.closest('.admin-poke-option[data-poke-type]');
+        if (!opt) return;
+        e.stopPropagation();
+        const uid = opt.dataset.targetUid;
+        const name = opt.dataset.targetName;
+        const type = opt.dataset.pokeType;
+        closeAdminPokePopover();
+        pokeUser(uid, name, type);
+      });
+
+      document.body.appendChild(pop);
+      activePokePopover = pop;
+
+      const rect = anchorBtn.getBoundingClientRect();
+      const popW = pop.offsetWidth || 190;
+      const popH = pop.offsetHeight || 170;
+      let left = rect.right - popW;
+      if (left < 10) left = 10;
+      if (left + popW > window.innerWidth - 10) left = window.innerWidth - popW - 10;
+      let top = rect.bottom + 6;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popH - 6);
+      }
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+
+      if (!isPokePopoverListenersBound) {
+        isPokePopoverListenersBound = true;
+        document.addEventListener('click', (e) => {
+          if (!activePokePopover) return;
+          if (!e.target.closest('.admin-poke-popover') && !e.target.closest('button[data-action="poke"]')) {
+            closeAdminPokePopover();
+          }
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeAdminPokePopover();
+        });
+      }
+    }
+
+    function playAdminCatPokeEffect(pokeType, fromName) {
+      if (!ADMIN_POKE_TYPES.includes(pokeType)) return;
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sender = fromName || 'Admin';
+
+      const oldOverlay = document.getElementById('adminCatPokeOverlay');
+      if (oldOverlay) oldOverlay.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'adminCatPokeOverlay';
+      overlay.className = `cat-poke-overlay effect-${pokeType}${reducedMotion ? ' is-reduced' : ''}`;
+      overlay.setAttribute('aria-hidden', 'true');
+
+      if (pokeType === 'santa_cat_gift') {
+        overlay.innerHTML = `
+          <div class="santa-sleigh-runner">
+            <svg class="santa-cat-svg" viewBox="0 0 180 86" fill="none">
+              <!-- Dây cương -->
+              <path d="M88 46 C106 42, 118 40, 130 36" stroke="#f5f2ed" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <!-- Tuần lộc nâu -->
+              <g transform="translate(116,18)">
+                <path d="M18 12 L14 2 M16 7 L11 6 M24 12 L28 2 M26 7 L31 6" stroke="#b9895b" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="22" cy="30" rx="16" ry="9" fill="#9c6b3f"/>
+                <circle cx="34" cy="20" r="8" fill="#9c6b3f"/>
+                <circle cx="42" cy="20" r="2.6" fill="#e5484d"/>
+                <circle cx="35" cy="18" r="1.4" fill="#1a120d"/>
+                <path d="M12 37 L8 50 M18 38 L16 51 M29 38 L32 50 M35 36 L40 49" stroke="#7c522d" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+              <!-- Xe trượt đỏ -->
+              <path d="M14 58 H78 C86 58 92 52 94 46" stroke="#f5f2ed" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M22 44 H78 L72 56 H26 Z" fill="#e5484d"/>
+              <!-- Mèo cam đội mũ Noel -->
+              <g transform="translate(34,12)">
+                <path d="M8 15 L6 6 L15 11 Z" fill="#e88b3d"/>
+                <path d="M24 11 L30 5 L31 15 Z" fill="#e88b3d"/>
+                <ellipse cx="19" cy="22" rx="12" ry="10.5" fill="#e88b3d"/>
+                <ellipse cx="22" cy="25" rx="6" ry="4.2" fill="#f7e4cd"/>
+                <circle cx="16" cy="20" r="1.5" fill="#1a120d"/>
+                <circle cx="24" cy="20" r="1.5" fill="#1a120d"/>
+                <path d="M19 23 h2.4 l-1.2 1.6 z" fill="#f0949c"/>
+                <path d="M17.5 26 c1 1 2 1 2.7 0 c.7 1 1.7 1 2.6 0" stroke="#7a3b18" stroke-width="1.4" stroke-linecap="round"/>
+                <!-- Mũ Noel -->
+                <path d="M8 14 C12 4, 22 1, 31 6 C27 8, 25 11, 25 14 Z" fill="#e5484d"/>
+                <rect x="7" y="12.5" width="19" height="3.4" rx="1.7" fill="#f5f2ed"/>
+                <circle cx="32" cy="6.5" r="2.4" fill="#f5f2ed"/>
+              </g>
+            </svg>
+          </div>
+          <div class="santa-gifts-layer">
+            ${[16, 33, 50, 67, 82].map((leftPct, idx) => `
+              <svg class="falling-gift g${idx + 1}" style="left:${leftPct}%;" viewBox="0 0 36 36" fill="none">
+                <rect x="4" y="12" width="28" height="20" rx="3" fill="${idx % 2 === 0 ? '#e5484d' : '#f5f2ed'}"/>
+                <rect x="2" y="9" width="32" height="6" rx="2" fill="${idx % 2 === 0 ? '#f06165' : '#e5484d'}"/>
+                <rect x="15.5" y="9" width="5" height="23" fill="${idx % 2 === 0 ? '#f5f2ed' : '#e5484d'}"/>
+                <path d="M18 9 C14 3, 9 4, 11 9 M18 9 C22 3, 27 4, 25 9" stroke="${idx % 2 === 0 ? '#f5f2ed' : '#e5484d'}" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            `).join('')}
+          </div>
+        `;
+        showToast(`${sender} gửi Mèo Noel thả mưa quà cho bạn!`);
+      } else if (pokeType === 'cat_combo_punch') {
+        overlay.innerHTML = `
+          <div class="punch-stage">
+            <svg class="punch-cat-svg" viewBox="0 0 180 120" fill="none">
+              <!-- Mèo cam chiến binh -->
+              <g class="punch-cat-body" transform="translate(18,22)">
+                <path d="M14 20 L10 5 L25 14 Z" fill="#e88b3d"/>
+                <path d="M40 14 L52 4 L53 20 Z" fill="#e88b3d"/>
+                <ellipse cx="32" cy="36" rx="22" ry="19" fill="#e88b3d"/>
+                <ellipse cx="38" cy="42" rx="10" ry="7" fill="#f7e4cd"/>
+                <!-- Mắt quyết tâm -->
+                <path d="M22 30 L30 34 M44 30 L36 34" stroke="#1a120d" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="27" cy="35" r="2.2" fill="#1a120d"/>
+                <circle cx="40" cy="35" r="2.2" fill="#1a120d"/>
+                <path d="M35 39 h4 l-2 2.4 z" fill="#f0949c"/>
+                <path d="M32 45 Q38 41 44 45" stroke="#7a1f24" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <!-- 3 nắm đấm liên hoàn -->
+              <g class="punch-fist f1">
+                <path d="M74 42 H116" stroke="#f5f2ed" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+                <circle cx="122" cy="42" r="11" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
+                <circle cx="125" cy="42" r="4.5" fill="#f7e4cd"/>
+              </g>
+              <g class="punch-fist f2">
+                <path d="M70 62 H126" stroke="#e5484d" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+                <circle cx="134" cy="62" r="12" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
+                <circle cx="137" cy="62" r="5" fill="#f7e4cd"/>
+              </g>
+              <g class="punch-fist f3">
+                <path d="M76 82 H118" stroke="#f5f2ed" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+                <circle cx="124" cy="82" r="11" fill="#e88b3d" stroke="#f5f2ed" stroke-width="2"/>
+                <circle cx="127" cy="82" r="4.5" fill="#f7e4cd"/>
+              </g>
+              <!-- Tia va chạm -->
+              <g class="punch-sparks">
+                <path d="M150 26 L160 18 M156 44 L172 42 M158 62 L175 62 M156 80 L172 84 M148 96 L160 104" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/>
+                <path d="M148 34 L156 30 M152 72 L164 74" stroke="#f5f2ed" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        `;
+        if (!reducedMotion) {
+          document.body.classList.remove('cat-punch-shake');
+          void document.body.offsetWidth;
+          document.body.classList.add('cat-punch-shake');
+          setTimeout(() => document.body.classList.remove('cat-punch-shake'), 950);
+        }
+        showToast(`${sender} vừa tung Mèo liên hoàn đấm vào bạn!`);
+      } else if (pokeType === 'cat_kiss') {
+        overlay.innerHTML = `
+          <div class="kiss-stage">
+            <svg class="kiss-cat-svg" viewBox="0 0 120 104" fill="none">
+              <path d="M26 36 L20 14 L42 26 Z" fill="#e88b3d"/>
+              <path d="M28 32 L24 20 L38 27 Z" fill="#f0949c"/>
+              <path d="M78 26 L98 14 L94 36 Z" fill="#e88b3d"/>
+              <path d="M82 27 L94 20 L91 32 Z" fill="#f0949c"/>
+              <ellipse cx="60" cy="56" rx="36" ry="30" fill="#e88b3d"/>
+              <ellipse cx="60" cy="64" rx="18" ry="12" fill="#f7e4cd"/>
+              <!-- Mắt nhắm cười -->
+              <path d="M38 50 Q45 42 52 50" stroke="#1a120d" stroke-width="3" stroke-linecap="round"/>
+              <path d="M68 50 Q75 42 82 50" stroke="#1a120d" stroke-width="3" stroke-linecap="round"/>
+              <!-- Má hồng -->
+              <ellipse cx="38" cy="60" rx="6.5" ry="3.6" fill="#f472b6" opacity="0.65"/>
+              <ellipse cx="82" cy="60" rx="6.5" ry="3.6" fill="#f472b6" opacity="0.65"/>
+              <!-- Mũi & miệng hôn -->
+              <path d="M57 57 h6 l-3 3.4 z" fill="#f0949c"/>
+              <path d="M54 66 Q60 62 66 66 Q60 72 54 66 Z" fill="#e5484d"/>
+            </svg>
+            <div class="kiss-particles">
+              ${[0, 1, 2, 3, 4, 5].map((idx) => idx % 2 === 0
+                ? `<svg class="kiss-float k${idx + 1}" viewBox="0 0 24 24" fill="#f472b6"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+                : `<svg class="kiss-float k${idx + 1}" viewBox="0 0 28 20" fill="#e5484d"><path d="M2 10 C6 4, 11 4, 14 7 C17 4, 22 4, 26 10 C22 15, 17 17, 14 15 C11 17, 6 15, 2 10 Z"/><path d="M5 10 Q14 12.5 23 10" stroke="#f5f2ed" stroke-width="1.2" fill="none" opacity="0.7"/></svg>`
+              ).join('')}
+            </div>
+          </div>
+        `;
+        showToast(`${sender} gửi một nụ hôn mèo cam tới bạn!`);
+      }
+
+      document.body.appendChild(overlay);
+      const durationMs = reducedMotion ? 2600 : 3200;
+      setTimeout(() => {
+        if (overlay.parentNode) overlay.remove();
+      }, durationMs);
     }
 
     let isInitialPokeLoad = true;
@@ -264,7 +599,11 @@
     let unsubscribePokes = null;
 
     function initPokeListener() {
-      if (unsubscribePokes) unsubscribePokes();
+      if (unsubscribePokes) {
+        unsubscribePokes();
+        unsubscribePokes = null;
+      }
+      if (!currentUser) return;
       isInitialPokeLoad = true;
 
       unsubscribePokes = db.collection('pokes')
@@ -287,21 +626,27 @@
 
     function triggerPokeNotice(data) {
       const dndUntil = localStorage.getItem('phimnha_dnd_until');
-      if (dndUntil && getSyncedNow() < parseInt(dndUntil)) return;
+      if (dndUntil && getSyncedNow() < parseInt(dndUntil, 10)) return;
 
-      playSoftChime();
+      const isAdminSpecialPoke = isAdminUid(data.fromUid) && ADMIN_POKE_TYPES.includes(data.pokeType);
+      if (isAdminSpecialPoke) {
+        playAdminCatPokeEffect(data.pokeType, data.fromName || 'Admin');
+      } else {
+        playSoftChime();
+      }
+
       if (navigator.vibrate) {
-        try { navigator.vibrate([150, 80, 150, 80, 200]); } catch(e){}
+        try { navigator.vibrate([150, 80, 150, 80, 200]); } catch (e) {}
       }
 
       const toast = document.getElementById('pokeNotification');
-      document.getElementById('pokeSenderAvatar').src = data.fromAvatar || defaultAvatar;
-      document.getElementById('pokeSenderName').innerText = `${data.fromName} vừa chọc bạn!`;
+      document.getElementById('pokeSenderAvatar').src = sanitizeUrl(data.fromAvatar, defaultAvatar);
+      document.getElementById('pokeSenderName').innerText = `${data.fromName || 'Ai đó'} vừa chọc bạn!`;
       document.getElementById('pokeSenderQuote').innerText = data.message ? `"${data.message}"` : `"👉 Ê cày tiếp phim đi kìa!"`;
-      
+
       const btnBack = document.getElementById('btnPokeBack');
       btnBack.onclick = () => {
-        pokeUser(data.fromUid, data.fromName);
+        pokeUser(data.fromUid, data.fromName || 'Người dùng', 'normal');
         toast.style.display = 'none';
         toast.classList.remove('active-shake');
       };
@@ -312,8 +657,8 @@
       toast.classList.add('active-shake');
 
       clearTimeout(pokeNotificationTimeout);
-      pokeNotificationTimeout = setTimeout(() => { 
-        toast.style.display = 'none'; 
+      pokeNotificationTimeout = setTimeout(() => {
+        toast.style.display = 'none';
         toast.classList.remove('active-shake');
       }, 10000);
     }
@@ -327,29 +672,51 @@
       showToast("🔕 Đã kích hoạt khiên chống trêu trong 24 giờ!");
     }
 
+    // ========================================================
+    // ĐẾM GIỜ CÀY PHIM (CHỈ GHI USER_STATS CHO THÀNH VIÊN)
+    // ========================================================
     let watchTimeTrackerInterval = null;
     function initWatchTimeTracker() {
       if (watchTimeTrackerInterval) clearInterval(watchTimeTrackerInterval);
       watchTimeTrackerInterval = setInterval(() => {
+        if (!isSignedInMember()) return;
         const video = document.getElementById('videoPlayer');
         if (video && !video.paused && !video.ended && document.visibilityState === 'visible') {
-          const uid = getMyUid();
-          db.collection('user_stats').doc(uid).set({
+          const uid = currentUser.uid;
+          const payload = {
             name: getMyName(),
-            avatar: getMyAvatar(),
             watchMinutes: firebase.firestore.FieldValue.increment(0.5),
             lastUpdated: getSyncedNow(),
-            locationInfo: myLocationData // LƯU VỊ TRÍ VÀO STATS
-          }, { merge: true }).catch(() => {});
+            locationInfo: { city: myLocationData.city || "Ẩn danh" }
+          };
+          const myAvt = getMyAvatar();
+          if (myAvt && !myAvt.startsWith('data:') && myAvt.length < 2000) {
+            payload.avatar = myAvt;
+          }
+          db.collection('user_stats').doc(uid).set(payload, { merge: true }).catch(() => {});
         }
       }, 30000);
     }
+
+    // ========================================================
+    // BẢNG XẾP HẠNG CÀY PHIM
+    // ========================================================
+    let isLeaderboardDelegationBound = false;
 
     async function openLeaderboard() {
       const modal = document.getElementById('leaderboardModal');
       const listWrap = document.getElementById('leaderboardList');
       modal.style.display = 'flex';
       listWrap.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải bảng vàng...</p>`;
+
+      if (!isLeaderboardDelegationBound && listWrap) {
+        isLeaderboardDelegationBound = true;
+        listWrap.addEventListener('click', (e) => {
+          const item = e.target.closest('.rank-item[data-uid]');
+          if (!item) return;
+          viewUserProfile(item.dataset.uid, item.dataset.name, item.dataset.avatar);
+        });
+      }
 
       try {
         const snap = await db.collection('user_stats').orderBy('watchMinutes', 'desc').limit(10).get();
@@ -364,27 +731,29 @@
         snap.forEach(doc => {
           const u = doc.data();
           const targetUid = doc.id;
+          const safeName = escapeHtml(u.name || 'Thành viên');
+          const safeBio = escapeHtml(u.bio || 'Mọt phim chân chính');
+          const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
           const totalMin = Math.round(u.watchMinutes || 0);
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
           const timeText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
           const medal = rank <= 3 ? medals[rank - 1] : `#${rank}`;
-          
-          // BỔ SUNG THÔNG TIN VỊ TRÍ (NẾU CÓ)
-          const locHtml = (u.locationInfo && u.locationInfo.city) 
-            ? `<div style="font-size:0.75rem; color:#f59e0b;"><i class="fa-solid fa-location-dot"></i> ${u.locationInfo.city}</div>` 
+
+          const locHtml = (u.locationInfo && u.locationInfo.city)
+            ? `<div style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-location-dot" style="color:var(--accent);"></i> ${escapeHtml(u.locationInfo.city)}</div>`
             : '';
 
           html += `
-            <div class="rank-item" onclick="viewUserProfile('${targetUid}', '${u.name}', '${u.avatar || defaultAvatar}')" title="Bấm để xem trang cá nhân">
+            <div class="rank-item" data-uid="${escapeHtml(targetUid)}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem trang cá nhân">
               <div class="rank-medal">${medal}</div>
-              <img src="${u.avatar || defaultAvatar}" class="rank-avatar">
+              <img src="${escapeHtml(safeAvatar)}" class="rank-avatar" alt="${safeName}">
               <div style="flex:1; overflow:hidden;">
-                <div class="rank-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.name}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.bio ? u.bio : 'Mọt phim chân chính'}</div>
+                <div class="rank-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeBio}</div>
                 ${locHtml}
               </div>
-              <div class="rank-hours"><i class="fa-regular fa-clock"></i> ${timeText}</div>
+              <div class="rank-hours"><i class="fa-regular fa-clock"></i> ${escapeHtml(timeText)}</div>
             </div>
           `;
           rank++;
@@ -396,104 +765,224 @@
     }
 
     // ========================================================
-    // ĐỒNG BỘ ONLINE QUA MÁY CHỦ GOOGLE (TRỊ LỆCH GIỜ ĐIỆN THOẠI)
+    // ĐỒNG BỘ ONLINE (CHỜ AUTH READY, CỬA SỔ 3 PHÚT, CHỐNG SÓT PENDING WRITE)
     // ========================================================
-    function updateOnlinePresence() {
-      const uid = getMyUid();
+    let presenceInterval = null;
+    let lastSyncedPresenceAvatar = null;
+    let unsubscribeOnlinePresence = null;
+    let isOnlineListDelegationBound = false;
+    const ONLINE_ACTIVE_WINDOW_MS = 180000; // 3 phút để tránh rớt người dùng khi iPhone/tab ngủ ngắn
+
+    function updateOnlinePresence(forceAvatar = false) {
+      if (!currentUser || document.visibilityState === 'hidden') return;
+      const uid = currentUser.uid;
       const isWatching = currentPlayingMovie ? currentPlayingMovie.name : null;
 
-      db.collection('online_presence').doc(uid).set({
+      const payload = {
         uid: uid,
-        name: getMyName(),
-        avatar: getMyAvatar(),
-        isMember: !!currentUser,
-        status: isWatching ? `🎬 Đang xem: ${isWatching}` : '🟢 Đang lướt web',
+        name: getMyName().slice(0, 50),
+        isMember: isSignedInMember(),
+        status: isWatching ? `Đang xem: ${String(isWatching).slice(0, 80)}` : 'Đang lướt web',
         lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
-        locationInfo: myLocationData // LƯU VỊ TRÍ KHI ONLINE
-      }, { merge: true }).catch(() => {});
+        locationInfo: { city: myLocationData.city || "Ẩn danh" }
+      };
+
+      const myAvt = getMyAvatar();
+      const isDataUrl = myAvt.startsWith('data:');
+      if (forceAvatar || !isDataUrl || lastSyncedPresenceAvatar !== myAvt) {
+        if (!isDataUrl || myAvt.length < 25000) {
+          payload.avatar = myAvt;
+          lastSyncedPresenceAvatar = myAvt;
+        } else {
+          payload.avatar = defaultAvatar;
+          lastSyncedPresenceAvatar = defaultAvatar;
+        }
+      }
+
+      db.collection('online_presence').doc(uid).set(payload, { merge: true }).catch(() => {});
     }
 
-    setInterval(updateOnlinePresence, 20000);
+    function startPresenceHeartbeat() {
+      stopPresenceHeartbeat();
+      if (!currentUser) return;
+      if (document.visibilityState === 'visible') {
+        updateOnlinePresence(true);
+        presenceInterval = setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            updateOnlinePresence(false);
+          }
+        }, 25000);
+      }
+    }
+
+    function stopPresenceHeartbeat() {
+      if (presenceInterval) {
+        clearInterval(presenceInterval);
+        presenceInterval = null;
+      }
+    }
+
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') updateOnlinePresence();
+      if (document.visibilityState === 'visible') {
+        if (currentUser) startPresenceHeartbeat();
+      } else {
+        stopPresenceHeartbeat();
+      }
     });
 
-    db.collection('online_presence').onSnapshot(snapshot => {
-      let allDocs = [];
-      let latestServerTime = 0;
-
-      snapshot.forEach(doc => {
-        const d = doc.data();
-        if (d.lastSeen && d.lastSeen.toMillis) {
-          const t = d.lastSeen.toMillis();
-          if (t > latestServerTime) latestServerTime = t;
-        }
-        allDocs.push(d);
-      });
-
-      const baseClock = latestServerTime > 0 ? latestServerTime : Date.now();
-      let activeUsers = [];
-
-      allDocs.forEach(data => {
-        if (data.lastSeen) {
-          const uTime = data.lastSeen.toMillis ? data.lastSeen.toMillis() : (typeof data.lastSeen === 'number' ? data.lastSeen : baseClock);
-          if (Math.abs(baseClock - uTime) < 90000) {
-            activeUsers.push(data);
-          }
-        }
-      });
-
-      window.currentOnlineList = activeUsers;
-      const count = Math.max(activeUsers.length, 1);
-      document.getElementById('onlineCountText').innerText = count;
-      const modalCount = document.getElementById('modalOnlineCount');
-      if (modalCount) modalCount.innerText = count;
-
-      if (document.getElementById('onlineUsersModal').style.display === 'flex') {
-        renderOnlineUsersList();
+    function initOnlinePresenceListener() {
+      if (unsubscribeOnlinePresence) {
+        unsubscribeOnlinePresence();
+        unsubscribeOnlinePresence = null;
       }
-    }, err => console.warn(err));
+      if (!currentUser) return;
+
+      unsubscribeOnlinePresence = db.collection('online_presence').onSnapshot(snapshot => {
+        const docsList = [];
+        let latestServerTime = 0;
+
+        snapshot.forEach(doc => {
+          try {
+            const d = doc.data() || {};
+            const uid = d.uid || doc.id;
+            const pending = Boolean(doc.metadata && doc.metadata.hasPendingWrites);
+            let ts = 0;
+            if (d.lastSeen && typeof d.lastSeen.toMillis === 'function') {
+              ts = d.lastSeen.toMillis();
+              if (ts > latestServerTime) latestServerTime = ts;
+            } else if (typeof d.lastSeen === 'number') {
+              ts = d.lastSeen;
+              if (ts > latestServerTime) latestServerTime = ts;
+            }
+            docsList.push({ ...d, uid, _ts: ts, _pending: pending });
+          } catch (e) {}
+        });
+
+        const baseClock = Math.max(latestServerTime, getSyncedNow());
+        const myUid = getMyUid();
+        const dedupMap = new Map();
+
+        docsList.forEach(data => {
+          const isMe = data.uid === myUid;
+          const effectiveTs = (data._pending || (isMe && !data._ts)) ? baseClock : data._ts;
+          if (!effectiveTs) return;
+          if (Math.abs(baseClock - effectiveTs) < ONLINE_ACTIVE_WINDOW_MS || isMe) {
+            const existing = dedupMap.get(data.uid);
+            if (!existing || effectiveTs >= existing._effectiveTs) {
+              dedupMap.set(data.uid, { ...data, _effectiveTs: effectiveTs });
+            }
+          }
+        });
+
+        const activeUsers = Array.from(dedupMap.values()).sort((a, b) => {
+          const rank = (u) => {
+            if (u.uid === myUid) return 0;
+            if (isAdminUid(u.uid)) return 1;
+            if (u.isMember) return 2;
+            return 3;
+          };
+          const diff = rank(a) - rank(b);
+          if (diff !== 0) return diff;
+          return (b._effectiveTs || 0) - (a._effectiveTs || 0);
+        });
+
+        window.currentOnlineList = activeUsers;
+        const count = Math.max(activeUsers.length, 1);
+        const countEl = document.getElementById('onlineCountText');
+        if (countEl) countEl.innerText = count;
+        const modalCount = document.getElementById('modalOnlineCount');
+        if (modalCount) modalCount.innerText = count;
+
+        const onlineModal = document.getElementById('onlineUsersModal');
+        if (onlineModal && onlineModal.style.display === 'flex') {
+          renderOnlineUsersList();
+        }
+      }, err => console.warn("Lỗi online_presence:", err));
+    }
 
     function renderOnlineUsersList() {
       const list = window.currentOnlineList || [];
       const wrap = document.getElementById('onlineUsersListContent');
+      if (!wrap) return;
+
+      if (!isOnlineListDelegationBound) {
+        isOnlineListDelegationBound = true;
+        wrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (btn) {
+            e.stopPropagation();
+            const action = btn.dataset.action;
+            if (action === 'poke') {
+              if (isWebAdmin(currentUser)) {
+                openAdminPokePopover(btn, btn.dataset.uid, btn.dataset.name);
+              } else {
+                pokeUser(btn.dataset.uid, btn.dataset.name, 'normal');
+              }
+            } else if (action === 'admin-msg') {
+              closeAdminPokePopover();
+              openAdminDirectMsgModal(btn.dataset.uid, btn.dataset.name);
+            }
+            return;
+          }
+          const item = e.target.closest('.online-user-item[data-uid]');
+          if (item) {
+            closeAdminPokePopover();
+            viewUserProfile(item.dataset.uid, item.dataset.name, item.dataset.avatar);
+          }
+        });
+      }
+
       if (!list || list.length === 0) {
         wrap.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:20px;">Đang tải danh sách người dùng...</p>`;
       } else {
-        wrap.innerHTML = list.map(u => `
-          <div class="online-user-item" onclick="viewUserProfile('${u.uid}', '${u.name}', '${u.avatar}')" title="Bấm để xem hồ sơ">
-            <img src="${u.avatar}" class="online-user-avatar">
-            <div style="flex:1; overflow:hidden;">
-              <div style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px;">
-                ${u.name}
-                ${u.isMember ? '<span style="font-size:0.68rem; background:rgba(229,9,20,0.2); color:var(--primary); padding:2px 6px; border-radius:4px;">Thành viên</span>' : ''}
+        const myUid = getMyUid();
+        const adminMode = isWebAdmin(currentUser);
+        wrap.innerHTML = list.map(u => {
+          try {
+            const safeUid = escapeHtml(u.uid || '');
+            const safeName = escapeHtml(u.name || 'Người dùng');
+            const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
+            const rawStatus = String(u.status || 'Đang trực tuyến').replace(/^🎬\s*/, '').replace(/^🟢\s*/, '');
+            const isWatching = rawStatus.startsWith('Đang xem:');
+            const statusPrefix = isWatching ? SVG_FILM_ICON : '<span class="online-status-dot" aria-hidden="true"></span>';
+            const roleBadgeHtml = renderRoleBadgeHtml(u.uid, Boolean(u.isMember));
+
+            return `
+              <div class="online-user-item" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem hồ sơ">
+                <img src="${escapeHtml(safeAvatar)}" class="online-user-avatar" alt="${safeName}">
+                <div style="flex:1; min-width:0; overflow:hidden;">
+                  <div style="font-weight:700; font-size:0.9rem; display:flex; align-items:center; gap:6px; min-width:0;">
+                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
+                    ${roleBadgeHtml}
+                  </div>
+                  <div style="font-size:0.75rem; color:#22c55e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;">
+                    ${statusPrefix}<span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(rawStatus)}</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                  ${u.uid !== myUid ? `<button type="button" class="btn-poke" data-action="poke" data-uid="${safeUid}" data-name="${safeName}">👉 Chọc${adminMode ? ' ▾' : ''}</button>` : ''}
+                  ${(adminMode && u.uid !== myUid) ? `<button type="button" class="btn-poke" data-action="admin-msg" data-uid="${safeUid}" data-name="${safeName}">💬 Nhắn</button>` : ''}
+                </div>
               </div>
-              <div style="font-size:0.75rem; color:#10b981; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                ${u.status || '🟢 Đang trực tuyến'}
-              </div>
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              ${u.uid !== getMyUid() ? `<button class="btn-poke" onclick="event.stopPropagation(); pokeUser('${u.uid}', '${u.name}')">👉 Chọc</button>` : ''}
-              ${(isWebAdmin() && u.uid !== getMyUid()) ? `<button class="btn-poke" style="background:rgba(245,158,11,0.2); color:#f59e0b; border-color:rgba(245,158,11,0.4);" onclick="event.stopPropagation(); openAdminDirectMsgModal('${u.uid}', '${u.name}')">💬 Nhắn</button>` : ''}
-            </div>
-          </div>
-        `).join('');
+            `;
+          } catch (e) {
+            return '';
+          }
+        }).join('');
       }
     }
 
     function showOnlineUsersModal() {
+      closeAdminPokePopover();
       renderOnlineUsersList();
       document.getElementById('onlineUsersModal').style.display = 'flex';
     }
 
     // ========================================================
-    // HỆ THỐNG HÒM THƯ & ADMIN NHẮN TIN TRỰC TIẾP
+    // HỆ THỐNG HÒM THƯ & ADMIN NHẮN TIN TRỰC TIẾP (CHỈ THÀNH VIÊN)
     // ========================================================
-    function isWebAdmin() {
-      return currentUser && currentUser.email === 'chunha@phimnha.vn';
-    }
-
     function openAdminDirectMsgModal(targetUid, targetName) {
+      if (!isWebAdmin()) return;
       const text = prompt(`👑 [Admin Phim Nhà] Nhập tin nhắn gửi tới ${targetName}:`);
       if (text && text.trim()) {
         sendDirectAdminMessage(targetUid, targetName, text.trim());
@@ -501,69 +990,93 @@
     }
 
     async function sendDirectAdminMessage(targetUid, targetName, msgContent) {
+      if (!isWebAdmin()) return;
+      const myAvt = getMyAvatar();
       const payload = {
-        fromUid: getMyUid(),
+        fromUid: currentUser.uid,
         fromName: "👑 Admin",
-        fromAvatar: getMyAvatar(),
+        fromAvatar: (!myAvt.startsWith('data:')) ? myAvt : defaultAvatar,
         toUid: targetUid,
         movieSlug: currentPlayingMovie ? (currentPlayingMovie.slug || '') : '',
         movieName: currentPlayingMovie ? (currentPlayingMovie.name || '') : '',
         moviePoster: currentPlayingMovie ? formatImageUrl(currentPlayingMovie.poster_url || currentPlayingMovie.thumb_url) : '',
-        message: msgContent,
+        message: msgContent.slice(0, 300),
         timestamp: Date.now(),
         read: false
       };
 
       try {
         await db.collection('inbox_messages').add(payload);
-        showToast(`✅ Đã gửi tin nhắn tới ${targetName}!`);
+        showToast(`Đã gửi tin nhắn tới ${targetName}!`);
       } catch (e) {
         console.error("Lỗi gửi tin nhắn Admin:", e);
-        showToast(`Lỗi: ${e.message}`, true);
+        showToast("Không có quyền gửi tin nhắn!", true);
       }
     }
 
+    let isShareListDelegationBound = false;
+
     function openShareModal() {
+      if (!isSignedInMember()) {
+        showToast("Vui lòng đăng nhập thành viên để gửi phim qua hòm thư!", true);
+        openAuthModal('login');
+        return;
+      }
       if (!currentPlayingMovie) return showToast("Vui lòng mở phim để chia sẻ!", true);
 
       const adminBox = document.getElementById('adminMsgBox');
       if (adminBox) adminBox.style.display = isWebAdmin() ? 'block' : 'none';
 
       const wrap = document.getElementById('shareUsersList');
-      const users = (window.currentOnlineList || []).filter(u => u.uid !== getMyUid());
+      if (!isShareListDelegationBound && wrap) {
+        isShareListDelegationBound = true;
+        wrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-share-target[data-uid]');
+          if (!btn) return;
+          sendMovieToTarget(btn.dataset.uid, btn.dataset.name);
+        });
+      }
+
+      const users = (window.currentOnlineList || []).filter(u => u.uid !== getMyUid() && u.isMember);
 
       if (users.length === 0) {
-        wrap.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">Hiện chưa có bạn bè nào online để gửi!</p>`;
+        wrap.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">Hiện chưa có thành viên nào khác đang online để gửi!</p>`;
       } else {
-        wrap.innerHTML = users.map(u => `
-          <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
-            <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
-              <img src="${u.avatar}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">
-              <div style="font-weight:700; font-size:0.86rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.name}</div>
+        wrap.innerHTML = users.map(u => {
+          const safeUid = escapeHtml(u.uid || '');
+          const safeName = escapeHtml(u.name || 'Thành viên');
+          const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
+              <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
+                <img src="${escapeHtml(safeAvatar)}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;" alt="${safeName}">
+                <div style="font-weight:700; font-size:0.86rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+              </div>
+              <button type="button" class="btn-share-target" data-uid="${safeUid}" data-name="${safeName}">Gửi ${SVG_FILM_ICON}</button>
             </div>
-            <button class="btn-share-target" onclick="sendMovieToTarget('${u.uid}', '${u.name}')">Gửi 🎬</button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       document.getElementById('shareModal').style.display = 'flex';
     }
 
     async function sendMovieToTarget(targetUid, targetName) {
-      if (!currentPlayingMovie) return;
+      if (!isSignedInMember() || !currentPlayingMovie) return;
 
       let adminMsg = '';
       if (isWebAdmin()) {
         const inputEl = document.getElementById('adminCustomMsg');
         if (inputEl && inputEl.value.trim()) {
-          adminMsg = inputEl.value.trim();
+          adminMsg = inputEl.value.trim().slice(0, 150);
         }
       }
 
+      const myAvt = getMyAvatar();
       const payload = {
-        fromUid: getMyUid() || '',
+        fromUid: currentUser.uid,
         fromName: getMyName() || 'Thành viên',
-        fromAvatar: getMyAvatar() || defaultAvatar,
+        fromAvatar: (!myAvt.startsWith('data:')) ? myAvt : defaultAvatar,
         toUid: targetUid || '',
         movieSlug: currentPlayingMovie.slug || '',
         movieName: currentPlayingMovie.name || '',
@@ -579,23 +1092,38 @@
         if (isWebAdmin() && document.getElementById('adminCustomMsg')) {
           document.getElementById('adminCustomMsg').value = '';
         }
-        showToast(`✅ Đã gửi phim "${currentPlayingMovie.name}" tới ${targetName}!`);
+        showToast(`Đã gửi phim "${currentPlayingMovie.name}" tới ${targetName}!`);
       } catch (e) {
         console.error("Lỗi gửi phim:", e);
-        showToast(`Lỗi gửi: ${e.message || 'Không có quyền'}!`, true);
+        showToast("Không thể gửi phim. Kiểm tra quyền truy cập!", true);
       }
     }
 
     let isInitialInboxLoad = true;
     let unsubscribeInbox = null;
     let currentInboxList = [];
+    let isInboxDelegationBound = false;
+
+    function clearInboxState() {
+      if (unsubscribeInbox) {
+        unsubscribeInbox();
+        unsubscribeInbox = null;
+      }
+      currentInboxList = [];
+      const badgeEl = document.getElementById('inboxBadge');
+      if (badgeEl) {
+        badgeEl.innerText = '0';
+        badgeEl.style.display = 'none';
+      }
+    }
 
     function initInboxListener() {
-      if (unsubscribeInbox) unsubscribeInbox();
+      clearInboxState();
+      if (!isSignedInMember()) return;
       isInitialInboxLoad = true;
 
       unsubscribeInbox = db.collection('inbox_messages')
-        .where('toUid', '==', getMyUid())
+        .where('toUid', '==', currentUser.uid)
         .onSnapshot(snapshot => {
           let list = [];
           snapshot.forEach(doc => {
@@ -619,7 +1147,7 @@
           snapshot.docChanges().forEach(change => {
             if (change.type === 'added') {
               const data = change.doc.data();
-              if (data.fromUid !== getMyUid() && !data.read) {
+              if (data.fromUid !== currentUser.uid && !data.read) {
                 triggerShareNotice(data, change.doc.id);
               }
             }
@@ -633,30 +1161,31 @@
 
     function triggerShareNotice(data, docId) {
       const muteUntil = localStorage.getItem('phimnha_share_mute_until');
-      if (muteUntil && Date.now() < parseInt(muteUntil)) return;
+      if (muteUntil && Date.now() < parseInt(muteUntil, 10)) return;
 
       playSoftChime();
       const toast = document.getElementById('shareNotification');
-      document.getElementById('shareNoticeAvatar').src = data.fromAvatar || defaultAvatar;
-      document.getElementById('shareNoticeTitle').innerText = `${data.fromName} vừa gửi tin!`;
-      
+      document.getElementById('shareNoticeAvatar').src = sanitizeUrl(data.fromAvatar, defaultAvatar);
+      document.getElementById('shareNoticeTitle').innerText = `${data.fromName || 'Thành viên'} vừa gửi tin!`;
+
+      const movieEl = document.getElementById('shareNoticeMovie');
       if (data.movieName) {
-        document.getElementById('shareNoticeMovie').innerText = data.message ? `🎬 ${data.movieName} ("${data.message}")` : `🎬 ${data.movieName}`;
+        movieEl.innerText = data.message ? `${data.movieName} ("${data.message}")` : data.movieName;
       } else {
-        document.getElementById('shareNoticeMovie').innerText = `💬 "${data.message}"`;
+        movieEl.innerText = `"${data.message || ''}"`;
       }
 
       const btnOpen = document.getElementById('btnOpenFromNotice');
       if (data.movieSlug) {
         btnOpen.style.display = 'inline-block';
-        btnOpen.innerText = 'Xem ngay 🎬';
+        btnOpen.innerText = 'Xem ngay';
         btnOpen.onclick = () => {
           openMovieFromInbox(docId, data.movieSlug);
           toast.style.display = 'none';
         };
       } else {
         btnOpen.style.display = 'inline-block';
-        btnOpen.innerText = 'Xem hòm thư 📬';
+        btnOpen.innerText = 'Xem hòm thư';
         btnOpen.onclick = () => {
           openInboxModal();
           toast.style.display = 'none';
@@ -675,112 +1204,254 @@
     }
 
     function openInboxModal() {
+      if (!isSignedInMember()) {
+        showToast("Vui lòng đăng nhập để mở Hòm Thư!", true);
+        openAuthModal('login');
+        return;
+      }
       renderInboxContent();
       document.getElementById('inboxModal').style.display = 'flex';
     }
 
     function renderInboxContent() {
       const wrap = document.getElementById('inboxListContent');
+      if (!wrap) return;
+
+      if (!isInboxDelegationBound) {
+        isInboxDelegationBound = true;
+        wrap.addEventListener('click', (e) => {
+          const item = e.target.closest('.inbox-item[data-doc-id]');
+          if (!item) return;
+          const docId = item.dataset.docId;
+          const slug = item.dataset.slug;
+          if (slug) {
+            openMovieFromInbox(docId, slug);
+          } else if (docId) {
+            db.collection('inbox_messages').doc(docId).update({ read: true }).catch(() => {});
+          }
+        });
+      }
+
       if (!currentInboxList || currentInboxList.length === 0) {
         wrap.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-regular fa-envelope-open" style="font-size:2rem; margin-bottom:8px; display:block;"></i>Hòm thư trống. Chưa có ai gửi tin cho bạn!</div>`;
         return;
       }
 
-      wrap.innerHTML = currentInboxList.map(item => `
-        <div class="inbox-item ${!item.read ? 'unread' : ''}" onclick="${item.movieSlug ? `openMovieFromInbox('${item.id}', '${item.movieSlug}')` : `db.collection('inbox_messages').doc('${item.id}').update({read:true})`}">
-          ${item.moviePoster ? `<img src="${item.moviePoster}" class="inbox-item-poster">` : `<div style="width:50px;height:50px;border-radius:8px;background:rgba(245,158,11,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#f59e0b;">💬</div>`}
-          <div class="inbox-item-info">
-            <div>
-              <div class="inbox-item-sender">
-                <img src="${item.fromAvatar}" style="width:18px;height:18px;border-radius:50%;">
-                <span>${item.fromName}:</span>
+      wrap.innerHTML = currentInboxList.map(item => {
+        const safeId = escapeHtml(item.id || '');
+        const safeSlug = escapeHtml(item.movieSlug || '');
+        const safePoster = sanitizeUrl(item.moviePoster, '');
+        const safeAvatar = sanitizeUrl(item.fromAvatar, defaultAvatar);
+        const safeSender = escapeHtml(item.fromName || 'Thành viên');
+        const safeMovie = escapeHtml(item.movieName || '');
+        const safeMsg = escapeHtml(item.message || '');
+
+        return `
+          <div class="inbox-item ${!item.read ? 'unread' : ''}" data-doc-id="${safeId}" data-slug="${safeSlug}">
+            ${safePoster ? `<img src="${escapeHtml(safePoster)}" class="inbox-item-poster" alt="${safeMovie}">` : `<div style="width:50px;height:50px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:var(--accent);flex-shrink:0;"><i class="fa-regular fa-comment-dots"></i></div>`}
+            <div class="inbox-item-info">
+              <div>
+                <div class="inbox-item-sender">
+                  <img src="${escapeHtml(safeAvatar)}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" alt="${safeSender}">
+                  <span>${safeSender}:</span>
+                </div>
+                ${safeMovie ? `<div class="inbox-item-movie">${SVG_FILM_ICON} ${safeMovie}</div>` : ''}
+                ${safeMsg ? `<div class="inbox-admin-msg">"${safeMsg}"</div>` : ''}
               </div>
-              ${item.movieName ? `<div class="inbox-item-movie">🎬 ${item.movieName}</div>` : ''}
-              ${item.message ? `<div class="inbox-admin-msg">💬 "${item.message}"</div>` : ''}
+              <div class="inbox-item-time">${escapeHtml(formatTimeAgo(item.timestamp))} • ${safeSlug ? 'Chạm để xem từ đầu' : 'Chạm để đánh dấu đã đọc'}</div>
             </div>
-            <div class="inbox-item-time">${formatTimeAgo(item.timestamp)} • ${item.movieSlug ? 'Chạm để xem từ đầu 👉' : 'Chạm để đánh dấu đã đọc'}</div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function openMovieFromInbox(docId, movieSlug) {
       document.getElementById('inboxModal').style.display = 'none';
-      db.collection('inbox_messages').doc(docId).update({ read: true }).catch(() => {});
+      if (docId) db.collection('inbox_messages').doc(docId).update({ read: true }).catch(() => {});
       if (movieSlug) openPlayer(movieSlug);
     }
 
     // ========================================================
-    // QUẢN LÝ TÀI KHOẢN & ĐĂNG NHẬP
+    // QUẢN LÝ TÀI KHOẢN, ANONYMOUS AUTH & TÁCH ĐĂNG NHẬP / ĐĂNG KÝ
     // ========================================================
-   auth.onAuthStateChanged(async user => {
+    let anonSignInAttempted = false;
+    let currentAuthMode = 'login';
+
+    function openAuthModal(mode = 'login') {
+      setAuthMode(mode);
+      const modal = document.getElementById('authModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function setAuthMode(mode) {
+      currentAuthMode = (mode === 'register') ? 'register' : 'login';
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabRegister = document.getElementById('authTabRegister');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const errEl = document.getElementById('authErrorMsg');
+
+      if (tabLogin) tabLogin.classList.toggle('active', currentAuthMode === 'login');
+      if (tabRegister) tabRegister.classList.toggle('active', currentAuthMode === 'register');
+      if (submitBtn) submitBtn.innerText = currentAuthMode === 'register' ? 'TẠO TÀI KHOẢN' : 'ĐĂNG NHẬP';
+      if (errEl) {
+        errEl.style.display = 'none';
+        errEl.innerText = '';
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (!user) {
+        currentUser = null;
+        clearInboxState();
+        stopPresenceHeartbeat();
+        renderAuthUI(null);
+        if (!anonSignInAttempted) {
+          anonSignInAttempted = true;
+          try {
+            await auth.signInAnonymously();
+          } catch (e) {
+            console.warn("Anonymous Auth chưa được bật hoặc lỗi kết nối:", e.code || e.message);
+          }
+        }
+        return;
+      }
+
       currentUser = user;
-      if (user) {
+      lastSyncedPresenceAvatar = null;
+
+      if (isSignedInMember(user)) {
         const localAvt = localStorage.getItem('phimnha_avatar_' + user.uid);
         if (!localAvt) {
           try {
             const uDoc = await db.collection('users').doc(user.uid).get();
             if (uDoc.exists && uDoc.data().avatar) {
-              localStorage.setItem('phimnha_avatar_' + user.uid, uDoc.data().avatar);
+              const safeAvt = sanitizeUrl(uDoc.data().avatar, '');
+              if (safeAvt) localStorage.setItem('phimnha_avatar_' + user.uid, safeAvt);
             }
-          } catch(e) {}
+          } catch (e) {}
         }
+        initInboxListener();
+      } else {
+        clearInboxState();
       }
+
       renderAuthUI(user);
-      updateOnlinePresence();
+      initOnlinePresenceListener();
+      startPresenceHeartbeat();
       initPokeListener();
-      initInboxListener();
       if (document.getElementById('playerModal').style.display === 'flex') updateCommentInputUI();
     });
 
     function renderAuthUI(user) {
       const authContainer = document.getElementById('authContainer');
       const btnLib = document.getElementById('btnLibrary');
-      if (user) {
-        const name = user.displayName || user.email.split('@')[0];
-        const photo = getMyAvatar();
+      const btnInbox = document.getElementById('btnInbox');
+      if (!authContainer) return;
+
+      if (isSignedInMember(user)) {
+        const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên');
+        const photo = sanitizeUrl(getMyAvatar(), defaultAvatar);
+        const adminBadge = isWebAdmin(user) ? ' <span class="role-badge role-badge-admin">Admin</span>' : '';
         authContainer.innerHTML = `
           <div class="user-profile-btn" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân">
-            <img src="${photo}" class="user-avatar-img">
-            <span style="font-size:0.85rem;font-weight:700;padding:0 4px;">${name}</span>
+            <img src="${escapeHtml(photo)}" class="user-avatar-img" alt="${escapeHtml(name)}">
+            <span style="font-size:0.85rem;font-weight:700;padding:0 4px;">${escapeHtml(name)}</span>${adminBadge}
           </div>
         `;
         if (btnLib) btnLib.style.display = 'flex';
+        if (btnInbox) btnInbox.style.display = 'flex';
       } else {
-        authContainer.innerHTML = `<button class="btn-auth" onclick="document.getElementById('authModal').style.display='flex'"><i class="fa-regular fa-user"></i></button>`;
+        authContainer.innerHTML = `<button type="button" class="btn-auth" onclick="closeAccountSheet(); openAuthModal('login')"><i class="fa-regular fa-user"></i> Đăng nhập</button>`;
         if (btnLib) btnLib.style.display = 'none';
+        if (btnInbox) btnInbox.style.display = 'none';
       }
     }
 
     async function handleAuthSubmit() {
-      const u = document.getElementById('authUsername').value.trim(); 
+      const u = document.getElementById('authUsername').value.trim();
       const p = document.getElementById('authPassword').value;
-      if (!u || p.length < 6) return showError("Tài khoản và mật khẩu (>=6 ký tự)!");
-      const email = u + "@phimnha.vn";
-      try { 
-        await auth.signInWithEmailAndPassword(email, p); 
-        document.getElementById('authModal').style.display='none'; 
-        showToast("Đăng nhập thành công!"); 
-      } catch (e) {
-        try { 
-          const cred = await auth.createUserWithEmailAndPassword(email, p); 
-          await cred.user.updateProfile({ displayName: u, photoURL: `https://api.dicebear.com/7.x/bottts/svg?seed=${u}` }); 
-          document.getElementById('authModal').style.display='none'; 
-          showToast("Đăng ký thành công!"); 
-        } catch(err) { 
-          showError("Lỗi: " + err.message); 
+      if (!u || p.length < 6) return showError("Nhập tên tài khoản và mật khẩu (>= 6 ký tự)!");
+      if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u)) {
+        return showError("Tên tài khoản chỉ gồm chữ, số, dấu . _ - (3 đến 30 ký tự)!");
+      }
+
+      const email = u.toLowerCase() + "@phimnha.vn";
+      const submitBtn = document.getElementById('authSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (currentAuthMode === 'register') {
+          const cred = await auth.createUserWithEmailAndPassword(email, p);
+          await cred.user.updateProfile({
+            displayName: u,
+            photoURL: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(u)}`
+          });
+          document.getElementById('authModal').style.display = 'none';
+          document.getElementById('authPassword').value = '';
+          showToast("Đăng ký thành công!");
+        } else {
+          await auth.signInWithEmailAndPassword(email, p);
+          document.getElementById('authModal').style.display = 'none';
+          document.getElementById('authPassword').value = '';
+          showToast("Đăng nhập thành công!");
         }
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (currentAuthMode === 'login') {
+          if (
+            code === 'auth/invalid-credential' ||
+            code === 'auth/invalid-login-credentials' ||
+            code === 'auth/wrong-password' ||
+            code === 'auth/user-not-found'
+          ) {
+            showError("Sai tài khoản hoặc mật khẩu!");
+          } else if (code === 'auth/too-many-requests') {
+            showError("Bạn thử quá nhiều lần. Vui lòng đợi một lát!");
+          } else {
+            showError("Đăng nhập thất bại. Vui lòng kiểm tra lại!");
+          }
+        } else {
+          if (code === 'auth/email-already-in-use') {
+            showError("Tên tài khoản này đã tồn tại! Hãy chuyển sang tab Đăng nhập.");
+          } else if (code === 'auth/weak-password') {
+            showError("Mật khẩu quá yếu (cần tối thiểu 6 ký tự)!");
+          } else if (code === 'auth/invalid-email') {
+            showError("Tên tài khoản không hợp lệ!");
+          } else {
+            showError("Đăng ký thất bại. Vui lòng thử lại!");
+          }
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     }
-    function showError(msg) { 
-      document.getElementById('authErrorMsg').innerText = msg; 
-      document.getElementById('authErrorMsg').style.display='block'; 
+
+    function showError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      el.innerText = msg;
+      el.style.display = 'block';
     }
 
+    // ========================================================
+    // BÌNH LUẬN CỘNG ĐỒNG REALTIME
+    // ========================================================
+    let isCommunityCommentsDelegationBound = false;
 
     function loadRealCommunityComments() {
       const topRow = document.getElementById('topCommentsRow');
       const recentWrap = document.getElementById('recentCommunityComments');
+
+      if (!isCommunityCommentsDelegationBound) {
+        isCommunityCommentsDelegationBound = true;
+        const handleOpenMovie = (e) => {
+          const card = e.target.closest('[data-slug]');
+          if (!card || !card.dataset.slug) return;
+          openPlayer(card.dataset.slug);
+        };
+        if (topRow) topRow.addEventListener('click', handleOpenMovie);
+        if (recentWrap) recentWrap.addEventListener('click', handleOpenMovie);
+      }
 
       if (unsubscribeCommunityComments) unsubscribeCommunityComments();
 
@@ -814,20 +1485,23 @@
           if (topRow) {
             topRow.innerHTML = topLiked.map(c => {
               const likeCount = (c.likes || []).length;
-              const timeAgo = formatTimeAgo(c.timestamp);
-              const movieBadge = c.movieName ? `<div style="font-size:0.7rem; color:var(--primary); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🎬 ${escapeHtml(c.movieName)}</div>` : '';
-              const clickEvt = c.movieSlug ? `onclick="openPlayer('${c.movieSlug}')"` : '';
+              const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
+              const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
+              const safeSlug = escapeHtml(c.movieSlug || '');
+              const movieBadge = c.movieName
+                ? `<div style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
+                : '';
 
               return `
-                <div class="top-cmt-card" ${clickEvt} title="Bấm để xem phim này">
-                  <img src="${c.avatar || defaultAvatar}" class="top-cmt-avatar">
+                <div class="top-cmt-card" data-slug="${safeSlug}" title="Bấm để xem phim này">
+                  <img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${escapeHtml(c.name || 'Thành viên')}">
                   <div class="top-cmt-body">
                     ${movieBadge}
-                    <div class="top-cmt-user">${escapeHtml(c.name || 'Thành viên')}</div>
+                    <div class="top-cmt-user" style="display:flex;align-items:center;gap:5px;"><span>${escapeHtml(c.name || 'Thành viên')}</span>${renderRoleBadgeHtml(c.uid, false)}</div>
                     <div class="top-cmt-text">${escapeHtml(c.content || '')}</div>
                     <div class="top-cmt-footer">
                       <span>${timeAgo}</span>
-                      <span><i class="fa-solid fa-thumbs-up" style="color:#38bdf8;"></i> ${likeCount}</span>
+                      <span class="top-cmt-likes">${SVG_THUMB_ICON} ${likeCount}</span>
                     </div>
                   </div>
                 </div>
@@ -838,15 +1512,16 @@
           const latest = allComments.slice(0, 5);
           if (recentWrap) {
             recentWrap.innerHTML = latest.map(c => {
-              const timeAgo = formatTimeAgo(c.timestamp);
-              const clickEvt = c.movieSlug ? `onclick="openPlayer('${c.movieSlug}')"` : '';
+              const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
+              const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
+              const safeSlug = escapeHtml(c.movieSlug || '');
 
               return `
-                <div class="comm-list-item" ${clickEvt} style="gap:10px;" title="Bấm để xem phim">
-                  <img src="${c.avatar || defaultAvatar}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                <div class="comm-list-item" data-slug="${safeSlug}" style="gap:10px;" title="Bấm để xem phim">
+                  <img src="${escapeHtml(safeAvatar)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="${escapeHtml(c.name || 'Thành viên')}">
                   <div style="overflow:hidden;flex:1;">
-                    <div style="font-weight:700;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                      ${escapeHtml(c.name || 'Thành viên')} 
+                    <div style="font-weight:700;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;">
+                      <span>${escapeHtml(c.name || 'Thành viên')}</span>${renderRoleBadgeHtml(c.uid, false)}
                       <span style="font-size:0.68rem;color:var(--text-muted);font-weight:normal;">• ${timeAgo}</span>
                     </div>
                     <div style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -866,123 +1541,181 @@
     // ========================================================
     // BÌNH LUẬN & ĐÁNH GIÁ (LIKE / DISLIKE / PHẢN HỒI)
     // ========================================================
+    let isCommentListDelegationBound = false;
+
     function loadComments(slug) {
       if (unsubscribeComments) unsubscribeComments();
       const list = document.getElementById('commentList');
+      if (!list) return;
+
+      if (!isCommentListDelegationBound) {
+        isCommentListDelegationBound = true;
+        list.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-action]');
+          if (!el) return;
+          const action = el.dataset.action;
+          if (action === 'profile') {
+            viewUserProfile(el.dataset.uid, el.dataset.name, el.dataset.avatar);
+          } else if (action === 'vote') {
+            voteComment(el.dataset.slug, el.dataset.cid, el.dataset.vote);
+          } else if (action === 'toggle-reply') {
+            toggleReplyBox(el.dataset.cid);
+          } else if (action === 'submit-reply') {
+            submitReply(el.dataset.slug, el.dataset.cid);
+          }
+        });
+      }
+
       list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Đang tải...</p>';
-      
+      const safeSlug = escapeHtml(slug || '');
+
       unsubscribeComments = db.collection('movie_comments').doc(slug).collection('comments').orderBy('timestamp', 'desc')
         .onSnapshot(snapshot => {
-           document.getElementById('commentCount').innerText = snapshot.size;
-           if (snapshot.empty) { list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Chưa có bình luận nào!</p>'; return; }
-           let html = '';
-           snapshot.forEach(doc => {
-             const c = doc.data(); const cId = doc.id;
-             const timeStr = new Date(c.timestamp).toLocaleString('vi-VN', {hour: '2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'});
-             const isLiked = currentUser && (c.likes||[]).includes(currentUser.uid); const isDisliked = currentUser && (c.dislikes||[]).includes(currentUser.uid);
-             const safeContent = c.content.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-             
-             let repliesHtml = '';
-             if(c.replies && c.replies.length > 0) {
-                repliesHtml = c.replies.map(r => `
+          document.getElementById('commentCount').innerText = snapshot.size;
+          if (snapshot.empty) {
+            list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Chưa có bình luận nào!</p>';
+            return;
+          }
+          let html = '';
+          const memberUid = isSignedInMember() ? currentUser.uid : null;
+
+          snapshot.forEach(doc => {
+            const c = doc.data();
+            const cId = doc.id;
+            const safeCid = escapeHtml(cId);
+            const safeUid = escapeHtml(c.uid || '');
+            const safeName = escapeHtml(c.name || 'Thành viên');
+            const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
+            const timeStr = escapeHtml(new Date(c.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }));
+            const isLiked = Boolean(memberUid && (c.likes || []).includes(memberUid));
+            const isDisliked = Boolean(memberUid && (c.dislikes || []).includes(memberUid));
+            const safeContent = escapeHtml(c.content || '');
+
+            let repliesHtml = '';
+            if (Array.isArray(c.replies) && c.replies.length > 0) {
+              repliesHtml = c.replies.map(r => {
+                const rUid = escapeHtml(r.uid || '');
+                const rName = escapeHtml(r.name || 'Thành viên');
+                const rAvatar = sanitizeUrl(r.avatar, defaultAvatar);
+                const rTime = escapeHtml(new Date(r.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+                return `
                   <div class="comment-item" style="margin-top:12px;">
-                    <img src="${r.avatar}" style="width:32px;height:32px;" onclick="viewUserProfile('${r.uid}', '${r.name}', '${r.avatar}')" title="Soi hồ sơ">
+                    <img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">
                     <div class="comment-content-box" style="padding:10px;">
-                      <div class="c-name"><span class="clickable-name" onclick="viewUserProfile('${r.uid}', '${r.name}', '${r.avatar}')">${r.name}</span> <span class="c-time">${new Date(r.timestamp).toLocaleString('vi-VN', {hour: '2-digit', minute:'2-digit'})}</span></div>
-                      <div class="c-text" style="font-size:0.88rem; margin-bottom:0;">${r.content.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+                      <div class="c-name"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span> ${renderRoleBadgeHtml(r.uid, false)} <span class="c-time">${rTime}</span></div>
+                      <div class="c-text" style="font-size:0.88rem; margin-bottom:0;">${escapeHtml(r.content || '')}</div>
                     </div>
                   </div>
-                `).join('');
-             }
+                `;
+              }).join('');
+            }
 
-             html += `
-               <div class="comment-item">
-                 <img src="${c.avatar}" onclick="viewUserProfile('${c.uid}', '${c.name}', '${c.avatar}')" title="Soi hồ sơ">
-                 <div class="comment-content-box">
-                   <div class="c-name"><span class="clickable-name" onclick="viewUserProfile('${c.uid}', '${c.name}', '${c.avatar}')">${c.name}</span> <span class="c-time">${timeStr}</span></div>
-                   <div class="c-text">${safeContent}</div>
-                   <div class="c-actions">
-                     <button class="btn-action ${isLiked ? 'liked' : ''}" onclick="voteComment('${slug}', '${cId}', 'like')"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${(c.likes||[]).length || ''}</button>
-                     <button class="btn-action ${isDisliked ? 'disliked' : ''}" onclick="voteComment('${slug}', '${cId}', 'dislike')"><i class="${isDisliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down"></i> ${(c.dislikes||[]).length || ''}</button>
-                     <button class="btn-action" onclick="toggleReplyBox('${cId}')"><i class="fa-solid fa-reply"></i> Phản hồi</button>
-                   </div>
-                   ${repliesHtml}
-                   <div id="replyBox-${cId}" style="display:none; margin-top:12px; gap:8px;" class="comment-input-wrap">
-                     <textarea id="txtReply-${cId}" placeholder="Viết phản hồi..." style="flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; resize:none; min-height:40px; font-family:inherit;"></textarea>
-                     <button class="btn-send-cmt" style="padding:8px 12px; height:fit-content;" onclick="submitReply('${slug}', '${cId}')"><i class="fa-solid fa-paper-plane"></i></button>
-                   </div>
-                 </div>
-               </div>
-             `;
-           });
-           list.innerHTML = html;
+            html += `
+              <div class="comment-item">
+                <img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">
+                <div class="comment-content-box">
+                  <div class="c-name"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span> ${renderRoleBadgeHtml(c.uid, false)} <span class="c-time">${timeStr}</span></div>
+                  <div class="c-text">${safeContent}</div>
+                  <div class="c-actions">
+                    <button type="button" class="btn-action ${isLiked ? 'liked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="like"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${(c.likes || []).length || ''}</button>
+                    <button type="button" class="btn-action ${isDisliked ? 'disliked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="dislike"><i class="${isDisliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down"></i> ${(c.dislikes || []).length || ''}</button>
+                    <button type="button" class="btn-action" data-action="toggle-reply" data-cid="${safeCid}"><i class="fa-solid fa-reply"></i> Phản hồi</button>
+                  </div>
+                  ${repliesHtml}
+                  <div id="replyBox-${safeCid}" style="display:none; margin-top:12px; gap:8px;" class="comment-input-wrap">
+                    <textarea id="txtReply-${safeCid}" placeholder="Viết phản hồi..." style="flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; resize:none; min-height:40px; font-family:inherit;"></textarea>
+                    <button type="button" class="btn-send-cmt" style="padding:8px 12px; height:fit-content;" data-action="submit-reply" data-slug="${safeSlug}" data-cid="${safeCid}"><i class="fa-solid fa-paper-plane"></i></button>
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+          list.innerHTML = html;
         });
-        updateCommentInputUI();
+      updateCommentInputUI();
     }
 
     function updateCommentInputUI() {
       const box = document.getElementById('commentInputBox');
       if (!box) return;
-      if (currentUser) {
-        box.innerHTML = `<div class="comment-input-wrap"><img src="${getMyAvatar()}"><div class="comment-input-area"><textarea id="txtComment" placeholder="Bình luận (Enter để xuống dòng)..."></textarea><button class="btn-send-cmt" onclick="submitComment()">Gửi Bình Luận</button></div></div>`;
+      if (isSignedInMember()) {
+        const safeAvt = sanitizeUrl(getMyAvatar(), defaultAvatar);
+        box.innerHTML = `<div class="comment-input-wrap"><img src="${escapeHtml(safeAvt)}" alt="Avatar"><div class="comment-input-area"><textarea id="txtComment" placeholder="Bình luận (Enter để xuống dòng)..."></textarea><button type="button" class="btn-send-cmt" onclick="submitComment()">Gửi Bình Luận</button></div></div>`;
       } else {
-        box.innerHTML = `<div style="text-align:center; padding: 20px; background:rgba(255,255,255,0.03); border-radius:12px; border:1px dashed rgba(255,255,255,0.2); margin-bottom:24px;"><p style="margin-bottom:12px; color:var(--text-muted);">Vui lòng đăng nhập để bình luận</p><button class="btn-auth" style="margin:0 auto;" onclick="document.getElementById('authModal').style.display='flex'">Đăng Nhập</button></div>`;
+        box.innerHTML = `<div style="text-align:center; padding: 20px; background:rgba(255,255,255,0.03); border-radius:12px; border:1px dashed rgba(255,255,255,0.2); margin-bottom:24px;"><p style="margin-bottom:12px; color:var(--text-muted);">Vui lòng đăng nhập để bình luận</p><button type="button" class="btn-auth" style="margin:0 auto;" onclick="openAuthModal('login')">Đăng Nhập</button></div>`;
       }
     }
 
     async function submitComment() {
-       if (!currentUser || !currentPlayingMovie) return;
-       const txt = document.getElementById('txtComment').value.trim(); 
-       if (!txt) return showToast("Vui lòng nhập nội dung!", true);
+      if (!isSignedInMember() || !currentPlayingMovie) return showToast("Vui lòng đăng nhập để bình luận!", true);
+      const txt = document.getElementById('txtComment').value.trim();
+      if (!txt) return showToast("Vui lòng nhập nội dung!", true);
 
-       const now = getSyncedNow();
-       const commentData = {
-         uid: currentUser.uid, 
-         name: currentUser.displayName || currentUser.email.split('@')[0], 
-         avatar: getMyAvatar(), 
-         content: txt, 
-         timestamp: now, 
-         likes: [], 
-         dislikes: [], 
-         replies: [],
-         movieSlug: currentPlayingMovie.slug,
-         movieName: currentPlayingMovie.name
-       };
+      const now = getSyncedNow();
+      const myAvt = getMyAvatar();
+      const safeAvt = (!myAvt.startsWith('data:') || myAvt.length < 25000) ? myAvt : defaultAvatar;
+      const commentData = {
+        uid: currentUser.uid,
+        name: getMyName().slice(0, 50),
+        avatar: safeAvt,
+        content: txt.slice(0, 1000),
+        timestamp: now,
+        likes: [],
+        dislikes: [],
+        replies: [],
+        movieSlug: currentPlayingMovie.slug,
+        movieName: currentPlayingMovie.name
+      };
 
-       try {
-         const docRef = await db.collection('movie_comments').doc(currentPlayingMovie.slug).collection('comments').add(commentData);
-         
-         await db.collection('recent_comments').doc(docRef.id).set({
-           ...commentData,
-           commentId: docRef.id
-         });
+      try {
+        const docRef = await db.collection('movie_comments').doc(currentPlayingMovie.slug).collection('comments').add(commentData);
 
-         document.getElementById('txtComment').value = '';
-         showToast("Đã gửi bình luận!");
-       } catch(e) {
-         console.error("Lỗi gửi bình luận:", e);
-         showToast("Lỗi gửi bình luận!", true);
-       }
+        await db.collection('recent_comments').doc(docRef.id).set({
+          ...commentData,
+          commentId: docRef.id
+        });
+
+        document.getElementById('txtComment').value = '';
+        showToast("Đã gửi bình luận!");
+      } catch (e) {
+        console.error("Lỗi gửi bình luận:", e);
+        showToast("Lỗi gửi bình luận!", true);
+      }
     }
 
     function toggleReplyBox(cId) {
-      if(!currentUser) return showToast("Đăng nhập để phản hồi!", true);
+      if (!isSignedInMember()) return showToast("Đăng nhập để phản hồi!", true);
       const box = document.getElementById('replyBox-' + cId);
-      box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+      if (box) box.style.display = box.style.display === 'none' ? 'flex' : 'none';
     }
 
     async function submitReply(slug, cId) {
-      const txt = document.getElementById('txtReply-' + cId).value.trim(); 
-      if(!txt) return;
+      if (!isSignedInMember()) return showToast("Đăng nhập để phản hồi!", true);
+      const inputEl = document.getElementById('txtReply-' + cId);
+      const txt = inputEl ? inputEl.value.trim() : '';
+      if (!txt) return;
+      const myAvt = getMyAvatar();
+      const safeAvt = (!myAvt.startsWith('data:') || myAvt.length < 25000) ? myAvt : defaultAvatar;
       try {
         const ref = db.collection('movie_comments').doc(slug).collection('comments').doc(cId);
-        await ref.update({ replies: firebase.firestore.FieldValue.arrayUnion({ uid: currentUser.uid, name: currentUser.displayName || currentUser.email.split('@')[0], avatar: getMyAvatar(), content: txt, timestamp: getSyncedNow() }) });
+        await ref.update({
+          replies: firebase.firestore.FieldValue.arrayUnion({
+            uid: currentUser.uid,
+            name: getMyName().slice(0, 50),
+            avatar: safeAvt,
+            content: txt.slice(0, 500),
+            timestamp: getSyncedNow()
+          })
+        });
+        if (inputEl) inputEl.value = '';
         showToast("Đã trả lời!");
-      } catch (e) {}
+      } catch (e) {
+        showToast("Lỗi gửi phản hồi!", true);
+      }
     }
 
     async function voteComment(slug, cId, type) {
-      if (!currentUser) return showToast("Vui lòng đăng nhập để thích!", true);
+      if (!isSignedInMember()) return showToast("Vui lòng đăng nhập để thích!", true);
       const ref = db.collection('movie_comments').doc(slug).collection('comments').doc(cId);
       const uid = currentUser.uid;
 
@@ -1019,8 +1752,11 @@
       }
     }
 
-function saveToHistory(m) {
-      if(!currentUser) return;
+    // ========================================================
+    // LỊCH SỬ & YÊU THÍCH (CHỈ THÀNH VIÊN)
+    // ========================================================
+    function saveToHistory(m) {
+      if (!isSignedInMember()) return;
       const epData = (allMovieEpisodes[currentServerIndex] && allMovieEpisodes[currentServerIndex].server_data) ? allMovieEpisodes[currentServerIndex].server_data : [];
       const epObj = epData[currentEpIndex] || null;
       const epName = epObj ? epObj.name : `Tập ${currentEpIndex + 1}`;
@@ -1033,62 +1769,90 @@ function saveToHistory(m) {
         epIndex: currentEpIndex,
         epName: epName,
         timestamp: getSyncedNow()
-      }, { merge: true }).catch(()=>{});
+      }, { merge: true }).catch(() => {});
     }
 
     async function checkFavoriteStatus() {
-      if(!currentUser || !currentPlayingMovie) return;
-      const doc = await db.collection('users').doc(currentUser.uid).collection('favorites').doc(currentPlayingMovie.slug).get();
       const btn = document.getElementById('btnToggleFav');
-      if(doc.exists) { 
-        btn.classList.add('active'); 
-        document.getElementById('favIcon').className = 'fa-solid fa-heart'; 
-        document.getElementById('favText').innerText = 'Đã Lưu'; 
-      } else { 
-        btn.classList.remove('active'); 
-        document.getElementById('favIcon').className = 'fa-regular fa-heart'; 
-        document.getElementById('favText').innerText = 'Yêu Thích'; 
+      if (!isSignedInMember() || !currentPlayingMovie) {
+        if (btn) {
+          btn.classList.remove('active');
+          document.getElementById('favIcon').className = 'fa-regular fa-heart';
+          document.getElementById('favText').innerText = 'Yêu Thích';
+        }
+        return;
       }
+      try {
+        const doc = await db.collection('users').doc(currentUser.uid).collection('favorites').doc(currentPlayingMovie.slug).get();
+        if (doc.exists) {
+          btn.classList.add('active');
+          document.getElementById('favIcon').className = 'fa-solid fa-heart';
+          document.getElementById('favText').innerText = 'Đã Lưu';
+        } else {
+          btn.classList.remove('active');
+          document.getElementById('favIcon').className = 'fa-regular fa-heart';
+          document.getElementById('favText').innerText = 'Yêu Thích';
+        }
+      } catch (e) {}
     }
 
     async function toggleFavorite() {
-      if(!currentUser) return showToast("Vui lòng đăng nhập!", true);
+      if (!isSignedInMember()) return showToast("Vui lòng đăng nhập!", true);
       const ref = db.collection('users').doc(currentUser.uid).collection('favorites').doc(currentPlayingMovie.slug);
       const btn = document.getElementById('btnToggleFav');
-      if(btn.classList.contains('active')) { 
-        await ref.delete(); 
-        showToast("Đã bỏ yêu thích!"); 
-      } else { 
-        await ref.set({ 
-          slug: currentPlayingMovie.slug, 
-          name: currentPlayingMovie.name, 
+      if (btn.classList.contains('active')) {
+        await ref.delete();
+        showToast("Đã bỏ yêu thích!");
+      } else {
+        await ref.set({
+          slug: currentPlayingMovie.slug,
+          name: currentPlayingMovie.name,
           poster_url: currentPlayingMovie.poster_url || currentPlayingMovie.thumb_url || '',
-          thumb_url: currentPlayingMovie.thumb_url || currentPlayingMovie.poster_url || '', 
-          timestamp: getSyncedNow() 
-        }); 
-        showToast("Đã lưu vào Tủ!"); 
+          thumb_url: currentPlayingMovie.thumb_url || currentPlayingMovie.poster_url || '',
+          timestamp: getSyncedNow()
+        });
+        showToast("Đã lưu vào Tủ!");
       }
       checkFavoriteStatus();
     }
 
-    function openLibraryModal() { 
-      if(!currentUser) return; 
-      document.getElementById('libraryModal').style.display = 'flex'; 
-      switchLibTab('history'); 
+    function openLibraryModal() {
+      if (!isSignedInMember()) {
+        showToast("Vui lòng đăng nhập để mở Tủ phim!", true);
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('libraryModal').style.display = 'flex';
+      switchLibTab('history');
     }
 
     let currentLibTab = 'history';
-    function switchLibTab(tab) { 
-      currentLibTab = tab; 
-      document.getElementById('tabHistory').classList.toggle('active', tab === 'history'); 
-      document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites'); 
-      loadLibraryData(); 
+    let isLibGridDelegationBound = false;
+
+    function switchLibTab(tab) {
+      currentLibTab = tab;
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
+      loadLibraryData();
     }
-    
+
     async function loadLibraryData() {
+      if (!isSignedInMember()) return;
       const grid = document.getElementById('libContentGrid');
+      if (!grid) return;
+
+      if (!isLibGridDelegationBound) {
+        isLibGridDelegationBound = true;
+        grid.addEventListener('click', (e) => {
+          const card = e.target.closest('.lib-card-item[data-slug]');
+          if (!card || !card.dataset.slug) return;
+          document.getElementById('libraryModal').style.display = 'none';
+          openPlayer(card.dataset.slug);
+        });
+      }
+
       grid.innerHTML = '<p style="text-align:center; padding:30px; color:var(--text-muted); grid-column:1/-1;"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</p>';
-      
+
       try {
         const snap = await db.collection('users').doc(currentUser.uid)
           .collection(currentLibTab)
@@ -1096,7 +1860,7 @@ function saveToHistory(m) {
           .limit(30)
           .get();
 
-        if(snap.empty) {
+        if (snap.empty) {
           grid.innerHTML = `
             <div style="grid-column:1/-1; text-align:center; padding:40px 20px; color:var(--text-muted);">
               <i class="${currentLibTab === 'history' ? 'fa-solid fa-clock-rotate-left' : 'fa-solid fa-heart-crack'}" style="font-size:2.5rem; margin-bottom:12px; display:block; opacity:0.6;"></i>
@@ -1109,11 +1873,13 @@ function saveToHistory(m) {
         snap.forEach(doc => {
           const m = doc.data();
           const imgUrl = formatImageUrl(m.poster_url || m.thumb_url);
-          const epDisplay = m.epName || (m.epIndex !== undefined ? `Tập ${m.epIndex + 1}` : 'Tập 1');
-          
+          const safeSlug = escapeHtml(m.slug || '');
+          const safeName = escapeHtml(m.name || 'Không rõ tên');
+          const epDisplay = escapeHtml(m.epName || (m.epIndex !== undefined ? `Tập ${m.epIndex + 1}` : 'Tập 1'));
+
           let timeBadge = '';
           const resumeKey = getResumeKey(m.slug, m.epIndex !== undefined ? m.epIndex : 0);
-          const savedSec = parseInt(localStorage.getItem(resumeKey) || 0);
+          const savedSec = parseInt(localStorage.getItem(resumeKey) || '0', 10);
           if (savedSec > 10) {
             const mins = Math.floor(savedSec / 60);
             const secs = savedSec % 60;
@@ -1122,30 +1888,30 @@ function saveToHistory(m) {
 
           if (currentLibTab === 'history') {
             html += `
-              <div class="lib-card-item" onclick="document.getElementById('libraryModal').style.display='none'; openPlayer('${m.slug}')">
+              <div class="lib-card-item" data-slug="${safeSlug}">
                 <div class="lib-card-poster">
-                  <img src="${imgUrl}" loading="lazy">
+                  <img src="${escapeHtml(imgUrl)}" loading="lazy" alt="${safeName}">
                   <span class="lib-badge-ep">${epDisplay}</span>
-                  ${timeBadge ? `<span class="lib-badge-time"><i class="fa-solid fa-clock"></i> ${timeBadge}</span>` : ''}
+                  ${timeBadge ? `<span class="lib-badge-time"><i class="fa-solid fa-clock"></i> ${escapeHtml(timeBadge)}</span>` : ''}
                 </div>
                 <div class="lib-card-info">
-                  <div class="lib-card-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
+                  <div class="lib-card-name" title="${safeName}">${safeName}</div>
                   <div class="lib-card-sub">
-                    ${timeBadge ? `<span style="color:#38bdf8;">Đang dừng tại ${timeBadge}</span>` : `<span style="color:#10b981;">Đã xem ${epDisplay}</span>`}
+                    ${timeBadge ? `<span style="color:var(--accent);">Đang dừng tại ${escapeHtml(timeBadge)}</span>` : `<span style="color:#22c55e;">Đã xem ${epDisplay}</span>`}
                   </div>
                 </div>
               </div>
             `;
           } else {
             html += `
-              <div class="lib-card-item" onclick="document.getElementById('libraryModal').style.display='none'; openPlayer('${m.slug}')">
+              <div class="lib-card-item" data-slug="${safeSlug}">
                 <div class="lib-card-poster">
-                  <img src="${imgUrl}" loading="lazy">
+                  <img src="${escapeHtml(imgUrl)}" loading="lazy" alt="${safeName}">
                   <span class="lib-badge-fav"><i class="fa-solid fa-heart"></i> Yêu Thích</span>
                 </div>
                 <div class="lib-card-info">
-                  <div class="lib-card-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>
-                  <div class="lib-card-sub" style="color:var(--primary); font-weight:700;">Xem ngay 🎬</div>
+                  <div class="lib-card-name" title="${safeName}">${safeName}</div>
+                  <div class="lib-card-sub" style="color:var(--accent); font-weight:700; display:flex; align-items:center; gap:4px;">Xem ngay ${SVG_FILM_ICON}</div>
                 </div>
               </div>
             `;

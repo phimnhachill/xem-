@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body class="theme-xmas">
 
@@ -86,9 +86,9 @@
           <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileUpload(event)">
         </div>
         <div style="flex:1; overflow:hidden;">
-          <div style="font-size:1.1rem; font-weight:800; display:flex; align-items:center; gap:6px;">
+          <div style="font-size:1.1rem; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span id="profileModalName">Chunha</span>
-            <span style="font-size:0.7rem; background:rgba(229,9,20,0.2); color:var(--primary); padding:2px 8px; border-radius:50px;">Thành viên</span>
+            <span id="profileModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
           </div>
           <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;" id="profileModalEmail">user@phimnha.vn</div>
         </div>
@@ -105,8 +105,8 @@
           <div class="lbl">Phim trong Tủ</div>
         </div>
         <div class="stat-pill" style="grid-column: 1 / -1;">
-          <div class="num" id="statLocation" style="font-size: 0.9rem; color: #f59e0b;">Đang lấy vị trí...</div>
-          <div class="lbl">Vị trí & Nhà mạng</div>
+          <div class="num" id="statLocation" style="font-size: 0.9rem; color: var(--accent);">Đang lấy vị trí...</div>
+          <div class="lbl">Vị trí</div>
         </div>
       </div>
 
@@ -168,10 +168,10 @@
       
       <h3 style="font-size: 1.25rem; font-weight: 800; display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:4px;">
         <span id="publicModalName">Tên Người Dùng</span>
-        <span id="publicModalRoleBadge" style="font-size:0.7rem; background:rgba(229,9,20,0.2); color:var(--primary); padding:2px 8px; border-radius:50px;">Thành viên</span>
+        <span id="publicModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
       </h3>
       
-      <p id="publicModalBio" style="font-size: 0.88rem; color: #38bdf8; font-style: italic; margin-bottom: 16px;">"Mọt phim chính hiệu 🍿"</p>
+      <p id="publicModalBio" style="font-size: 0.88rem; color: var(--text-muted); font-style: italic; margin-bottom: 16px;">"Mọt phim chính hiệu 🍿"</p>
 
       <!-- BỔ SUNG CỘT VỊ TRÍ KHI SOI HỒ SƠ -->
       <div class="profile-stat-box" style="margin-bottom: 20px;">
@@ -184,8 +184,8 @@
           <div class="lbl">Trạng thái</div>
         </div>
         <div class="stat-pill" style="grid-column: 1 / -1;">
-          <div class="num" id="publicModalLocation" style="font-size: 0.9rem; color: #f59e0b;">Đang tải...</div>
-          <div class="lbl">Vị trí & Mạng truy cập</div>
+          <div class="num" id="publicModalLocation" style="font-size: 0.9rem; color: var(--accent);">Đang tải...</div>
+          <div class="lbl">Vị trí</div>
         </div>
       </div>
 
@@ -212,15 +212,15 @@
 
   <!-- MODAL DANH SÁCH AI ĐANG ONLINE -->
   <div class="auth-modal" id="onlineUsersModal">
-    <div class="auth-card" style="max-width: 440px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <div class="auth-card online-users-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0;">
         <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
           <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></span>
           Người Dùng Đang Online (<span id="modalOnlineCount">0</span>)
         </h3>
-        <button class="btn-tool" onclick="document.getElementById('onlineUsersModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="btn-tool" onclick="closeAdminPokePopover(); document.getElementById('onlineUsersModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div id="onlineUsersListContent" style="max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
+      <div id="onlineUsersListContent" class="online-users-scroll"></div>
     </div>
   </div>
 
@@ -724,11 +724,15 @@
 
   <div class="auth-modal" id="authModal">
     <div class="auth-card">
-      <div class="form-group"><input type="text" id="authUsername" placeholder="Tên tài khoản"></div>
-      <div class="form-group"><input type="password" id="authPassword" placeholder="Mật khẩu (>=6 ký tự)"></div>
-      <button class="btn-hero-play" style="width: 100%; justify-content: center;" onclick="handleAuthSubmit()">ĐĂNG NHẬP / ĐĂNG KÝ</button>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="authTabLogin" role="tab" onclick="setAuthMode('login')">Đăng nhập</button>
+        <button type="button" class="auth-tab" id="authTabRegister" role="tab" onclick="setAuthMode('register')">Đăng ký</button>
+      </div>
+      <div class="form-group"><input type="text" id="authUsername" placeholder="Tên tài khoản" autocomplete="username"></div>
+      <div class="form-group"><input type="password" id="authPassword" placeholder="Mật khẩu (>=6 ký tự)" autocomplete="current-password"></div>
+      <button type="button" class="btn-hero-play" id="authSubmitBtn" style="width: 100%; justify-content: center;" onclick="handleAuthSubmit()">ĐĂNG NHẬP</button>
       <p id="authErrorMsg" style="color: #ef4444; font-size: 0.85rem; margin-top: 10px; display: none;"></p>
-      <button onclick="document.getElementById('authModal').style.display='none'" style="margin-top: 10px; background:none; border:none; color:var(--text-muted); cursor:pointer; width:100%;">Đóng</button>
+      <button type="button" onclick="document.getElementById('authModal').style.display='none'" style="margin-top: 10px; background:none; border:none; color:var(--text-muted); cursor:pointer; width:100%;">Đóng</button>
     </div>
   </div>
 
@@ -745,7 +749,7 @@
 
       <div class="account-profile-row">
         <div id="authContainer">
-          <button type="button" class="btn-auth" onclick="closeAccountSheet(); document.getElementById('authModal').style.display='flex'">
+          <button type="button" class="btn-auth" onclick="closeAccountSheet(); openAuthModal('login')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
             Đăng nhập
           </button>
@@ -758,7 +762,7 @@
           <span>Tủ Phim</span>
         </button>
 
-        <button type="button" class="account-menu-item" id="btnInbox" onclick="closeAccountSheet(); openInboxModal()">
+        <button type="button" class="account-menu-item" id="btnInbox" onclick="closeAccountSheet(); openInboxModal()" style="display:none;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
           <span>Hòm Thư</span>
           <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
@@ -805,10 +809,10 @@
 
   <div class="toast-msg" id="toastMsg"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span id="toastContent"></span></div>
 
-  <script src="js/config.js?v=2"></script>
-  <script src="js/utils.js?v=1"></script>
-  <script src="js/firebase-sync.js?v=1"></script>
-  <script src="js/player.js?v=3"></script>
-  <script src="js/ui-home.js?v=5"></script>
+  <script src="js/config.js?v=3"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/firebase-sync.js?v=3"></script>
+  <script src="js/player.js?v=4"></script>
+  <script src="js/ui-home.js?v=6"></script>
 </body>
 </html>

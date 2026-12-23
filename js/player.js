@@ -176,9 +176,8 @@
           document.getElementById('metaTitle').innerText = m.name;
           document.getElementById('metaYear').innerText = m.year || 2026;
           
-          const tempDiv = document.createElement("div"); 
-          tempDiv.innerHTML = m.content;
-          document.getElementById('metaDesc').innerText = tempDiv.textContent || tempDiv.innerText || "";
+          const parsedDoc = new DOMParser().parseFromString(String(m.content || ''), 'text/html');
+          document.getElementById('metaDesc').innerText = (parsedDoc.body && parsedDoc.body.textContent) ? parsedDoc.body.textContent : "";
           document.getElementById('metaDirector').innerText = m.director && m.director[0] ? m.director.join(", ") : 'Đang cập nhật';
           document.getElementById('metaActor').innerText = m.actor && m.actor[0] ? m.actor.join(", ") : 'Đang cập nhật';
           
@@ -218,30 +217,61 @@
       } catch (err) { showToast("Lỗi tải phim!", true); }
     }
 
+    let isServerListDelegationBound = false;
+    let isEpisodesListDelegationBound = false;
+
     function renderServerButtons() {
       const serverWrap = document.getElementById('serverList');
+      if (!serverWrap) return;
+
+      if (!isServerListDelegationBound) {
+        isServerListDelegationBound = true;
+        serverWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-server[data-server-idx]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.serverIdx, 10);
+          if (!isNaN(idx)) switchServer(idx);
+        });
+      }
+
       if (!allMovieEpisodes || allMovieEpisodes.length <= 1) {
-        const badge = allMovieEpisodes[0] ? parseServerBadge(allMovieEpisodes[0].server_name) : { text: 'Bản Chuẩn', type: 'sub' };
-        serverWrap.innerHTML = `<button class="btn-server active ${badge.type}">${badge.text}</button>`;
+        const badge = allMovieEpisodes[0] ? parseServerBadge(allMovieEpisodes[0].server_name || '') : { text: 'Bản Chuẩn', type: 'sub' };
+        serverWrap.innerHTML = `<button type="button" class="btn-server active ${escapeHtml(badge.type)}">${escapeHtml(badge.text)}</button>`;
         return;
       }
 
       serverWrap.innerHTML = allMovieEpisodes.map((s, idx) => {
-        const badge = parseServerBadge(s.server_name);
+        const badge = parseServerBadge(s.server_name || '');
         return `
-          <button class="btn-server ${idx === currentServerIndex ? `active ${badge.type}` : ''}" onclick="switchServer(${idx})">
-            ${badge.text}
+          <button type="button" class="btn-server ${idx === currentServerIndex ? `active ${escapeHtml(badge.type)}` : ''}" data-server-idx="${idx}">
+            ${escapeHtml(badge.text)}
           </button>
         `;
       }).join('');
     }
 
     function renderEpisodesList() {
+      const epWrap = document.getElementById('episodesList');
+      if (!epWrap) return;
+
+      if (!isEpisodesListDelegationBound) {
+        isEpisodesListDelegationBound = true;
+        epWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-ep[data-ep-idx]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.epIdx, 10);
+          const currentServer = allMovieEpisodes && allMovieEpisodes[currentServerIndex];
+          const epData = (currentServer && Array.isArray(currentServer.server_data)) ? currentServer.server_data : [];
+          const ep = epData[idx];
+          if (ep) onEpisodeClick(ep.link_m3u8, btn, idx);
+        });
+      }
+
       const currentServer = allMovieEpisodes && allMovieEpisodes[currentServerIndex];
       const epData = (currentServer && Array.isArray(currentServer.server_data)) ? currentServer.server_data : [];
-      document.getElementById('episodesList').innerHTML = epData.map((ep, idx) => `
-        <button class="btn-ep ${idx === currentEpIndex ? 'active' : ''}" onclick="onEpisodeClick('${ep.link_m3u8}', this, ${idx})">
-          ${ep.name}
+      epWrap.innerHTML = epData.map((ep, idx) => `
+        <button type="button" class="btn-ep ${idx === currentEpIndex ? 'active' : ''}" data-ep-idx="${idx}">
+          ${escapeHtml(ep.name || `Tập ${idx + 1}`)}
         </button>
       `).join('');
     }
@@ -296,13 +326,14 @@
         hlsInstance = null;
       }
 
-      if (!m3u8Url || typeof m3u8Url !== 'string' || !m3u8Url.trim()) {
+      const safeM3u8Url = sanitizeVideoUrl(m3u8Url);
+      if (!safeM3u8Url) {
         if (video) {
           video.pause();
           video.removeAttribute('src');
           video.load();
         }
-        showToast("Không tìm thấy đường dẫn phát cho tập này!", true);
+        showToast("Không tìm thấy đường dẫn phát hợp lệ cho tập này!", true);
         return;
       }
 
@@ -314,7 +345,7 @@
       
       if (Hls.isSupported()) {
         hlsInstance = new Hls(); 
-        hlsInstance.loadSource(m3u8Url); 
+        hlsInstance.loadSource(safeM3u8Url); 
         hlsInstance.attachMedia(video); 
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
           video.play().catch(() => {});
@@ -361,7 +392,7 @@
         };
         video.addEventListener('loadedmetadata', nativeLoadedMetaHandler);
         video.addEventListener('error', nativeErrorHandler);
-        video.src = m3u8Url;
+        video.src = safeM3u8Url;
       } else {
         clearPlaybackLoadTimer();
         showToast("Trình duyệt không hỗ trợ định dạng video HLS!", true);
