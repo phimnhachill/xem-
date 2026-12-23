@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -259,87 +259,54 @@
     </div>
   </header>
 
-  <!-- HERO BANNER GỌN — ƯU TIÊN PHIM ĐANG XEM DỞ -->
-  <section class="hero-container">
+  <!-- HERO GỌN — ƯU TIÊN PHIM ĐANG XEM DỞ -->
+  <section class="hero-container" id="heroSection">
     <div class="hero-backdrop" id="heroBackdrop"></div>
     <div class="hero-vignette"></div>
-    <div class="hero-content">
-      <div class="hero-badges">
-        <span class="badge-tag accent" id="heroBadgeLabel">THỊNH HÀNH</span>
-        <span class="badge-tag" id="heroYear">2026</span>
+    <div class="hero-inner">
+      <img class="hero-poster" id="heroPosterImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" aria-hidden="true">
+      <div class="hero-content">
+        <div class="hero-badges">
+          <span class="badge-tag accent" id="heroBadgeLabel">THỊNH HÀNH</span>
+          <span class="badge-tag" id="heroYear">2026</span>
+        </div>
+        <h1 class="hero-title" id="heroTitle">Đang cập nhật phim...</h1>
+        <p class="hero-desc" id="heroDesc">Xem phim chất lượng cao, hình ảnh sắc nét, dịu mắt khi xem khuya.</p>
+        <button type="button" class="btn-hero-play" id="btnHeroPlay">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"></path></svg>
+          <span id="heroPlayText">Xem Ngay</span>
+        </button>
       </div>
-      <h1 class="hero-title" id="heroTitle">Đang cập nhật phim...</h1>
-      <p class="hero-desc" id="heroDesc">Xem phim chất lượng cao, hình ảnh sắc nét, dịu mắt khi xem khuya.</p>
-      <button type="button" class="btn-hero-play" id="btnHeroPlay">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M8 5.5v13l10.5-6.5L8 5.5z"></path>
-        </svg>
-        <span id="heroPlayText">Xem Ngay</span>
-      </button>
     </div>
   </section>
 
-  <!-- KỆ VUỐT NGANG: XEM TIẾP (ẨN NẾU RỖNG) -->
+  <!-- KỆ: XEM TIẾP (ẨN NẾU RỖNG) -->
   <section class="shelf-section" id="continueShelf" style="display:none;">
     <div class="shelf-header">
       <h2 class="shelf-title">Xem tiếp</h2>
+      <div class="shelf-nav">
+        <button type="button" class="shelf-arrow" data-shelf="continueShelfList" data-dir="-1" aria-label="Cuộn trái"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button type="button" class="shelf-arrow" data-shelf="continueShelfList" data-dir="1" aria-label="Cuộn phải"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
     </div>
     <div class="shelf-scroll" id="continueShelfList"></div>
   </section>
 
-  <!-- KỆ VUỐT NGANG: YÊU THÍCH (ẨN NẾU RỖNG) -->
+  <!-- KỆ: YÊU THÍCH (ẨN NẾU RỖNG; <= 2 PHIM HIỆN LƯỚI 2 CỘT) -->
   <section class="shelf-section" id="favoritesShelf" style="display:none;">
     <div class="shelf-header">
       <h2 class="shelf-title">Yêu thích</h2>
+      <div class="shelf-nav">
+        <button type="button" class="shelf-arrow" data-shelf="favoritesShelfList" data-dir="-1" aria-label="Cuộn trái"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button type="button" class="shelf-arrow" data-shelf="favoritesShelfList" data-dir="1" aria-label="Cuộn phải"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
     </div>
     <div class="shelf-scroll" id="favoritesShelfList"></div>
   </section>
 
-  <!-- KHÁM PHÁ NHANH THEO CHỦ ĐỀ -->
-  <section class="topics-section">
-    <h3 class="topics-header">Khám phá nhanh</h3>
-    <div class="topics-scroll">
-      <button type="button" class="topic-card" onclick="filterByTopic('4k', 'Phim Chuẩn 4K')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><path d="M9 9v6M6 12h3M14 9v6m0-3 4-3m-4 3 4 3"></path></svg>
-        <span class="topic-name">Phim 4K</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('chieu-rap', 'Phim Chiếu Rạp')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path><path d="M13 5v2M13 17v2M13 11v2"></path></svg>
-        <span class="topic-name">Chiếu Rạp</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('han-quoc', 'Phim Hàn Quốc')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
-        <span class="topic-name">Hàn Quốc</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('co-trang', 'Phim Cổ Trang')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"></path><path d="M5 20h14"></path></svg>
-        <span class="topic-name">Cổ Trang</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('hoat-hinh', 'Phim Hoạt Hình')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><path d="M9 9h.01M15 9h.01"></path></svg>
-        <span class="topic-name">Hoạt Hình</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('kinh-di', 'Phim Kinh Dị')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"></path></svg>
-        <span class="topic-name">Kinh Dị</span>
-      </button>
-      <button type="button" class="topic-card" onclick="filterByTopic('au-my', 'Phim Âu Mỹ')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
-        <span class="topic-name">Âu Mỹ</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- LƯỚI PHIM & PHÂN TRANG -->
-  <section class="section-wrap" id="moviesSection">
-    <div class="section-header"><h2 class="section-title" id="sectionMainTitle">Danh Sách Phim Mới</h2></div>
-    <div class="movie-grid" id="mainMovieGrid"></div>
-    <div class="pagination-wrapper"><div class="pagination-bar" id="paginationBar"></div></div>
-  </section>
-
-  <!-- GÓC CỘNG ĐỒNG (ĐẶT GỌN Ở CUỐI TRANG THEO HƯỚNG SOLO-FIRST) -->
+  <!-- GÓC CỘNG ĐỒNG (GIỮA TRANG: SAU KỆ YÊU THÍCH, TRƯỚC KHÁM PHÁ NHANH) -->
   <section class="community-feed-section">
-    <h3 class="topics-header">Top bình luận &amp; nổi bật</h3>
+    <h2 class="block-title">Cộng đồng đang bàn</h2>
 
     <div class="comm-top-row" id="topCommentsRow">
       <div class="comm-loading">Đang tải bình luận...</div>
@@ -363,6 +330,27 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- KHÁM PHÁ NHANH (CHIP CHỮ GỌN) -->
+  <section class="topics-section">
+    <h2 class="block-title">Khám phá nhanh</h2>
+    <div class="topics-scroll">
+      <button type="button" class="topic-card" data-topic="4k" onclick="filterByTopic('4k', 'Phim Chuẩn 4K')">Phim 4K</button>
+      <button type="button" class="topic-card" data-topic="chieu-rap" onclick="filterByTopic('chieu-rap', 'Phim Chiếu Rạp')">Chiếu Rạp</button>
+      <button type="button" class="topic-card" data-topic="han-quoc" onclick="filterByTopic('han-quoc', 'Phim Hàn Quốc')">Hàn Quốc</button>
+      <button type="button" class="topic-card" data-topic="co-trang" onclick="filterByTopic('co-trang', 'Phim Cổ Trang')">Cổ Trang</button>
+      <button type="button" class="topic-card" data-topic="hoat-hinh" onclick="filterByTopic('hoat-hinh', 'Phim Hoạt Hình')">Hoạt Hình</button>
+      <button type="button" class="topic-card" data-topic="kinh-di" onclick="filterByTopic('kinh-di', 'Phim Kinh Dị')">Kinh Dị</button>
+      <button type="button" class="topic-card" data-topic="au-my" onclick="filterByTopic('au-my', 'Phim Âu Mỹ')">Âu Mỹ</button>
+    </div>
+  </section>
+
+  <!-- LƯỚI PHIM & PHÂN TRANG -->
+  <section class="section-wrap" id="moviesSection">
+    <div class="section-header"><h2 class="section-title" id="sectionMainTitle">Danh Sách Phim Mới</h2></div>
+    <div class="movie-grid" id="mainMovieGrid"></div>
+    <div class="pagination-wrapper"><div class="pagination-bar" id="paginationBar"></div></div>
   </section>
 
   <!-- PLAYER MODAL -->
@@ -607,6 +595,6 @@
   <script src="js/utils.js?v=1"></script>
   <script src="js/firebase-sync.js?v=1"></script>
   <script src="js/player.js?v=3"></script>
-  <script src="js/ui-home.js?v=2"></script>
+  <script src="js/ui-home.js?v=3"></script>
 </body>
 </html>

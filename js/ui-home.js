@@ -7,6 +7,10 @@
     const clearBtn = document.getElementById('searchClearBtn');
     let searchTimeout = null;
 
+    function safeSlugAttr(slug) {
+      return escapeHtml(slug || '').replace(/'/g, '&#39;');
+    }
+
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         const kw = e.target.value.trim();
@@ -24,11 +28,10 @@
             const items = (data && data.data && data.data.items) ? data.data.items : [];
             if (items.length > 0) {
               dropdown.innerHTML = items.map(m => {
-                const safeSlug = escapeHtml(m.slug || '').replace(/'/g, '&#39;');
                 const safeName = escapeHtml(m.name || 'Không rõ tên');
                 const safeSub = escapeHtml(`${m.year || 2026} • ${m.episode_current || 'FHD'}`);
                 return `
-                  <div class="search-item" onclick="openPlayer('${safeSlug}'); closeSearch();">
+                  <div class="search-item" onclick="openPlayer('${safeSlugAttr(m.slug)}'); closeSearch();">
                     <img src="${escapeHtml(formatImageUrl(m.poster_url))}" alt="${safeName}" loading="lazy">
                     <div class="search-item-body">
                       <div class="search-item-title">${safeName}</div>
@@ -37,13 +40,12 @@
                   </div>
                 `;
               }).join('');
-              dropdown.style.display = 'block';
             } else {
-              dropdown.innerHTML = `<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:0.88rem;">Không tìm thấy phim phù hợp.</div>`;
-              dropdown.style.display = 'block';
+              dropdown.innerHTML = `<div class="grid-status-msg" style="padding:16px;">Không tìm thấy phim phù hợp.</div>`;
             }
+            dropdown.style.display = 'block';
           } catch (err) {
-            dropdown.innerHTML = `<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:0.88rem;">Lỗi kết nối khi tìm kiếm.</div>`;
+            dropdown.innerHTML = `<div class="grid-status-msg" style="padding:16px;">Lỗi kết nối khi tìm kiếm.</div>`;
             dropdown.style.display = 'block';
           }
         }, 300);
@@ -94,6 +96,12 @@
       });
     }
 
+    function setActiveTopicChip(slug) {
+      document.querySelectorAll('.topic-card[data-topic]').forEach(chip => {
+        chip.classList.toggle('is-active', !!slug && chip.dataset.topic === slug);
+      });
+    }
+
     function dockGoHome(e) {
       if (e) e.preventDefault();
       closeAccountSheet();
@@ -102,6 +110,7 @@
       setActiveDock('dockHome');
       if (currentActiveTopic) {
         currentActiveTopic = null;
+        setActiveTopicChip(null);
         const titleEl = document.getElementById('sectionMainTitle');
         if (titleEl) titleEl.innerText = 'Danh Sách Phim Mới';
         fetchMovies(1);
@@ -143,8 +152,7 @@
     function dockToggleAccount() {
       const sheet = document.getElementById('accountSheet');
       if (!sheet) return;
-      const isOpen = sheet.classList.contains('open');
-      if (isOpen) {
+      if (sheet.classList.contains('open')) {
         closeAccountSheet();
       } else {
         sheet.classList.add('open');
@@ -164,9 +172,7 @@
         return;
       }
       const picked = allMoviesCache[Math.floor(Math.random() * allMoviesCache.length)];
-      if (picked && picked.slug) {
-        openPlayer(picked.slug);
-      }
+      if (picked && picked.slug) openPlayer(picked.slug);
     }
 
     // ========================================================
@@ -184,8 +190,7 @@
       };
 
       syncDot();
-      const observer = new MutationObserver(syncDot);
-      observer.observe(badge, { attributes: true, childList: true, characterData: true, subtree: true });
+      new MutationObserver(syncDot).observe(badge, { attributes: true, childList: true, characterData: true, subtree: true });
     }
 
     function initPlayerScrollLockObserver() {
@@ -203,167 +208,268 @@
       };
 
       syncLock();
-      const observer = new MutationObserver(syncLock);
-      observer.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+      new MutationObserver(syncLock).observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
     }
 
     // ========================================================
-    // KỆ XEM TIẾP & YÊU THÍCH (ẨN KỆ NẾU RỖNG, KHÔNG QUERY KHI CHƯA LOGIN)
+    // ĐỊNH DẠNG THỜI LƯỢNG: M:SS (< 1 giờ) hoặc H:MM:SS (>= 1 giờ)
+    // ========================================================
+    function formatWatchTime(totalSec) {
+      const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const ss = String(s).padStart(2, '0');
+      return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+    }
+
+    function getSavedResumeSeconds(slug, epIndex) {
+      if (!slug) return 0;
+      return parseInt(localStorage.getItem(getResumeKey(slug, epIndex)) || '0', 10) || 0;
+    }
+
+    // Không có duration thật trong dữ liệu resume_*, nên ước lượng tiến độ theo mốc phổ biến (tập ~45p, phim lẻ ~2h)
+    function estimateProgressPct(sec) {
+      const estDuration = sec <= 2700 ? 2700 : (sec <= 7200 ? 7200 : sec * 1.15);
+      return Math.min(95, Math.max(6, Math.round((sec / estDuration) * 100)));
+    }
+
+    // ========================================================
+    // KỆ XEM TIẾP & YÊU THÍCH
+    // - Ẩn kệ nếu rỗng, không query khi chưa đăng nhập
+    // - <= 2 phim: lưới 2 cột khớp lưới chính; >= 3 phim: kệ vuốt ngang hé mép
     // ========================================================
     let continueHeroMovie = null;
     let trendingMoviesCache = [];
+    let lastFavoriteItems = [];
 
-    function formatSavedSeconds(sec) {
-      const mins = Math.floor(sec / 60);
-      const rem = sec % 60;
-      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    function applyShelfLayout(sectionId, listId, count) {
+      const section = document.getElementById(sectionId);
+      const list = document.getElementById(listId);
+      if (!section || !list) return;
+      list.classList.toggle('is-grid', count <= 2);
+      list.scrollLeft = 0;
+      section.style.display = count > 0 ? 'block' : 'none';
+      requestAnimationFrame(() => updateShelfNav(listId));
+    }
+
+    function buildShelfCard(m, subText, progressPct) {
+      const safeName = escapeHtml(m.name || 'Không rõ tên');
+      const hasProgress = progressPct > 0;
+      return `
+        <article class="shelf-card" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
+          <div class="shelf-poster-wrap${hasProgress ? ' has-progress' : ''}">
+            <img src="${escapeHtml(formatImageUrl(m.poster_url || m.thumb_url))}" alt="${safeName}" loading="lazy">
+            ${hasProgress ? `<div class="shelf-progress-track"><div class="shelf-progress-fill" style="width:${progressPct}%;"></div></div>` : ''}
+          </div>
+          <div class="shelf-card-name">${safeName}</div>
+          ${subText ? `<div class="shelf-card-sub">${escapeHtml(subText)}</div>` : ''}
+        </article>
+      `;
+    }
+
+    function renderContinueShelf(items) {
+      const list = document.getElementById('continueShelfList');
+      if (!list) return;
+      list.innerHTML = items.map(m => {
+        const epIdx = m.epIndex !== undefined ? m.epIndex : 0;
+        const epLabel = m.epName || `Tập ${epIdx + 1}`;
+        const savedSec = getSavedResumeSeconds(m.slug, epIdx);
+        const hasProgress = savedSec > 10;
+        const sub = hasProgress ? `${epLabel} • ${formatWatchTime(savedSec)}` : epLabel;
+        return buildShelfCard(m, sub, hasProgress ? estimateProgressPct(savedSec) : 0);
+      }).join('');
+      applyShelfLayout('continueShelf', 'continueShelfList', items.length);
+    }
+
+    // Dòng phụ Yêu thích chỉ hiện khi có dữ liệu thật (năm/tập) từ danh sách phim đã tải; nếu không thì ẩn gọn
+    function renderFavoritesShelf(items) {
+      const list = document.getElementById('favoritesShelfList');
+      if (!list) return;
+      const cache = Array.isArray(allMoviesCache) ? allMoviesCache : [];
+      list.innerHTML = items.map(m => {
+        const match = cache.find(x => x && x.slug === m.slug);
+        const year = m.year || (match && match.year);
+        const ep = m.episode_current || (match && match.episode_current);
+        const sub = [year, ep].filter(Boolean).join(' • ');
+        return buildShelfCard(m, sub, 0);
+      }).join('');
+      applyShelfLayout('favoritesShelf', 'favoritesShelfList', items.length);
     }
 
     async function loadPersonalShelves(user) {
-      const contSection = document.getElementById('continueShelf');
-      const contList = document.getElementById('continueShelfList');
-      const favSection = document.getElementById('favoritesShelf');
-      const favList = document.getElementById('favoritesShelfList');
-
       if (!user) {
         continueHeroMovie = null;
-        if (contSection) contSection.style.display = 'none';
-        if (favSection) favSection.style.display = 'none';
-        if (contList) contList.innerHTML = '';
-        if (favList) favList.innerHTML = '';
+        lastFavoriteItems = [];
+        ['continueShelfList', 'favoritesShelfList'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '';
+        });
+        applyShelfLayout('continueShelf', 'continueShelfList', 0);
+        applyShelfLayout('favoritesShelf', 'favoritesShelfList', 0);
         if (trendingMoviesCache.length > 0) startHeroBanner(trendingMoviesCache);
         return;
       }
 
       try {
+        const userRef = db.collection('users').doc(user.uid);
         const [histSnap, favSnap] = await Promise.all([
-          db.collection('users').doc(user.uid).collection('history').orderBy('timestamp', 'desc').limit(12).get(),
-          db.collection('users').doc(user.uid).collection('favorites').orderBy('timestamp', 'desc').limit(12).get()
+          userRef.collection('history').orderBy('timestamp', 'desc').limit(12).get(),
+          userRef.collection('favorites').orderBy('timestamp', 'desc').limit(12).get()
         ]);
 
-        // Kệ Xem tiếp
-        if (histSnap.empty) {
-          continueHeroMovie = null;
-          if (contSection) contSection.style.display = 'none';
-          if (contList) contList.innerHTML = '';
-        } else {
-          const histItems = [];
-          histSnap.forEach(doc => histItems.push(doc.data()));
-          if (contList) {
-            contList.innerHTML = histItems.map(m => {
-              const epIdx = m.epIndex !== undefined ? m.epIndex : 0;
-              const epLabel = m.epName || `Tập ${epIdx + 1}`;
-              const savedSec = parseInt(localStorage.getItem(getResumeKey(m.slug, epIdx)) || '0', 10) || 0;
-              const hasProgress = savedSec > 10;
-              const progressPct = hasProgress ? Math.min(92, Math.max(14, Math.round((savedSec / 1800) * 100))) : 0;
-              const subText = hasProgress ? `${epLabel} • ${formatSavedSeconds(savedSec)}` : epLabel;
-              const safeSlug = escapeHtml(m.slug || '').replace(/'/g, '&#39;');
-              const safeName = escapeHtml(m.name || 'Không rõ tên');
-              return `
-                <article class="shelf-card" onclick="openPlayer('${safeSlug}')">
-                  <div class="shelf-poster-wrap">
-                    <img src="${escapeHtml(formatImageUrl(m.poster_url || m.thumb_url))}" alt="${safeName}" loading="lazy">
-                    ${hasProgress ? `<div class="shelf-progress-track"><div class="shelf-progress-fill" style="width:${progressPct}%;"></div></div>` : ''}
-                  </div>
-                  <div class="shelf-card-name">${safeName}</div>
-                  <div class="shelf-card-sub">${escapeHtml(subText)}</div>
-                </article>
-              `;
-            }).join('');
-          }
-          if (contSection) contSection.style.display = 'block';
-
-          // Ưu tiên phim đang xem dở mới nhất lên Hero
-          continueHeroMovie = histItems[0] || null;
-          if (continueHeroMovie) {
-            showContinueHero(continueHeroMovie);
-          }
+        const histItems = [];
+        histSnap.forEach(doc => histItems.push(doc.data()));
+        renderContinueShelf(histItems);
+        continueHeroMovie = histItems[0] || null;
+        if (continueHeroMovie) {
+          showContinueHero(continueHeroMovie);
+        } else if (trendingMoviesCache.length > 0) {
+          startHeroBanner(trendingMoviesCache);
         }
 
-        // Kệ Yêu thích
-        if (favSnap.empty) {
-          if (favSection) favSection.style.display = 'none';
-          if (favList) favList.innerHTML = '';
-        } else {
-          const favItems = [];
-          favSnap.forEach(doc => favItems.push(doc.data()));
-          if (favList) {
-            favList.innerHTML = favItems.map(m => {
-              const safeSlug = escapeHtml(m.slug || '').replace(/'/g, '&#39;');
-              const safeName = escapeHtml(m.name || 'Không rõ tên');
-              return `
-                <article class="shelf-card" onclick="openPlayer('${safeSlug}')">
-                  <div class="shelf-poster-wrap">
-                    <img src="${escapeHtml(formatImageUrl(m.poster_url || m.thumb_url))}" alt="${safeName}" loading="lazy">
-                  </div>
-                  <div class="shelf-card-name">${safeName}</div>
-                  <div class="shelf-card-sub">Đã lưu trong tủ</div>
-                </article>
-              `;
-            }).join('');
-          }
-          if (favSection) favSection.style.display = 'block';
-        }
+        lastFavoriteItems = [];
+        favSnap.forEach(doc => lastFavoriteItems.push(doc.data()));
+        renderFavoritesShelf(lastFavoriteItems);
       } catch (err) {
-        if (contSection) contSection.style.display = 'none';
-        if (favSection) favSection.style.display = 'none';
+        applyShelfLayout('continueShelf', 'continueShelfList', 0);
+        applyShelfLayout('favoritesShelf', 'favoritesShelfList', 0);
       }
+    }
+
+    // Mũi tên cuộn ngang cho chuột (chỉ hiện trên desktop có hover và khi kệ thật sự tràn)
+    function updateShelfNav(listId) {
+      const list = document.getElementById(listId);
+      if (!list) return;
+      const section = list.closest('.shelf-section');
+      const overflow = !list.classList.contains('is-grid') && list.scrollWidth > list.clientWidth + 4;
+      if (section) section.classList.toggle('has-overflow', overflow);
+      const maxScroll = list.scrollWidth - list.clientWidth - 4;
+      document.querySelectorAll(`.shelf-arrow[data-shelf="${listId}"]`).forEach(btn => {
+        const dir = parseInt(btn.dataset.dir, 10);
+        btn.disabled = dir < 0 ? list.scrollLeft <= 4 : list.scrollLeft >= maxScroll;
+      });
+    }
+
+    function initShelfNav() {
+      ['continueShelfList', 'favoritesShelfList'].forEach(id => {
+        const list = document.getElementById(id);
+        if (list) list.addEventListener('scroll', () => updateShelfNav(id), { passive: true });
+      });
+      document.querySelectorAll('.shelf-arrow').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const list = document.getElementById(btn.dataset.shelf);
+          if (!list) return;
+          const dir = parseInt(btn.dataset.dir, 10) || 1;
+          list.scrollBy({ left: dir * Math.max(240, list.clientWidth * 0.8), behavior: 'smooth' });
+        });
+      });
+    }
+
+    // ========================================================
+    // HERO: nạp ảnh trước rồi mới gắn (chống nháy/khoảng đen), token chống race giữa banner thịnh hành và Xem tiếp
+    // ========================================================
+    let heroInterval = null;
+    let heroIndex = 0;
+    let heroRenderToken = 0;
+
+    function setHeroImages(m) {
+      const token = ++heroRenderToken;
+      const backdrop = document.getElementById('heroBackdrop');
+      const poster = document.getElementById('heroPosterImg');
+      const wideUrl = formatImageUrl(m.thumb_url || m.poster_url);
+      const tallUrl = formatImageUrl(m.poster_url || m.thumb_url);
+
+      if (backdrop) {
+        backdrop.style.opacity = '0.35';
+        const pre = new Image();
+        const apply = (url) => {
+          if (token !== heroRenderToken) return;
+          backdrop.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+          backdrop.style.opacity = '1';
+        };
+        pre.onload = () => apply(wideUrl);
+        pre.onerror = () => apply(tallUrl);
+        pre.src = wideUrl;
+      }
+
+      if (poster) {
+        poster.classList.remove('is-ready');
+        poster.onload = () => { if (token === heroRenderToken) poster.classList.add('is-ready'); };
+        poster.onerror = () => poster.classList.remove('is-ready');
+        poster.src = tallUrl;
+      }
+    }
+
+    function setHeroText({ badge, meta, title, desc, playText, slug }) {
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      set('heroBadgeLabel', badge);
+      set('heroYear', meta);
+      set('heroTitle', title);
+      set('heroDesc', desc);
+      set('heroPlayText', playText);
+      const btnPlay = document.getElementById('btnHeroPlay');
+      if (btnPlay) btnPlay.onclick = () => openPlayer(slug);
     }
 
     function showContinueHero(m) {
       if (!m) return;
-      if (heroInterval) {
-        clearInterval(heroInterval);
-        heroInterval = null;
-      }
+      if (heroInterval) { clearInterval(heroInterval); heroInterval = null; }
       const epIdx = m.epIndex !== undefined ? m.epIndex : 0;
       const epLabel = m.epName || `Tập ${epIdx + 1}`;
-      const savedSec = parseInt(localStorage.getItem(getResumeKey(m.slug, epIdx)) || '0', 10) || 0;
-      const desc = savedSec > 10
-        ? `Bạn đang xem dở ${epLabel} tại ${formatSavedSeconds(savedSec)}. Chạm để tiếp tục ngay.`
-        : `Tiếp tục cày ${epLabel} của bộ phim bạn đang theo dõi gần nhất.`;
+      const savedSec = getSavedResumeSeconds(m.slug, epIdx);
+      setHeroImages(m);
+      setHeroText({
+        badge: 'XEM TIẾP',
+        meta: epLabel,
+        title: m.name || 'Tiếp tục xem',
+        desc: savedSec > 10
+          ? `Bạn đang dừng ở ${epLabel} • ${formatWatchTime(savedSec)}. Chạm để xem tiếp ngay.`
+          : `Tiếp tục ${epLabel} của bộ phim bạn xem gần nhất.`,
+        playText: 'Xem tiếp',
+        slug: m.slug
+      });
+    }
 
-      const backdrop = document.getElementById('heroBackdrop');
-      if (backdrop) {
-        const img = formatImageUrl(m.thumb_url || m.poster_url);
-        backdrop.style.backgroundImage = `url('${img}')`;
-        backdrop.style.opacity = '1';
-      }
-      const badgeEl = document.getElementById('heroBadgeLabel');
-      if (badgeEl) badgeEl.innerText = 'XEM TIẾP';
-      const elYear = document.getElementById('heroYear');
-      if (elYear) elYear.innerText = epLabel;
-      const elTitle = document.getElementById('heroTitle');
-      if (elTitle) elTitle.innerText = m.name || 'Tiếp tục xem';
-      const elDesc = document.getElementById('heroDesc');
-      if (elDesc) elDesc.innerText = desc;
-      const playText = document.getElementById('heroPlayText');
-      if (playText) playText.innerText = 'Xem tiếp';
-      const btnPlay = document.getElementById('btnHeroPlay');
-      if (btnPlay) btnPlay.onclick = () => openPlayer(m.slug);
+    function startHeroBanner(movies) {
+      if (!movies || movies.length === 0) return;
+      if (heroInterval) clearInterval(heroInterval);
+      heroIndex = 0;
+      updateHeroView(movies[0]);
+      heroInterval = setInterval(() => {
+        if (continueHeroMovie) return;
+        heroIndex = (heroIndex + 1) % movies.length;
+        updateHeroView(movies[heroIndex]);
+      }, 7000);
+    }
+
+    function updateHeroView(m) {
+      if (!m || continueHeroMovie) return;
+      setHeroImages(m);
+      setHeroText({
+        badge: 'THỊNH HÀNH',
+        meta: String(m.year || 2026),
+        title: m.name || 'Phim mới',
+        desc: `${m.origin_name ? m.origin_name + ' — ' : ''}Chất lượng sắc nét, xem mượt và dịu mắt cho buổi tối của bạn.`,
+        playText: 'Xem Ngay',
+        slug: m.slug
+      });
     }
 
     // ========================================================
-    // SKELETON LOADING & TẢI DANH SÁCH PHIM / HERO BANNER
+    // SKELETON LOADING & TẢI DANH SÁCH PHIM
     // ========================================================
     function renderSkeletonGrid(containerId, count = 8) {
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
-      let html = '';
-      for (let i = 0; i < count; i++) {
-        html += `
-          <div class="skeleton-card" aria-hidden="true">
-            <div class="skeleton-poster"></div>
-            <div class="skeleton-line"></div>
-            <div class="skeleton-line short"></div>
-          </div>
-        `;
-      }
-      wrap.innerHTML = html;
+      wrap.innerHTML = Array.from({ length: count }, () => `
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton-poster"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      `).join('');
     }
-
-    let heroInterval = null;
-    let heroIndex = 0;
 
     async function fetchMovies(page = 1) {
       currentPage = page;
@@ -378,10 +484,9 @@
           renderPagination(currentPage, totalPages);
           if (page === 1) {
             trendingMoviesCache = data.items.slice(0, 6);
-            if (!continueHeroMovie) {
-              startHeroBanner(trendingMoviesCache);
-            }
+            if (!continueHeroMovie) startHeroBanner(trendingMoviesCache);
             renderCommunityWidgets(data.items);
+            if (lastFavoriteItems.length > 0) renderFavoritesShelf(lastFavoriteItems);
           }
         } else {
           document.getElementById('mainMovieGrid').innerHTML = `<div class="grid-status-msg">Chưa có phim mới để hiển thị.</div>`;
@@ -396,6 +501,7 @@
     async function filterByTopic(topicSlug, topicTitle, page = 1) {
       currentActiveTopic = { slug: topicSlug, title: topicTitle };
       currentPage = page;
+      setActiveTopicChip(topicSlug);
 
       document.getElementById('sectionMainTitle').innerText = `${topicTitle} (Trang ${page})`;
       renderSkeletonGrid('mainMovieGrid', 8);
@@ -445,14 +551,10 @@
     function renderCommunityWidgets(movies) {
       if (!movies || movies.length === 0) return;
 
-      const hotWrap = document.getElementById('hotMoviesList');
-      const favWrap = document.getElementById('favMoviesList');
-
       const buildItem = (m, idx) => {
-        const safeSlug = escapeHtml(m.slug || '').replace(/'/g, '&#39;');
         const safeName = escapeHtml(m.name || 'Không rõ tên');
         return `
-          <div class="comm-list-item" onclick="openPlayer('${safeSlug}')">
+          <div class="comm-list-item" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
             <span class="comm-rank-num ${idx === 0 ? 'top1' : ''}">${idx + 1}</span>
             <img src="${escapeHtml(formatImageUrl(m.thumb_url || m.poster_url))}" alt="${safeName}" loading="lazy">
             <span class="comm-list-title">${safeName}</span>
@@ -460,6 +562,8 @@
         `;
       };
 
+      const hotWrap = document.getElementById('hotMoviesList');
+      const favWrap = document.getElementById('favMoviesList');
       if (hotWrap) hotWrap.innerHTML = movies.slice(0, 5).map(buildItem).join('');
       if (favWrap) favWrap.innerHTML = movies.slice(5, 10).map(buildItem).join('');
 
@@ -470,14 +574,11 @@
       const wrap = document.getElementById(containerId);
       if (!wrap) return;
       wrap.innerHTML = movies.map(m => {
-        const safeSlug = escapeHtml(m.slug || '').replace(/'/g, '&#39;');
         const safeName = escapeHtml(m.name || 'Không rõ tên');
-        const yearText = m.year || 2026;
-        const typeOrEp = m.episode_current || m.type || 'FHD';
-        const safeMeta = escapeHtml(`${yearText} • ${typeOrEp}`);
+        const safeMeta = escapeHtml(`${m.year || 2026} • ${m.episode_current || m.type || 'FHD'}`);
         const safeEp = escapeHtml(m.episode_current || '');
         return `
-          <article class="movie-card" onclick="openPlayer('${safeSlug}')">
+          <article class="movie-card" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
             <div class="movie-poster-wrap">
               <img src="${escapeHtml(formatImageUrl(m.poster_url))}" alt="${safeName}" loading="lazy">
               ${safeEp ? `<span class="badge-episode">${safeEp}</span>` : ''}
@@ -489,44 +590,6 @@
           </article>
         `;
       }).join('');
-    }
-
-    function startHeroBanner(movies) {
-      if (!movies || movies.length === 0) return;
-      if (heroInterval) clearInterval(heroInterval);
-      heroIndex = 0;
-      updateHeroView(movies[0]);
-      heroInterval = setInterval(() => {
-        if (continueHeroMovie) return;
-        heroIndex = (heroIndex + 1) % movies.length;
-        updateHeroView(movies[heroIndex]);
-      }, 6000);
-    }
-
-    function updateHeroView(m) {
-      if (!m) return;
-      const backdrop = document.getElementById('heroBackdrop');
-      if (backdrop) {
-        const img = formatImageUrl(m.thumb_url || m.poster_url);
-        backdrop.style.opacity = '0.3';
-        setTimeout(() => {
-          backdrop.style.backgroundImage = `url('${img}')`;
-          backdrop.style.opacity = '1';
-        }, 180);
-      }
-
-      const badgeEl = document.getElementById('heroBadgeLabel');
-      if (badgeEl) badgeEl.innerText = 'THỊNH HÀNH';
-      const elTitle = document.getElementById('heroTitle');
-      if (elTitle) elTitle.innerText = m.name || 'Phim mới';
-      const elYear = document.getElementById('heroYear');
-      if (elYear) elYear.innerText = m.year || 2026;
-      const elDesc = document.getElementById('heroDesc');
-      if (elDesc) elDesc.innerText = `${m.origin_name ? m.origin_name + ' — ' : ''}Chất lượng sắc nét, xem mượt và dịu mắt cho buổi tối của bạn.`;
-      const playText = document.getElementById('heroPlayText');
-      if (playText) playText.innerText = 'Xem Ngay';
-      const btnPlay = document.getElementById('btnHeroPlay');
-      if (btnPlay) btnPlay.onclick = () => openPlayer(m.slug);
     }
 
     function renderPagination(current, total) {
@@ -543,16 +606,17 @@
       const delta = window.innerWidth <= 680 ? 1 : 2;
       const prevSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>`;
       const nextSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>`;
+      const dots = `<span style="color:var(--text-muted);padding:0 4px;">...</span>`;
 
       let html = `<button type="button" class="page-btn" aria-label="Trang trước" ${current === 1 ? 'disabled' : ''} onclick="goToPage(${current - 1})">${prevSvg}</button>`;
       html += `<button type="button" class="page-btn ${current === 1 ? 'active' : ''}" onclick="goToPage(1)">1</button>`;
 
-      let range = [];
+      const range = [];
       for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) range.push(i);
-      if (range.length > 0 && range[0] > 2) html += `<span style="color:var(--text-muted);padding:0 4px;">...</span>`;
+      if (range.length > 0 && range[0] > 2) html += dots;
       range.forEach(p => { html += `<button type="button" class="page-btn ${p === current ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`; });
-      if (range.length > 0 && range[range.length - 1] < total - 1) html += `<span style="color:var(--text-muted);padding:0 4px;">...</span>`;
-      if (total > 1) html += `<button type="button" class="page-btn ${current === total ? 'active' : ''}" onclick="goToPage(${total})">${total}</button>`;
+      if (range.length > 0 && range[range.length - 1] < total - 1) html += dots;
+      html += `<button type="button" class="page-btn ${current === total ? 'active' : ''}" onclick="goToPage(${total})">${total}</button>`;
       html += `<button type="button" class="page-btn" aria-label="Trang sau" ${current === total ? 'disabled' : ''} onclick="goToPage(${current + 1})">${nextSvg}</button>`;
 
       bar.innerHTML = html;
@@ -567,11 +631,21 @@
       }
       document.getElementById('moviesSection').scrollIntoView({ behavior: 'smooth' });
     }
-    window.addEventListener('resize', () => renderPagination(currentPage, totalPages));
+
+    let resizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        renderPagination(currentPage, totalPages);
+        updateShelfNav('continueShelfList');
+        updateShelfNav('favoritesShelfList');
+      });
+    });
 
     window.onload = async () => {
       initInboxDotObserver();
       initPlayerScrollLockObserver();
+      initShelfNav();
       await syncGlobalClock();
       checkDisclaimerNotice();
       updateOnlinePresence();
@@ -581,9 +655,7 @@
       initVideoProgressTracking();
       initDoubleTapAndShortcuts();
       if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
-        auth.onAuthStateChanged((user) => {
-          loadPersonalShelves(user);
-        });
+        auth.onAuthStateChanged((user) => loadPersonalShelves(user));
       }
       fetchMovies(1);
     };
