@@ -1,4 +1,29 @@
     // ========================================================
+    // TIỆN ÍCH NHỎ & BẬT/TẮT TUYẾT GIÁNG SINH
+    // ========================================================
+    function safeSlugAttr(slug) {
+      return escapeHtml(slug || '').replace(/'/g, '&#39;');
+    }
+
+    function initSnowPreference() {
+      try {
+        const isOff = localStorage.getItem('phimnha_snow_off') === '1';
+        document.body.classList.toggle('snow-off', isOff);
+        const btn = document.getElementById('btnToggleSnow');
+        if (btn) btn.setAttribute('aria-pressed', String(!isOff));
+      } catch (e) {}
+    }
+
+    function toggleSnowEffect() {
+      const willTurnOff = !document.body.classList.contains('snow-off');
+      document.body.classList.toggle('snow-off', willTurnOff);
+      const btn = document.getElementById('btnToggleSnow');
+      if (btn) btn.setAttribute('aria-pressed', String(!willTurnOff));
+      try { localStorage.setItem('phimnha_snow_off', willTurnOff ? '1' : '0'); } catch (e) {}
+      showToast(willTurnOff ? 'Đã tắt tuyết rơi.' : 'Đã bật tuyết rơi Giáng Sinh.');
+    }
+
+    // ========================================================
     // TÌM KIẾM PHIM REALTIME & OVERLAY MOBILE
     // ========================================================
     const searchBox = document.getElementById('searchBoxContainer');
@@ -6,10 +31,6 @@
     const dropdown = document.getElementById('searchResultsDropdown');
     const clearBtn = document.getElementById('searchClearBtn');
     let searchTimeout = null;
-
-    function safeSlugAttr(slug) {
-      return escapeHtml(slug || '').replace(/'/g, '&#39;');
-    }
 
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -29,10 +50,10 @@
             if (items.length > 0) {
               dropdown.innerHTML = items.map(m => {
                 const safeName = escapeHtml(m.name || 'Không rõ tên');
-                const safeSub = escapeHtml(`${m.year || 2026} • ${m.episode_current || 'FHD'}`);
+                const safeSub = escapeHtml(`${m.year || 2026}`);
                 return `
                   <div class="search-item" onclick="openPlayer('${safeSlugAttr(m.slug)}'); closeSearch();">
-                    <img src="${escapeHtml(formatImageUrl(m.poster_url))}" alt="${safeName}" loading="lazy">
+                    <img src="${escapeHtml(formatImageUrl(m.thumb_url || m.poster_url))}" alt="${safeName}" loading="lazy">
                     <div class="search-item-body">
                       <div class="search-item-title">${safeName}</div>
                       <div class="search-item-sub">${safeSub}</div>
@@ -96,10 +117,17 @@
       });
     }
 
-    function setActiveTopicChip(slug) {
-      document.querySelectorAll('.topic-card[data-topic]').forEach(chip => {
-        chip.classList.toggle('is-active', !!slug && chip.dataset.topic === slug);
-      });
+    function resetToAllMovies(shouldScroll = false) {
+      currentActiveTopic = null;
+      const sel = document.getElementById('topicFilterSelect');
+      if (sel) sel.value = '';
+      const titleEl = document.getElementById('sectionMainTitle');
+      if (titleEl) titleEl.innerText = 'DANH SÁCH PHIM MỚI';
+      fetchMovies(1);
+      if (shouldScroll) {
+        const sec = document.getElementById('moviesSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      }
     }
 
     function dockGoHome(e) {
@@ -108,13 +136,7 @@
       if (searchBox) searchBox.classList.remove('mobile-search-open');
       if (dropdown) dropdown.style.display = 'none';
       setActiveDock('dockHome');
-      if (currentActiveTopic) {
-        currentActiveTopic = null;
-        setActiveTopicChip(null);
-        const titleEl = document.getElementById('sectionMainTitle');
-        if (titleEl) titleEl.innerText = 'Danh Sách Phim Mới';
-        fetchMovies(1);
-      }
+      if (currentActiveTopic) resetToAllMovies(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -146,6 +168,24 @@
         showToast('Vui lòng đăng nhập để mở Tủ phim!', true);
         const authModal = document.getElementById('authModal');
         if (authModal) authModal.style.display = 'flex';
+      }
+    }
+
+    function openLibraryHistory() {
+      if (typeof currentUser !== 'undefined' && currentUser) {
+        openLibraryModal();
+        if (typeof switchLibTab === 'function') switchLibTab('history');
+      } else {
+        dockOpenLibrary();
+      }
+    }
+
+    function openLibraryFavorites() {
+      if (typeof currentUser !== 'undefined' && currentUser) {
+        openLibraryModal();
+        if (typeof switchLibTab === 'function') switchLibTab('favorites');
+      } else {
+        dockOpenLibrary();
       }
     }
 
@@ -228,85 +268,65 @@
       return parseInt(localStorage.getItem(getResumeKey(slug, epIndex)) || '0', 10) || 0;
     }
 
-    // Không có duration thật trong dữ liệu resume_*, nên ước lượng tiến độ theo mốc phổ biến (tập ~45p, phim lẻ ~2h)
     function estimateProgressPct(sec) {
       const estDuration = sec <= 2700 ? 2700 : (sec <= 7200 ? 7200 : sec * 1.15);
       return Math.min(95, Math.max(6, Math.round((sec / estDuration) * 100)));
     }
 
     // ========================================================
-    // KỆ XEM TIẾP & YÊU THÍCH
-    // - Ẩn kệ nếu rỗng, không query khi chưa đăng nhập
-    // - <= 2 phim: lưới 2 cột khớp lưới chính; >= 3 phim: kệ vuốt ngang hé mép
+    // THẺ 16:9 DÙNG CHUNG CHO TẤT CẢ KỆ NGANG (thumb_url -> fallback poster_url)
+    // ========================================================
+    function buildCard16x9(m, { timeText = '', progressPct = 0 } = {}) {
+      const safeName = escapeHtml(m.name || 'Không rõ tên');
+      const primaryImg = escapeHtml(formatImageUrl(m.thumb_url || m.poster_url));
+      const fallbackImg = escapeHtml(formatImageUrl(m.poster_url || m.thumb_url));
+      const onErr = primaryImg !== fallbackImg ? ` onerror="this.onerror=null;this.src='${fallbackImg}';"` : '';
+      return `
+        <article class="shelf-card-16x9" onclick="openPlayer('${safeSlugAttr(m.slug)}')" title="${safeName}">
+          <div class="card16-thumb">
+            <img src="${primaryImg}" alt="${safeName}" loading="lazy"${onErr}>
+            <div class="card16-scrim"></div>
+            <div class="card16-overlay">
+              <span class="card16-title">${safeName}</span>
+              ${timeText ? `<span class="card16-time">${escapeHtml(timeText)}</span>` : ''}
+            </div>
+            ${progressPct > 0 ? `<div class="shelf-progress-track"><div class="shelf-progress-fill" style="width:${progressPct}%;"></div></div>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderShelfSkeleton16x9(listEl, count = 5) {
+      if (!listEl) return;
+      listEl.innerHTML = Array.from({ length: count }, () => `<div class="shelf-skel-16x9" aria-hidden="true"></div>`).join('');
+    }
+
+    // ========================================================
+    // KỆ CÁ NHÂN: XEM TIẾP & YÊU THÍCH
     // ========================================================
     let continueHeroMovie = null;
     let trendingMoviesCache = [];
-    let lastFavoriteItems = [];
 
-    function applyShelfLayout(sectionId, listId, count) {
+    function applyPersonalShelfState(sectionId, listId, count, gridWhenTwoOrLess) {
       const section = document.getElementById(sectionId);
       const list = document.getElementById(listId);
       if (!section || !list) return;
-      list.classList.toggle('is-grid', count <= 2);
+      list.classList.toggle('is-grid-2', Boolean(gridWhenTwoOrLess) && count > 0 && count <= 2);
       list.scrollLeft = 0;
       section.style.display = count > 0 ? 'block' : 'none';
       requestAnimationFrame(() => updateShelfNav(listId));
     }
 
-    function buildShelfCard(m, subText, progressPct) {
-      const safeName = escapeHtml(m.name || 'Không rõ tên');
-      const hasProgress = progressPct > 0;
-      return `
-        <article class="shelf-card" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
-          <div class="shelf-poster-wrap${hasProgress ? ' has-progress' : ''}">
-            <img src="${escapeHtml(formatImageUrl(m.poster_url || m.thumb_url))}" alt="${safeName}" loading="lazy">
-            ${hasProgress ? `<div class="shelf-progress-track"><div class="shelf-progress-fill" style="width:${progressPct}%;"></div></div>` : ''}
-          </div>
-          <div class="shelf-card-name">${safeName}</div>
-          ${subText ? `<div class="shelf-card-sub">${escapeHtml(subText)}</div>` : ''}
-        </article>
-      `;
-    }
-
-    function renderContinueShelf(items) {
-      const list = document.getElementById('continueShelfList');
-      if (!list) return;
-      list.innerHTML = items.map(m => {
-        const epIdx = m.epIndex !== undefined ? m.epIndex : 0;
-        const epLabel = m.epName || `Tập ${epIdx + 1}`;
-        const savedSec = getSavedResumeSeconds(m.slug, epIdx);
-        const hasProgress = savedSec > 10;
-        const sub = hasProgress ? `${epLabel} • ${formatWatchTime(savedSec)}` : epLabel;
-        return buildShelfCard(m, sub, hasProgress ? estimateProgressPct(savedSec) : 0);
-      }).join('');
-      applyShelfLayout('continueShelf', 'continueShelfList', items.length);
-    }
-
-    // Dòng phụ Yêu thích chỉ hiện khi có dữ liệu thật (năm/tập) từ danh sách phim đã tải; nếu không thì ẩn gọn
-    function renderFavoritesShelf(items) {
-      const list = document.getElementById('favoritesShelfList');
-      if (!list) return;
-      const cache = Array.isArray(allMoviesCache) ? allMoviesCache : [];
-      list.innerHTML = items.map(m => {
-        const match = cache.find(x => x && x.slug === m.slug);
-        const year = m.year || (match && match.year);
-        const ep = m.episode_current || (match && match.episode_current);
-        const sub = [year, ep].filter(Boolean).join(' • ');
-        return buildShelfCard(m, sub, 0);
-      }).join('');
-      applyShelfLayout('favoritesShelf', 'favoritesShelfList', items.length);
-    }
-
     async function loadPersonalShelves(user) {
+      const contList = document.getElementById('continueShelfList');
+      const favList = document.getElementById('favoritesShelfList');
+
       if (!user) {
         continueHeroMovie = null;
-        lastFavoriteItems = [];
-        ['continueShelfList', 'favoritesShelfList'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = '';
-        });
-        applyShelfLayout('continueShelf', 'continueShelfList', 0);
-        applyShelfLayout('favoritesShelf', 'favoritesShelfList', 0);
+        if (contList) contList.innerHTML = '';
+        if (favList) favList.innerHTML = '';
+        applyPersonalShelfState('continueShelf', 'continueShelfList', 0, false);
+        applyPersonalShelfState('favoritesShelf', 'favoritesShelfList', 0, true);
         if (trendingMoviesCache.length > 0) startHeroBanner(trendingMoviesCache);
         return;
       }
@@ -320,7 +340,19 @@
 
         const histItems = [];
         histSnap.forEach(doc => histItems.push(doc.data()));
-        renderContinueShelf(histItems);
+        if (contList) {
+          contList.innerHTML = histItems.map(m => {
+            const epIdx = m.epIndex !== undefined ? m.epIndex : 0;
+            const savedSec = getSavedResumeSeconds(m.slug, epIdx);
+            const hasProgress = savedSec > 10;
+            return buildCard16x9(m, {
+              timeText: hasProgress ? formatWatchTime(savedSec) : '',
+              progressPct: hasProgress ? estimateProgressPct(savedSec) : 0
+            });
+          }).join('');
+        }
+        applyPersonalShelfState('continueShelf', 'continueShelfList', histItems.length, false);
+
         continueHeroMovie = histItems[0] || null;
         if (continueHeroMovie) {
           showContinueHero(continueHeroMovie);
@@ -328,21 +360,125 @@
           startHeroBanner(trendingMoviesCache);
         }
 
-        lastFavoriteItems = [];
-        favSnap.forEach(doc => lastFavoriteItems.push(doc.data()));
-        renderFavoritesShelf(lastFavoriteItems);
+        const favItems = [];
+        favSnap.forEach(doc => favItems.push(doc.data()));
+        if (favList) {
+          favList.innerHTML = favItems.map(m => buildCard16x9(m)).join('');
+        }
+        applyPersonalShelfState('favoritesShelf', 'favoritesShelfList', favItems.length, true);
       } catch (err) {
-        applyShelfLayout('continueShelf', 'continueShelfList', 0);
-        applyShelfLayout('favoritesShelf', 'favoritesShelfList', 0);
+        applyPersonalShelfState('continueShelf', 'continueShelfList', 0, false);
+        applyPersonalShelfState('favoritesShelf', 'favoritesShelfList', 0, true);
       }
     }
 
-    // Mũi tên cuộn ngang cho chuột (chỉ hiện trên desktop có hover và khi kệ thật sự tràn)
+    // ========================================================
+    // CHUỖI KỆ DANH MỤC 16:9 (LAZY-LOAD QUA INTERSECTIONOBSERVER)
+    // ========================================================
+    const CATALOG_SHELVES = {
+      'xmas': {
+        listId: 'shelfList-xmas',
+        minItems: 3,
+        urls: [
+          'https://phimapi.com/v1/api/tim-kiem?keyword=giang%20sinh&limit=12',
+          'https://phimapi.com/v1/api/tim-kiem?keyword=christmas&limit=12',
+          'https://phimapi.com/v1/api/tim-kiem?keyword=noel&limit=12'
+        ]
+      },
+      'trending': { listId: 'shelfList-trending', urls: ['https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=2'] },
+      'chieu-rap': { listId: 'shelfList-chieu-rap', urls: ['https://phimapi.com/v1/api/danh-sach/phim-le?page=1&limit=12'] },
+      'phim-bo': { listId: 'shelfList-phim-bo', urls: ['https://phimapi.com/v1/api/danh-sach/phim-bo?page=1&limit=12'] },
+      'hoat-hinh': { listId: 'shelfList-hoat-hinh', urls: ['https://phimapi.com/v1/api/the-loai/hoat-hinh?page=1&limit=12'] },
+      'han-quoc': { listId: 'shelfList-han-quoc', urls: ['https://phimapi.com/v1/api/quoc-gia/han-quoc?page=1&limit=12'] },
+      'thai-lan': { listId: 'shelfList-thai-lan', urls: ['https://phimapi.com/v1/api/quoc-gia/thai-lan?page=1&limit=12'] },
+      'au-my': { listId: 'shelfList-au-my', urls: ['https://phimapi.com/v1/api/quoc-gia/au-my?page=1&limit=12'] },
+      'viet-nam': { listId: 'shelfList-viet-nam', urls: ['https://phimapi.com/v1/api/quoc-gia/viet-nam?page=1&limit=12'] }
+    };
+
+    const loadedCatalogKeys = new Set();
+
+    function extractApiItems(data) {
+      if (!data) return [];
+      if (data.data && Array.isArray(data.data.items)) return data.data.items;
+      if (Array.isArray(data.items)) return data.items;
+      return [];
+    }
+
+    async function loadCatalogShelf(key, sectionEl) {
+      if (loadedCatalogKeys.has(key)) return;
+      loadedCatalogKeys.add(key);
+
+      const cfg = CATALOG_SHELVES[key];
+      if (!cfg || !sectionEl) return;
+      const listEl = document.getElementById(cfg.listId);
+      if (!listEl) return;
+
+      renderShelfSkeleton16x9(listEl, 5);
+      const minRequired = cfg.minItems || 1;
+      const seenSlugs = new Set();
+      const collected = [];
+
+      for (const url of cfg.urls) {
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          const items = extractApiItems(data);
+          for (const item of items) {
+            if (item && item.slug && !seenSlugs.has(item.slug)) {
+              seenSlugs.add(item.slug);
+              collected.push(item);
+            }
+          }
+          if (collected.length >= 10) break;
+        } catch (err) {}
+      }
+
+      if (collected.length < minRequired) {
+        sectionEl.style.display = 'none';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = collected.slice(0, 14).map(m => buildCard16x9(m)).join('');
+      sectionEl.style.display = 'block';
+      requestAnimationFrame(() => updateShelfNav(cfg.listId));
+    }
+
+    function initLazyCatalogShelves() {
+      // Kệ Giáng Sinh tải sớm (nhẹ, 1-2 call) để hiện ngay nếu có phim thật
+      const xmasEl = document.getElementById('shelf-xmas');
+      if (xmasEl) loadCatalogShelf('xmas', xmasEl);
+
+      const sections = Array.from(document.querySelectorAll('.shelf-section[data-catalog]'))
+        .filter(el => el.dataset.catalog !== 'xmas');
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const el = entry.target;
+              io.unobserve(el);
+              loadCatalogShelf(el.dataset.catalog, el);
+            }
+          });
+        }, { rootMargin: '260px 0px' });
+
+        sections.forEach(el => {
+          const cfg = CATALOG_SHELVES[el.dataset.catalog];
+          if (cfg) renderShelfSkeleton16x9(document.getElementById(cfg.listId), 5);
+          io.observe(el);
+        });
+      } else {
+        sections.forEach(el => loadCatalogShelf(el.dataset.catalog, el));
+      }
+    }
+
+    // Mũi tên cuộn ngang cho chuột trên PC (>= 769px + hover)
     function updateShelfNav(listId) {
       const list = document.getElementById(listId);
       if (!list) return;
       const section = list.closest('.shelf-section');
-      const overflow = !list.classList.contains('is-grid') && list.scrollWidth > list.clientWidth + 4;
+      const overflow = !list.classList.contains('is-grid-2') && list.scrollWidth > list.clientWidth + 4;
       if (section) section.classList.toggle('has-overflow', overflow);
       const maxScroll = list.scrollWidth - list.clientWidth - 4;
       document.querySelectorAll(`.shelf-arrow[data-shelf="${listId}"]`).forEach(btn => {
@@ -352,22 +488,23 @@
     }
 
     function initShelfNav() {
-      ['continueShelfList', 'favoritesShelfList'].forEach(id => {
-        const list = document.getElementById(id);
-        if (list) list.addEventListener('scroll', () => updateShelfNav(id), { passive: true });
+      document.querySelectorAll('.shelf-scroll').forEach(list => {
+        if (list.id) {
+          list.addEventListener('scroll', () => updateShelfNav(list.id), { passive: true });
+        }
       });
       document.querySelectorAll('.shelf-arrow').forEach(btn => {
         btn.addEventListener('click', () => {
           const list = document.getElementById(btn.dataset.shelf);
           if (!list) return;
           const dir = parseInt(btn.dataset.dir, 10) || 1;
-          list.scrollBy({ left: dir * Math.max(240, list.clientWidth * 0.8), behavior: 'smooth' });
+          list.scrollBy({ left: dir * Math.max(260, list.clientWidth * 0.82), behavior: 'smooth' });
         });
       });
     }
 
     // ========================================================
-    // HERO: nạp ảnh trước rồi mới gắn (chống nháy/khoảng đen), token chống race giữa banner thịnh hành và Xem tiếp
+    // HERO: preload + fallback chống khoảng đen + 2 nút Xem ngay / Chi tiết
     // ========================================================
     let heroInterval = null;
     let heroIndex = 0;
@@ -376,7 +513,6 @@
     function setHeroImages(m) {
       const token = ++heroRenderToken;
       const backdrop = document.getElementById('heroBackdrop');
-      const poster = document.getElementById('heroPosterImg');
       const wideUrl = formatImageUrl(m.thumb_url || m.poster_url);
       const tallUrl = formatImageUrl(m.poster_url || m.thumb_url);
 
@@ -392,13 +528,6 @@
         pre.onerror = () => apply(tallUrl);
         pre.src = wideUrl;
       }
-
-      if (poster) {
-        poster.classList.remove('is-ready');
-        poster.onload = () => { if (token === heroRenderToken) poster.classList.add('is-ready'); };
-        poster.onerror = () => poster.classList.remove('is-ready');
-        poster.src = tallUrl;
-      }
     }
 
     function setHeroText({ badge, meta, title, desc, playText, slug }) {
@@ -410,6 +539,8 @@
       set('heroPlayText', playText);
       const btnPlay = document.getElementById('btnHeroPlay');
       if (btnPlay) btnPlay.onclick = () => openPlayer(slug);
+      const btnDetail = document.getElementById('btnHeroDetail');
+      if (btnDetail) btnDetail.onclick = () => openPlayer(slug);
     }
 
     function showContinueHero(m) {
@@ -451,13 +582,13 @@
         meta: String(m.year || 2026),
         title: m.name || 'Phim mới',
         desc: `${m.origin_name ? m.origin_name + ' — ' : ''}Chất lượng sắc nét, xem mượt và dịu mắt cho buổi tối của bạn.`,
-        playText: 'Xem Ngay',
+        playText: 'Xem ngay',
         slug: m.slug
       });
     }
 
     // ========================================================
-    // SKELETON LOADING & TẢI DANH SÁCH PHIM
+    // SKELETON LOADING, KHO PHIM ĐẦY ĐỦ & BỘ LỌC DROPDOWN
     // ========================================================
     function renderSkeletonGrid(containerId, count = 8) {
       const wrap = document.getElementById(containerId);
@@ -474,6 +605,9 @@
     async function fetchMovies(page = 1) {
       currentPage = page;
       renderSkeletonGrid('mainMovieGrid', 8);
+      if (page === 1) {
+        renderShelfSkeleton16x9(document.getElementById('shelfList-latest'), 5);
+      }
       try {
         const res = await fetch(`https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=${page}`);
         const data = await res.json();
@@ -485,8 +619,12 @@
           if (page === 1) {
             trendingMoviesCache = data.items.slice(0, 6);
             if (!continueHeroMovie) startHeroBanner(trendingMoviesCache);
+            const latestList = document.getElementById('shelfList-latest');
+            if (latestList) {
+              latestList.innerHTML = data.items.slice(0, 14).map(m => buildCard16x9(m)).join('');
+              requestAnimationFrame(() => updateShelfNav('shelfList-latest'));
+            }
             renderCommunityWidgets(data.items);
-            if (lastFavoriteItems.length > 0) renderFavoritesShelf(lastFavoriteItems);
           }
         } else {
           document.getElementById('mainMovieGrid').innerHTML = `<div class="grid-status-msg">Chưa có phim mới để hiển thị.</div>`;
@@ -498,12 +636,25 @@
 
     let currentActiveTopic = null;
 
+    function handleTopicSelectChange(selectEl) {
+      if (!selectEl) return;
+      const val = selectEl.value;
+      if (!val) {
+        resetToAllMovies(false);
+        return;
+      }
+      const label = selectEl.options[selectEl.selectedIndex] ? selectEl.options[selectEl.selectedIndex].text : val;
+      filterByTopic(val, label, 1);
+    }
+
     async function filterByTopic(topicSlug, topicTitle, page = 1) {
       currentActiveTopic = { slug: topicSlug, title: topicTitle };
       currentPage = page;
-      setActiveTopicChip(topicSlug);
 
-      document.getElementById('sectionMainTitle').innerText = `${topicTitle} (Trang ${page})`;
+      const sel = document.getElementById('topicFilterSelect');
+      if (sel && sel.value !== topicSlug) sel.value = topicSlug;
+
+      document.getElementById('sectionMainTitle').innerText = `${topicTitle.toUpperCase()} (TRANG ${page})`;
       renderSkeletonGrid('mainMovieGrid', 8);
       document.getElementById('moviesSection').scrollIntoView({ behavior: 'smooth' });
 
@@ -517,10 +668,18 @@
           url = `https://phimapi.com/v1/api/the-loai/kinh-di?page=${page}&limit=24`;
         } else if (topicSlug === 'han-quoc') {
           url = `https://phimapi.com/v1/api/quoc-gia/han-quoc?page=${page}&limit=24`;
+        } else if (topicSlug === 'thai-lan') {
+          url = `https://phimapi.com/v1/api/quoc-gia/thai-lan?page=${page}&limit=24`;
         } else if (topicSlug === 'au-my') {
           url = `https://phimapi.com/v1/api/quoc-gia/au-my?page=${page}&limit=24`;
+        } else if (topicSlug === 'viet-nam') {
+          url = `https://phimapi.com/v1/api/quoc-gia/viet-nam?page=${page}&limit=24`;
         } else if (topicSlug === 'chieu-rap') {
-          url = `https://phimapi.com/v1/api/danh-sach/phim-le?page=${page}`;
+          url = `https://phimapi.com/v1/api/danh-sach/phim-le?page=${page}&limit=24`;
+        } else if (topicSlug === 'phim-bo') {
+          url = `https://phimapi.com/v1/api/danh-sach/phim-bo?page=${page}&limit=24`;
+        } else if (topicSlug === 'giang-sinh') {
+          url = `https://phimapi.com/v1/api/tim-kiem?keyword=giang%20sinh&limit=24`;
         } else if (topicSlug === '4k') {
           url = `https://phimapi.com/v1/api/tim-kiem?keyword=4k&limit=24`;
         } else {
@@ -529,7 +688,7 @@
 
         const res = await fetch(url);
         const data = await res.json();
-        const items = (data.data && data.data.items) ? data.data.items : (data.items || []);
+        const items = extractApiItems(data);
 
         const pag = (data.data && data.data.params && data.data.params.pagination) || data.pagination || {};
         totalPages = pag.totalPages || Math.ceil((pag.totalItems || 24) / 24) || 1;
@@ -575,7 +734,7 @@
       if (!wrap) return;
       wrap.innerHTML = movies.map(m => {
         const safeName = escapeHtml(m.name || 'Không rõ tên');
-        const safeMeta = escapeHtml(`${m.year || 2026} • ${m.episode_current || m.type || 'FHD'}`);
+        const safeMeta = escapeHtml(`${m.year || 2026}`);
         const safeEp = escapeHtml(m.episode_current || '');
         return `
           <article class="movie-card" onclick="openPlayer('${safeSlugAttr(m.slug)}')">
@@ -637,12 +796,14 @@
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         renderPagination(currentPage, totalPages);
-        updateShelfNav('continueShelfList');
-        updateShelfNav('favoritesShelfList');
+        document.querySelectorAll('.shelf-scroll').forEach(list => {
+          if (list.id) updateShelfNav(list.id);
+        });
       });
     });
 
     window.onload = async () => {
+      initSnowPreference();
       initInboxDotObserver();
       initPlayerScrollLockObserver();
       initShelfNav();
@@ -658,4 +819,5 @@
         auth.onAuthStateChanged((user) => loadPersonalShelves(user));
       }
       fetchMovies(1);
+      initLazyCatalogShelves();
     };
