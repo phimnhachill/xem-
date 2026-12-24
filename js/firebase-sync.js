@@ -869,18 +869,20 @@
     // ========================================================
     let presenceInterval = null;
     let lastSyncedPresenceAvatar = null;
+    let lastCleanedPresenceUid = null;
     let unsubscribeOnlinePresence = null;
     let isOnlineListDelegationBound = false;
     const ONLINE_ACTIVE_WINDOW_MS = 180000; // 3 phút để tránh rớt người dùng khi iPhone/tab ngủ ngắn
 
     function getSafePresenceAvatar() {
       const myAvt = getMyAvatar();
-      if (myAvt && !myAvt.startsWith('data:') && myAvt.length <= 500) {
-        return myAvt;
+      if (myAvt) {
+        if (!myAvt.startsWith('data:') && myAvt.length <= 2000) return myAvt;
+        if (myAvt.startsWith('data:image/') && myAvt.length <= 25000) return myAvt;
       }
       if (isSignedInMember(currentUser) && currentUser.photoURL) {
         const safePhoto = sanitizeUrl(currentUser.photoURL, '');
-        if (safePhoto && !safePhoto.startsWith('data:') && safePhoto.length <= 500) {
+        if (safePhoto && !safePhoto.startsWith('data:') && safePhoto.length <= 2000) {
           return safePhoto;
         }
       }
@@ -892,21 +894,36 @@
       const uid = currentUser.uid;
       const isWatching = currentPlayingMovie ? currentPlayingMovie.name : null;
       const safeAvatar = getSafePresenceAvatar();
-      lastSyncedPresenceAvatar = safeAvatar;
-
-      const payload = {
+      const baseFields = {
         uid: uid,
         name: getMyName().slice(0, 50),
-        avatar: safeAvatar,
         isMember: isSignedInMember(),
         status: isWatching ? `Đang xem: ${String(isWatching).slice(0, 80)}` : 'Đang lướt web',
         lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
         locationInfo: { city: String(myLocationData.city || "Ẩn danh").slice(0, 60) }
       };
 
-      db.collection('online_presence').doc(uid).set(payload).catch(err => {
-        console.warn('[online_presence] Cập nhật thất bại:', err && err.code ? err.code : err, err && err.message ? err.message : '');
-      });
+      const needsFullWrite = forceAvatar || lastCleanedPresenceUid !== uid || lastSyncedPresenceAvatar !== safeAvatar;
+      const docRef = db.collection('online_presence').doc(uid);
+
+      if (needsFullWrite) {
+        const fullPayload = { ...baseFields, avatar: safeAvatar };
+        docRef.set(fullPayload).then(() => {
+          lastCleanedPresenceUid = uid;
+          lastSyncedPresenceAvatar = safeAvatar;
+        }).catch(err => {
+          console.warn('[online_presence] Cập nhật thất bại:', err && err.code ? err.code : err, err && err.message ? err.message : '');
+        });
+      } else {
+        docRef.update(baseFields).catch(err => {
+          if (err && err.code === 'not-found') {
+            lastCleanedPresenceUid = null;
+            updateOnlinePresence(true);
+            return;
+          }
+          console.warn('[online_presence] Cập nhật nhịp thất bại:', err && err.code ? err.code : err, err && err.message ? err.message : '');
+        });
+      }
     }
 
     function startPresenceHeartbeat() {
