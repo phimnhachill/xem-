@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body class="theme-xmas">
 
@@ -577,66 +577,117 @@
     <div class="pagination-wrapper"><div class="pagination-bar" id="paginationBar"></div></div>
   </section>
 
-  <!-- PLAYER MODAL -->
+  <!-- PLAYER MODAL — PHÒNG CHIẾU MỘT TRỤC -->
   <div class="player-modal" id="playerModal">
-    <div class="player-box">
-      <div class="player-top-bar">
-        <h3 id="playerMovieTitle" style="font-size:1.1rem; font-weight:700;">Tên Phim</h3>
-        <div class="player-tools">
-          <button class="btn-tool" onclick="toggleCinemaMode()"><i class="fa-solid fa-moon"></i> Rạp Chiếu</button>
-          <button class="btn-tool" onclick="document.getElementById('trollModal').style.display='flex'"><i class="fa-solid fa-sliders"></i> Sao Hỏa</button>
-          <button class="btn-tool" onclick="closePlayerModal()"><i class="fa-solid fa-xmark"></i> Đóng</button>
+    <div class="player-stage">
+      <div class="player-box">
+        <div class="player-top-bar">
+          <h3 id="playerMovieTitle" class="player-top-title">Tên Phim</h3>
+          <div class="player-tools">
+            <button type="button" class="btn-tool btn-player-ghost" onclick="toggleCinemaMode()" title="Chế độ Rạp Chiếu">
+              <i class="fa-solid fa-moon" aria-hidden="true"></i>
+              <span class="btn-tool-label">Rạp Chiếu</span>
+            </button>
+            <button type="button" class="btn-tool btn-player-ghost" onclick="document.getElementById('trollModal').style.display='flex'" title="Cài đặt Sao Hỏa">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+              <span class="btn-tool-label">Sao Hỏa</span>
+            </button>
+            <button type="button" class="btn-tool btn-player-ghost btn-player-close" onclick="closePlayerModal()" title="Đóng trình phát">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              <span class="btn-tool-label">Đóng</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="video-wrapper" id="videoWrapper">
+          <video id="videoPlayer" controls playsinline webkit-playsinline x5-playsinline></video>
+          <div class="seek-touch-area seek-touch-left" id="seekTouchLeft"></div>
+          <div class="seek-touch-area seek-touch-right" id="seekTouchRight"></div>
+          <div class="seek-indicator left" id="seekIndicatorLeft"><i class="fa-solid fa-backward"></i> -10s</div>
+          <div class="seek-indicator right" id="seekIndicatorRight">+10s <i class="fa-solid fa-forward"></i></div>
+        </div>
+
+        <!-- BÀN ĐIỀU KHIỂN MÁY CHIẾU (PROJECTION CONSOLE) -->
+        <div class="projection-console">
+          <div class="console-top-row">
+            <div class="server-choice-wrap" id="serverChoiceWrap">
+              <div class="console-micro-label">Bản Dịch &amp; Âm Thanh</div>
+              <div class="server-tabs" id="serverList"></div>
+            </div>
+            <div class="console-actions">
+              <button type="button" class="btn-fav" id="btnToggleFav" onclick="toggleFavorite()">
+                <i class="fa-regular fa-heart" id="favIcon"></i>
+                <span id="favText">Yêu Thích</span>
+              </button>
+              <button type="button" class="btn-fav btn-share-movie" onclick="openShareModal()">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Gửi Bạn</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-episodes-row">
+            <div class="console-micro-label">Chọn Tập</div>
+            <div class="episodes-grid" id="episodesList"></div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div class="video-wrapper" id="videoWrapper">
-        <video id="videoPlayer" controls playsinline webkit-playsinline x5-playsinline></video>
-        <div class="seek-touch-area seek-touch-left" id="seekTouchLeft"></div>
-        <div class="seek-touch-area seek-touch-right" id="seekTouchRight"></div>
-        <div class="seek-indicator left" id="seekIndicatorLeft"><i class="fa-solid fa-backward"></i> -10s</div>
-        <div class="seek-indicator right" id="seekIndicatorRight">+10s <i class="fa-solid fa-forward"></i></div>
-      </div>
-
+    <div class="player-box player-body-wrap">
+      <!-- LƯỚI BIÊN TẬP: PLAYBILL (TRÁI) + SỔ LƯU BÚT (PHẢI) -->
       <div class="player-details-container">
         <div class="player-col-left">
           <div class="movie-metadata">
             <div class="movie-metadata-header">
               <h2 class="movie-metadata-title" id="metaTitle">Tên Phim</h2>
-              <button class="btn-fav" id="btnToggleFav" onclick="toggleFavorite()"><i class="fa-regular fa-heart" id="favIcon"></i> <span id="favText">Yêu Thích</span></button>
-              <button class="btn-fav" style="background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); margin-left:8px;" onclick="openShareModal()">
-                <i class="fa-solid fa-paper-plane"></i> Gửi Bạn
-              </button>
-            </div>
-            <div>
-              <span class="meta-tag" style="background:var(--primary);" id="metaYear">2026</span>
-              <span class="meta-tag" id="metaQuality">FHD</span>
+              <div class="movie-meta-line">
+                <span class="meta-year" id="metaYear">2026</span>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span class="meta-quality" id="metaQuality">FHD</span>
+              </div>
             </div>
             <p class="movie-desc-text" id="metaDesc"></p>
             <div class="movie-cast-info">
-              <p><strong>Đạo diễn:</strong> <span id="metaDirector"></span></p>
-              <p><strong>Diễn viên:</strong> <span id="metaActor"></span></p>
-            </div>
-            
-            <div class="server-choice-wrap" id="serverChoiceWrap">
-              <div style="font-size:0.88rem; font-weight:700; color:#38bdf8; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-headphones"></i> Chọn Bản Dịch & Âm Thanh:
+              <div class="credit-block">
+                <span class="credit-label">ĐẠO DIỄN</span>
+                <span class="credit-value" id="metaDirector"></span>
               </div>
-              <div class="server-tabs" id="serverList"></div>
+              <div class="credit-block">
+                <span class="credit-label">DIỄN VIÊN</span>
+                <span class="credit-value credit-cast-clamp" id="metaActor"></span>
+                <button type="button" class="btn-cast-toggle" id="btnToggleCast" onclick="toggleCastExpand()" style="display:none;">Xem thêm</button>
+              </div>
             </div>
-
-            <h3 style="font-size:1rem; margin-top:16px; margin-bottom:8px;">Chọn Tập:</h3>
-            <div class="episodes-grid" id="episodesList"></div>
           </div>
+        </div>
 
+        <div class="player-col-comments">
           <div class="comment-section">
             <h3 class="comment-title">Bình Luận (<span id="commentCount">0</span>)</h3>
             <div id="commentInputBox"></div>
             <div class="comment-list" id="commentList"></div>
           </div>
         </div>
+      </div>
 
-        <div class="player-col-right">
-          <h3 class="related-title">Có Thể Bạn Thích</h3>
+      <!-- DẢI PHIM 35MM NGANG Ở ĐÁY ("SUẤT CHIẾU KẾ TIẾP") -->
+      <div class="player-col-right filmstrip-section">
+        <div class="filmstrip-head">
+          <div class="filmstrip-heading-group">
+            <span class="filmstrip-kicker">SUẤT CHIẾU KẾ TIẾP</span>
+            <h3 class="related-title">Có Thể Bạn Thích</h3>
+          </div>
+          <div class="filmstrip-nav">
+            <button type="button" class="filmstrip-arrow" onclick="scrollRelatedStrip(-1)" aria-label="Cuộn trái">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <button type="button" class="filmstrip-arrow" onclick="scrollRelatedStrip(1)" aria-label="Cuộn phải">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+          </div>
+        </div>
+        <div class="filmstrip-track-wrap">
           <div class="related-grid" id="relatedMoviesGrid"></div>
         </div>
       </div>
@@ -765,47 +816,64 @@
     </div>
   </div>
 
-  <!-- SHEET CÁ NHÂN (DI CHUYỂN TRỰC TIẾP HOOK GỐC, KHÔNG NHÂN ĐÔI ID) -->
+  <!-- SHEET CÁ NHÂN — CUỐNG VÉ VÀO CỬA VIP -->
   <div class="account-sheet-overlay" id="accountSheet" onclick="if(event.target === this) closeAccountSheet()">
     <div class="account-sheet-card" role="dialog" aria-modal="true" aria-label="Cá nhân">
-      <div class="account-sheet-handle" aria-hidden="true"></div>
-      <div class="account-sheet-head">
-        <h3>Cá nhân</h3>
-        <button type="button" class="btn-tool" onclick="closeAccountSheet()" aria-label="Đóng">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
-        </button>
-      </div>
-
-      <div class="account-profile-row">
-        <div id="authContainer">
-          <button type="button" class="btn-auth" onclick="closeAccountSheet(); openAuthModal('login')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
-            Đăng nhập
+      <div class="account-ticket-top">
+        <div class="account-sheet-handle" aria-hidden="true"></div>
+        <div class="account-sheet-head">
+          <span class="account-ticket-kicker">VÉ VÀO RẠP · CÁ NHÂN</span>
+          <button type="button" class="account-close-btn" onclick="closeAccountSheet()" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
           </button>
+        </div>
+
+        <div class="account-profile-row">
+          <div id="authContainer">
+            <button type="button" class="btn-auth" onclick="closeAccountSheet(); openAuthModal('login')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
+              Đăng nhập
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="account-menu-list">
-        <button type="button" class="account-menu-item" id="btnLibrary" onclick="closeAccountSheet(); openLibraryModal()" style="display:none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
-          <span>Tủ Phim</span>
-        </button>
+      <div class="account-ticket-tear" aria-hidden="true">
+        <span class="account-tear-line"></span>
+      </div>
 
-        <button type="button" class="account-menu-item" id="btnInbox" onclick="closeAccountSheet(); openInboxModal()" style="display:none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-          <span>Hòm Thư</span>
-          <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
-        </button>
+      <div class="account-ticket-bottom">
+        <div class="account-menu-list">
+          <button type="button" class="account-menu-item" id="btnLibrary" onclick="closeAccountSheet(); openLibraryModal()" style="display:none;">
+            <span class="account-menu-num" aria-hidden="true">01</span>
+            <span class="account-menu-title">Tủ Phim</span>
+            <span class="account-menu-meta">phim đã lưu</span>
+          </button>
 
-        <button type="button" class="account-menu-item" onclick="closeAccountSheet(); openLeaderboard()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-          <span>Bảng xếp hạng</span>
-        </button>
+          <button type="button" class="account-menu-item" id="btnInbox" onclick="closeAccountSheet(); openInboxModal()" style="display:none;">
+            <span class="account-menu-num" aria-hidden="true">02</span>
+            <span class="account-menu-title">Hòm Thư</span>
+            <span class="account-menu-right">
+              <span class="account-menu-meta">tin &amp; thiệp</span>
+              <span class="inbox-badge-count" id="inboxBadge" style="display:none;">0</span>
+            </span>
+          </button>
 
-        <button type="button" class="account-menu-item" onclick="closeAccountSheet(); showOnlineUsersModal()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          <span>Người đang online</span>
-        </button>
+          <button type="button" class="account-menu-item" onclick="closeAccountSheet(); openLeaderboard()">
+            <span class="account-menu-num" aria-hidden="true">03</span>
+            <span class="account-menu-title">Bảng xếp hạng</span>
+            <span class="account-menu-meta">top cày phim</span>
+          </button>
+
+          <button type="button" class="account-menu-item" onclick="closeAccountSheet(); showOnlineUsersModal()">
+            <span class="account-menu-num" aria-hidden="true">04</span>
+            <span class="account-menu-title">Người đang online</span>
+            <span class="account-menu-meta account-online-meta">
+              <span class="online-status-dot" aria-hidden="true"></span>
+              <span id="sheetOnlineCount">1</span> đang xem
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -841,8 +909,8 @@
   <script src="js/config.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
   <script src="js/poke-fx.js?v=7"></script>
-  <script src="js/firebase-sync.js?v=11"></script>
-  <script src="js/player.js?v=4"></script>
+  <script src="js/firebase-sync.js?v=12"></script>
+  <script src="js/player.js?v=5"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>
 </html>

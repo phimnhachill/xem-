@@ -179,7 +179,15 @@
           const parsedDoc = new DOMParser().parseFromString(String(m.content || ''), 'text/html');
           document.getElementById('metaDesc').innerText = (parsedDoc.body && parsedDoc.body.textContent) ? parsedDoc.body.textContent : "";
           document.getElementById('metaDirector').innerText = m.director && m.director[0] ? m.director.join(", ") : 'Đang cập nhật';
-          document.getElementById('metaActor').innerText = m.actor && m.actor[0] ? m.actor.join(", ") : 'Đang cập nhật';
+          const actorEl = document.getElementById('metaActor');
+          const actorText = m.actor && m.actor[0] ? m.actor.join(", ") : 'Đang cập nhật';
+          actorEl.innerText = actorText;
+          actorEl.classList.remove('is-expanded');
+          const castToggleBtn = document.getElementById('btnToggleCast');
+          if (castToggleBtn) {
+            castToggleBtn.textContent = 'Xem thêm';
+            castToggleBtn.style.display = 'none';
+          }
           
           const userPref = localStorage.getItem('phimnha_audio_pref') || 'tm';
           currentServerIndex = 0;
@@ -203,7 +211,7 @@
             showToast("Phim hiện chưa có nguồn phát!", true);
           }
           
-          const related = allMoviesCache.filter(x => x.slug !== m.slug).sort(() => 0.5 - Math.random()).slice(0, 4);
+          const related = allMoviesCache.filter(x => x.slug !== m.slug).sort(() => 0.5 - Math.random()).slice(0, 8);
           renderGrid('relatedMoviesGrid', related);
           
           checkFavoriteStatus(); 
@@ -213,6 +221,7 @@
 
           document.getElementById('playerModal').style.display = 'flex'; 
           document.getElementById('playerModal').scrollTo(0,0);
+          requestAnimationFrame(syncCastToggleVisibility);
         }
       } catch (err) { showToast("Lỗi tải phim!", true); }
     }
@@ -432,6 +441,32 @@
       } else { 
         modal.classList.remove('cinema-mode-active'); 
       } 
+    }
+
+    function syncCastToggleVisibility() {
+      const actorEl = document.getElementById('metaActor');
+      const btn = document.getElementById('btnToggleCast');
+      if (!actorEl || !btn) return;
+      if (actorEl.classList.contains('is-expanded')) {
+        btn.style.display = 'inline-block';
+        return;
+      }
+      btn.style.display = (actorEl.scrollHeight - actorEl.clientHeight > 3) ? 'inline-block' : 'none';
+    }
+
+    function toggleCastExpand() {
+      const actorEl = document.getElementById('metaActor');
+      const btn = document.getElementById('btnToggleCast');
+      if (!actorEl || !btn) return;
+      const expanded = actorEl.classList.toggle('is-expanded');
+      btn.textContent = expanded ? 'Thu gọn' : 'Xem thêm';
+    }
+
+    function scrollRelatedStrip(dir) {
+      const track = document.getElementById('relatedMoviesGrid');
+      if (!track) return;
+      const step = Math.max(260, Math.floor(track.clientWidth * 0.72));
+      track.scrollBy({ left: dir * step, behavior: 'smooth' });
     }
 
     function triggerTrollQuality(val) {

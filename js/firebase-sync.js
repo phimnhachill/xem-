@@ -1014,6 +1014,8 @@
         const count = Math.max(activeUsers.length, 1);
         const countEl = document.getElementById('onlineCountText');
         if (countEl) countEl.innerText = count;
+        const sheetCountEl = document.getElementById('sheetOnlineCount');
+        if (sheetCountEl) sheetCountEl.innerText = count;
         const modalCount = document.getElementById('modalOnlineCount');
         if (modalCount) modalCount.innerText = count;
 
@@ -1739,12 +1741,23 @@
       if (isSignedInMember(user)) {
         const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên');
         const photo = sanitizeUrl(getMyAvatar(), defaultAvatar);
-        const adminBadge = isWebAdmin(user) ? ' ' + renderAdminVipBadgeHtml() : '';
-        const adminDot = isWebAdmin(user) ? '<span id="adminAvatarWishDot" class="admin-avatar-wish-dot" style="display:none;" aria-hidden="true"></span>' : '';
+        const isAdminUser = isWebAdmin(user);
+        const adminBadge = isAdminUser ? renderAdminVipBadgeHtml() : '';
+        const adminDot = isAdminUser ? '<span id="adminAvatarWishDot" class="admin-avatar-wish-dot" style="display:none;" aria-hidden="true"></span>' : '';
+        const rawAvatarImg = `<img src="${escapeHtml(photo)}" class="user-avatar-img" alt="${escapeHtml(name)}">`;
+        const avatarBlock = isAdminUser
+          ? renderAdminAvatarWrapHtml(rawAvatarImg, 'is-hero')
+          : `<span class="user-hero-avatar-plain">${rawAvatarImg}</span>`;
         authContainer.innerHTML = `
-          <div class="user-profile-btn" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân" style="position:relative;">
-            <img src="${escapeHtml(photo)}" class="user-avatar-img" alt="${escapeHtml(name)}">${adminDot}
-            <span style="font-size:0.85rem;font-weight:700;padding:0 4px;">${escapeHtml(name)}</span>${adminBadge}
+          <div class="user-profile-btn${isAdminUser ? ' is-admin-hero' : ''}" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân" role="button" tabindex="0">
+            <span class="user-hero-avatar-slot">${avatarBlock}${adminDot}</span>
+            <span class="user-hero-meta">
+              <span class="user-hero-name-row">
+                <span class="user-hero-name">${escapeHtml(name)}</span>${adminBadge}
+              </span>
+              <span class="user-hero-sub">Hồ sơ &amp; tùy chỉnh</span>
+            </span>
+            <span class="user-hero-chevron" aria-hidden="true">›</span>
           </div>
         `;
         if (btnLib) btnLib.style.display = 'flex';
@@ -2044,7 +2057,7 @@
       if (!box) return;
       if (isSignedInMember()) {
         const safeAvt = sanitizeUrl(getMyAvatar(), defaultAvatar);
-        box.innerHTML = `<div class="comment-input-wrap"><img src="${escapeHtml(safeAvt)}" alt="Avatar"><div class="comment-input-area"><textarea id="txtComment" placeholder="Bình luận (Enter để xuống dòng)..."></textarea><button type="button" class="btn-send-cmt" onclick="submitComment()">Gửi Bình Luận</button></div></div>`;
+        box.innerHTML = `<div class="comment-input-wrap"><img src="${escapeHtml(safeAvt)}" alt="Avatar"><div class="comment-input-area"><textarea id="txtComment" placeholder="Viết cảm nghĩ của bạn về bộ phim..."></textarea><div class="comment-input-foot"><span class="comment-input-hint">Enter để xuống dòng</span><button type="button" class="btn-send-cmt" onclick="submitComment()">Gửi Bình Luận</button></div></div></div>`;
       } else {
         box.innerHTML = `<div style="text-align:center; padding: 20px; background:rgba(255,255,255,0.03); border-radius:12px; border:1px dashed rgba(255,255,255,0.2); margin-bottom:24px;"><p style="margin-bottom:12px; color:var(--text-muted);">Vui lòng đăng nhập để bình luận</p><button type="button" class="btn-auth" style="margin:0 auto;" onclick="openAuthModal('login')">Đăng Nhập</button></div>`;
       }
