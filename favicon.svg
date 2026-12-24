@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Nền vuông bo góc Phim Nhà -->
+  <rect x="1.2" y="1.2" width="61.6" height="61.6" rx="14" fill="#0a0a0c" stroke="#2d1419" stroke-width="1.8"/>
+
+  <!-- Lớp 1: Khuôn mèo độc quyền dùng quanh năm -->
+  <g id="cat-base">
+    <!-- Dải khăn cổ đỏ rượu thương hiệu -->
+    <path d="M17 51.5 Q32 56.5 47 51.5 L49 58.2 Q32 61.8 15 58.2 Z" fill="#9e111d"/>
+    <path d="M22 54.4 Q32 57.6 42 54.4 L43 58.6 Q32 60.8 21 58.6 Z" fill="#7a0b15"/>
+
+    <!-- Tai trái & tai phải (tai phải lộ rõ hoàn toàn để nhận diện ở 16x16) -->
+    <path d="M15.5 36 L13.5 19.5 L27 26.5 Z" fill="#f5f2ed"/>
+    <path d="M17 32.5 L16 23.5 L23.5 27.5 Z" fill="#c92230"/>
+
+    <path d="M37 26.5 L51 17.5 L49 36 Z" fill="#f5f2ed"/>
+    <path d="M40.5 28 L48 22 L46.8 33 Z" fill="#c92230"/>
+
+    <!-- Đầu mèo bầu gọn, dịch nhẹ xuống dưới tâm chừa chỗ cho phụ kiện mùa -->
+    <path d="M13.5 40 C13.5 30.2 21 25 32 25 C43 25 50.5 30.2 50.5 40 C50.5 48.6 42.8 54 32 54 C21.2 54 13.5 48.6 13.5 40 Z" fill="#f5f2ed"/>
+    <!-- Bóng nhẹ dưới cằm -->
+    <path d="M18.5 49.5 Q32 55 45.5 49.5 Q32 52.8 18.5 49.5 Z" fill="#ded7cd"/>
+
+    <!-- Biểu cảm điềm tĩnh cá tính (đường nét dày gọn, không ria mảnh) -->
+    <path d="M19.5 38.2 C21.2 35.4 25.8 35.6 27.5 38.8 C25.8 41.4 21.4 41.4 19.5 38.2 Z" fill="#120e10"/>
+    <circle cx="24.5" cy="38.1" r="1.05" fill="#f5f2ed"/>
+
+    <path d="M44.5 38.2 C42.8 35.4 38.2 35.6 36.5 38.8 C38.2 41.4 42.6 41.4 44.5 38.2 Z" fill="#120e10"/>
+    <circle cx="41.3" cy="38.1" r="1.05" fill="#f5f2ed"/>
+
+    <!-- Mũi tam giác & miệng gọn tối giản -->
+    <path d="M29.3 42.5 H34.7 L32 45.6 Z" fill="#c92230"/>
+    <path d="M28.4 47.1 Q30.3 49.2 32 46.9 Q33.7 49.2 35.6 47.1" fill="none" stroke="#120e10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- season-tet slot: thêm cành đào #ff9eb5 / hoa 5 cánh nhỏ tại góc trên phải & sau tai phải (x=42..58, y=8..24) khi đổi mùa -->
+
+  <!-- Lớp 2: Phụ kiện mùa Giáng Sinh (đội nghiêng trái, chừa lộ rõ tai phải) -->
+  <g id="season-noel">
+    <!-- Thân mũ Noel đỏ rượu -->
+    <path d="M11.5 27.5 C12.5 14.5 23.5 7.5 35.5 12.2 C38.5 13.4 40 17.5 39.2 22.8 L11.5 27.5 Z" fill="#9e111d"/>
+    <!-- Mảng tối gập chóp rủ sang trái (gọn trong đường viền mũ) -->
+    <path d="M11.5 27.5 C12.1 19.6 15.6 14.3 20.6 12.1 C17.8 16.4 17.2 21.3 18.2 26.3 Z" fill="#7a0b15"/>
+    <!-- Viền lông trắng kem bo gọn trên trán -->
+    <path d="M10.5 28.2 Q24.5 22.5 40 23.4" fill="none" stroke="#d9d1c7" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M10.5 27.2 Q24.5 21.5 40 22.4" fill="none" stroke="#f5f2ed" stroke-width="5.6" stroke-linecap="round"/>
+    <!-- Quả bông chóp mũ trắng kem + điểm nhấn vàng đồng nhỏ -->
+    <circle cx="10.2" cy="18.2" r="4.3" fill="#f5f2ed"/>
+    <circle cx="9.2" cy="17" r="1.25" fill="#e8c07d"/>
+  </g>
+</svg>
