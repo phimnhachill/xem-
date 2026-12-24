@@ -3191,7 +3191,96 @@
         else runNormalPokeFx(session, overlay);
       }
 
+      // ---- Hiệu ứng "Mèo vả" gọn vui thuần client (chỉ cho normal poke từ người thường/khách) ----
+      let activeCatSlapCleanup = null;
+
+      function triggerCatSlapSfx() {
+        try {
+          if (!isPokeSfxEnabled()) return;
+          const ctx = getSafeAudioCtx();
+          if (!ctx) return;
+          // Đồng bộ với khoảnh khắc vả (~0.17s sau khi bắt đầu) — âm lượng thấp <= 0.14
+          playSfxNoise(ctx, 0.165, 0.065, 0.11, 1650, 'bandpass', 0.08);
+          playSfxNote(ctx, 185, 0.165, 0.085, 'triangle', 0.12, 78, 0.06);
+        } catch (e) {}
+      }
+
+      function playNormalCatSlapFx(toastEl) {
+        if (typeof activeCatSlapCleanup === 'function') {
+          activeCatSlapCleanup();
+          activeCatSlapCleanup = null;
+        }
+
+        const reducedMotion = Boolean(
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+        triggerCatSlapSfx();
+        if (reducedMotion || !toastEl) return;
+
+        const rect = toastEl.getBoundingClientRect();
+        if (!rect || (rect.width === 0 && rect.height === 0)) return;
+
+        const vw = window.innerWidth || document.documentElement.clientWidth || 375;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 667;
+        const impactX = Math.max(48, Math.min(vw - 24, rect.right - 10));
+        const impactY = Math.max(48, Math.min(vh - 48, rect.top + Math.min(34, rect.height * 0.42)));
+
+        const overlay = document.createElement('div');
+        overlay.className = 'cat-slap-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+
+        const rig = document.createElement('div');
+        rig.className = 'cat-slap-rig';
+        rig.style.left = `${Math.round(impactX)}px`;
+        rig.style.top = `${Math.round(impactY)}px`;
+
+        rig.innerHTML = `
+          <svg class="cat-slap-impact" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <line x1="20" y1="22" x2="7" y2="11" stroke="#f5f2ed" stroke-width="2" stroke-linecap="round"/>
+            <line x1="18" y1="24" x2="4" y2="25" stroke="#d4828c" stroke-width="2" stroke-linecap="round"/>
+            <line x1="21" y1="27" x2="10" y2="37" stroke="#f5f2ed" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="cat-slap-paw" viewBox="0 0 92 78" fill="none" aria-hidden="true">
+            <path d="M54 14C66 13 80 18 89 24L89 56C78 60 64 62 52 60C38 58 26 52 21 43C17 36 18 26 26 20C33 15 43 14.5 54 14Z" fill="#ece4da" stroke="#18151b" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M23 25C15 24 10 29 11 35C12 40 18 42 25 40" fill="#ece4da" stroke="#18151b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 19C20 14 14 17 14 23C14 28 20 31 27 29" fill="#ece4da" stroke="#18151b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M36 16C31 10 24 11 23 17C22 22 27 26 34 25" fill="#ece4da" stroke="#18151b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M29 45C22 46 18 52 21 57C24 61 31 60 36 55" fill="#ece4da" stroke="#18151b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M62 21C70 20 79 23 86 27L86 49C78 52 69 53 61 52C57 44 57 29 62 21Z" fill="#d8cec2"/>
+            <ellipse cx="42" cy="39" rx="10.5" ry="9" transform="rotate(-10 42 39)" fill="#d4828c"/>
+            <ellipse cx="21" cy="33" rx="4.2" ry="3.2" transform="rotate(-16 21 33)" fill="#d4828c"/>
+            <ellipse cx="24" cy="23" rx="4" ry="3.1" transform="rotate(-8 24 23)" fill="#d4828c"/>
+            <ellipse cx="32" cy="18.5" rx="3.9" ry="3" transform="rotate(8 32 18.5)" fill="#d4828c"/>
+            <ellipse cx="28" cy="51.5" rx="4" ry="3" transform="rotate(-24 28 51.5)" fill="#d4828c"/>
+          </svg>
+        `;
+
+        overlay.appendChild(rig);
+        document.body.appendChild(overlay);
+
+        let cleaned = false;
+        let fallbackTimer = null;
+        const cleanup = () => {
+          if (cleaned) return;
+          cleaned = true;
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          if (activeCatSlapCleanup === cleanup) activeCatSlapCleanup = null;
+        };
+        activeCatSlapCleanup = cleanup;
+
+        const pawEl = rig.querySelector('.cat-slap-paw');
+        if (pawEl) {
+          pawEl.addEventListener('animationend', cleanup, { once: true });
+        }
+        fallbackTimer = setTimeout(cleanup, 700);
+      }
+
       window.playPokeFx = playPokeFx;
+      window.playNormalCatSlapFx = playNormalCatSlapFx;
       window.cleanupPokeFx = cleanupPokeFx;
       window.cleanupKarmaRewrite = cleanupKarmaRewrite;
       window.isPokeSfxEnabled = isPokeSfxEnabled;

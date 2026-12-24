@@ -787,7 +787,7 @@
       if (pokeType === 'normal') {
         pokeMsg = adminNow
           ? (typeof customMessage === 'string' ? customMessage.trim().slice(0, 160) : '')
-          : pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)];
+          : '';
       } else {
         pokeMsg = meta.msg;
       }
@@ -1042,7 +1042,7 @@
       const toast = document.getElementById('pokeNotification');
       if (!toast) return;
       toast.style.display = 'none';
-      toast.classList.remove('is-open', 'active-shake', 'is-admin-toast');
+      toast.classList.remove('is-open', 'active-shake', 'is-cat-slapped', 'is-admin-toast');
     }
 
     function triggerPokeNotice(data) {
@@ -1051,10 +1051,20 @@
 
       const isFromAdmin = isAdminUid(data.fromUid);
       const isAdminSpecialPoke = isFromAdmin && ADMIN_POKE_TYPES.includes(data.pokeType);
-      if (typeof playPokeFx === 'function') {
-        playPokeFx(isAdminSpecialPoke ? data.pokeType : 'normal', data.fromName || (isAdminSpecialPoke ? 'Admin' : 'Ai đó'));
-      } else if (!isAdminSpecialPoke) {
-        playSoftChime();
+      const isNormalNonAdmin = !isFromAdmin && (data.pokeType === 'normal' || !data.pokeType);
+
+      if (isFromAdmin) {
+        if (typeof playPokeFx === 'function') {
+          playPokeFx(isAdminSpecialPoke ? data.pokeType : 'normal', data.fromName || (isAdminSpecialPoke ? 'Admin' : 'Ai đó'));
+        } else if (!isAdminSpecialPoke) {
+          playSoftChime();
+        }
+      } else if (!isNormalNonAdmin) {
+        if (typeof playPokeFx === 'function') {
+          playPokeFx('normal', data.fromName || 'Ai đó');
+        } else {
+          playSoftChime();
+        }
       }
 
       if (navigator.vibrate) {
@@ -1072,17 +1082,12 @@
       const quoteEl = document.getElementById('pokeSenderQuote');
       const rawMsg = typeof data.message === 'string' ? data.message.trim() : '';
       if (quoteEl) {
-        if (isFromAdmin) {
-          if (rawMsg) {
-            quoteEl.textContent = rawMsg;
-            quoteEl.style.display = 'block';
-          } else {
-            quoteEl.textContent = '';
-            quoteEl.style.display = 'none';
-          }
-        } else {
-          quoteEl.textContent = rawMsg ? `"${rawMsg}"` : '"👉 Ê cày tiếp phim đi kìa!"';
+        if (isFromAdmin && rawMsg) {
+          quoteEl.textContent = rawMsg;
           quoteEl.style.display = 'block';
+        } else {
+          quoteEl.textContent = '';
+          quoteEl.style.display = 'none';
         }
       }
 
@@ -1094,12 +1099,21 @@
         };
       }
 
-      toast.classList.remove('is-open', 'active-shake', 'is-admin-toast');
+      toast.classList.remove('is-open', 'active-shake', 'is-cat-slapped', 'is-admin-toast');
       if (isFromAdmin) toast.classList.add('is-admin-toast');
       toast.style.display = 'block';
       void toast.offsetWidth;
       toast.classList.add('is-open');
-      if (!isFromAdmin) toast.classList.add('active-shake');
+      if (isNormalNonAdmin) {
+        toast.classList.add('is-cat-slapped');
+        if (typeof playNormalCatSlapFx === 'function') {
+          playNormalCatSlapFx(toast);
+        } else {
+          playSoftChime();
+        }
+      } else if (!isFromAdmin) {
+        toast.classList.add('active-shake');
+      }
 
       clearTimeout(pokeNotificationTimeout);
       pokeNotificationTimeout = setTimeout(() => {

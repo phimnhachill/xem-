@@ -49,22 +49,7 @@
 
     const presetAvatarsList = CAT_AVATAR_CATALOG.map(c => c.url);
 
-    const pokeQuotes = [
-      "🍿 Ê mọt phim! Chúc bạn xem phim vui vẻ, bớt cô đơn lại nhé!",
-      "🥀 Người ta có đôi có cặp đi chơi, còn bạn ở đây cày phim một mình à?",
-      "💔 Nghe nói người yêu cũ của bạn vừa có người yêu mới rồi đấy...",
-      "🚗 Chúc mừng bạn đã thăng cấp thành 'Lốp Dự Phòng Kim Cương'!",
-      "👀 Chúng ta chỉ là mập mờ thôi, đừng nghĩ sẽ có danh phận nhé!",
-      "👑 Bá khí ngút trời nhưng trong lòng toàn là vết thương tình cảm!",
-      "💬 Nhắn tin cả ngày không rep, mà thấy online cày phim là sao ta?",
-      "🧊 Trái tim người ta lạnh giá rồi, phim này có sưởi ấm được đâu!",
-      "🚶‍♂️ Cô ấy bỏ bạn đi rồi, thôi ở lại đây cày nốt tập phim đi bạn hiền...",
-      "☕ Uống ngụm nước, xem tập phim rồi quên kẻ vô tâm đó đi nào!",
-      "🎭 Diễn viên trong phim diễn đạt lắm, nhưng chưa bằng người ta diễn yêu bạn đâu!",
-      "🚨 CẢNH BÁO: Bạn vừa bị chọc thủng màng tim vì quá rảnh rỗi!",
-      "✨ Chúc bạn một buổi xem phim siêu cuốn, drama ngoài đời cứ kệ đi!",
-      "🌧️ Ngoài trời mưa rơi tầm tã, trong lòng bạn đã có ai lau nước mắt chưa?"
-    ];
+    const pokeQuotes = [];
 
     let serverTimeOffset = 0;
 
