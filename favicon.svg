@@ -1,45 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="catFur" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f9a84c"/>
-      <stop offset="60%" stop-color="#ec8732"/>
-      <stop offset="100%" stop-color="#dd6b20"/>
+    <linearGradient id="fur" x1="25%" y1="5%" x2="70%" y2="95%">
+      <stop offset="0%" stop-color="#ffb24d"/>
+      <stop offset="55%" stop-color="#ec761c"/>
+      <stop offset="100%" stop-color="#cf5512"/>
     </linearGradient>
-    <linearGradient id="cupShade" x1="0" y1="0" x2="1" y2="0.2">
-      <stop offset="0%" stop-color="#f7f1e5"/>
-      <stop offset="66%" stop-color="#f2eadc"/>
-      <stop offset="100%" stop-color="#dcd2c3"/>
+    <linearGradient id="hatRed" x1="20%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#d81c2e"/>
+      <stop offset="100%" stop-color="#8b0d1b"/>
     </linearGradient>
+    <linearGradient id="scarfRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c4192a"/>
+      <stop offset="100%" stop-color="#800c18"/>
+    </linearGradient>
+    <clipPath id="headClip">
+      <path d="M 7 35 C 7 23.5, 16.5 20, 32 20 C 47.5 20, 57 23.5, 57 35 C 57 46.5, 46.5 52, 32 52 C 17.5 52, 7 46.5, 7 35 Z"/>
+    </clipPath>
   </defs>
-  <g id="cat-coffee-base" stroke="#251614" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M12.5 29.5 C8.5 23.5 6.8 16.5 9.2 13.8 C11.4 11.4 18.8 14.4 24.5 19.8 Z" fill="url(#catFur)"/>
-    <path d="M13.2 26.8 C10.8 22.8 10.2 18.2 11.5 16.8 C13 15.2 17.5 17.4 21 20.8 Z" fill="#f0a396" stroke="none"/>
-    <path d="M51.5 29.5 C55.5 23.5 57.2 16.5 54.8 13.8 C52.6 11.4 45.2 14.4 39.5 19.8 Z" fill="url(#catFur)"/>
-    <path d="M50.8 26.8 C53.2 22.8 53.8 18.2 52.5 16.8 C51 15.2 46.5 17.4 43 20.8 Z" fill="#f0a396" stroke="none"/>
-    <path d="M8.5 34.5 C8.5 23.2 17.8 17.5 32 17.5 C46.2 17.5 55.5 23.2 55.5 34.5 C55.5 43.8 46.5 47.2 32 47.2 C17.5 47.2 8.5 43.8 8.5 34.5 Z" fill="url(#catFur)"/>
-    <ellipse cx="32" cy="39.8" rx="16.2" ry="6.4" fill="#fff4e6" stroke="none"/>
-    <path d="M32 19.2 L32 24.2 M26.6 20 L27.6 23.8 M37.4 20 L36.4 23.8" fill="none" stroke="#b44c14" stroke-width="2.4"/>
-    <path d="M10.8 34.2 L14.4 34.8 M53.2 34.2 L49.6 34.8" fill="none" stroke="#b44c14"/>
-    <ellipse cx="16.5" cy="37.8" rx="4.2" ry="2.3" fill="#f28482" opacity="0.65" stroke="none"/>
-    <ellipse cx="47.5" cy="37.8" rx="4.2" ry="2.3" fill="#f28482" opacity="0.65" stroke="none"/>
-    <path d="M17.4 33.2 Q21.5 36.6 25.6 33.2 M38.4 33.2 Q42.5 36.6 46.6 33.2" fill="none" stroke-width="2.3"/>
-    <path d="M29.8 36 Q32 35.4 34.2 36 Q33.2 38.2 32 38.6 Q30.8 38.2 29.8 36 Z" fill="#9e4742" stroke="none"/>
-    <path d="M48 46.6 C55 46.6 56.2 49.4 56.2 52.2 C56.2 55.2 54.4 57.6 47 57.6" fill="none" stroke-width="4.6"/>
-    <path d="M48 46.6 C55 46.6 56.2 49.4 56.2 52.2 C56.2 55.2 54.4 57.6 47 57.6" fill="none" stroke="#f7f1e5" stroke-width="1.9"/>
-    <path d="M15.5 40.5 L48.5 40.5 L46.2 57.4 C45.8 59.6 44 60.6 41.2 60.6 L22.8 60.6 C20 60.6 18.2 59.6 17.8 57.4 Z" fill="url(#cupShade)"/>
-    <ellipse cx="32" cy="40.5" rx="16.5" ry="3.4" fill="#f7f1e5"/>
-    <ellipse cx="32" cy="40.6" rx="13.2" ry="1.9" fill="#3c2015" stroke="none"/>
-    <path d="M13 46.6 C13 43.8 15.8 42.2 19.6 42.6 C22.8 42.9 24.8 44.6 24.6 47 C24.4 49.6 21.8 50.8 18.4 50.8 C15 50.8 13 49.2 13 46.6 Z" fill="url(#catFur)"/>
-    <path d="M19.8 43.4 C22.4 43.6 23.8 45 23.6 47 C23.4 48.8 21.8 49.8 19.6 49.8 C20.4 47.8 20.4 45.4 19.8 43.4 Z" fill="#fff4e6" stroke="none"/>
-    <path d="M21 46.6 L23.4 46.6" fill="none" stroke-width="1.4"/>
-    <path d="M51 46.6 C51 43.8 48.2 42.2 44.4 42.6 C41.2 42.9 39.2 44.6 39.4 47 C39.6 49.6 42.2 50.8 45.6 50.8 C49 50.8 51 49.2 51 46.6 Z" fill="url(#catFur)"/>
-    <path d="M44.2 43.4 C41.6 43.6 40.2 45 40.4 47 C40.6 48.8 42.2 49.8 44.4 49.8 C43.6 47.8 43.6 45.4 44.2 43.4 Z" fill="#fff4e6" stroke="none"/>
-    <path d="M43 46.6 L40.6 46.6" fill="none" stroke-width="1.4"/>
+
+  <!-- Tai mèo (lộ rõ 2 bên) -->
+  <path fill="url(#fur)" d="M 7.5 34 L 5.5 16 Q 5.2 10.5 10.8 13.5 L 22 22 Z"/>
+  <path fill="#f5b4a2" d="M 10.8 29.5 L 9.5 18 Q 9.5 15.2 12.2 16.8 L 19 22 Z"/>
+  <path fill="url(#fur)" d="M 56.5 34 L 58.5 16 Q 58.8 10.5 53.2 13.5 L 42 22 Z"/>
+  <path fill="#f5b4a2" d="M 53.2 29.5 L 54.5 18 Q 54.5 15.2 51.8 16.8 L 45 22 Z"/>
+
+  <!-- Đầu mèo -->
+  <path fill="url(#fur)" d="M 7 35 C 7 23.5, 16.5 20, 32 20 C 47.5 20, 57 23.5, 57 35 C 57 46.5, 46.5 52, 32 52 C 17.5 52, 7 46.5, 7 35 Z"/>
+
+  <!-- Vằn trán & má (cắt gọn trong khuôn mặt) -->
+  <g clip-path="url(#headClip)" fill="none" stroke="#b3430e" stroke-linecap="round">
+    <path stroke-width="3.8" d="M 32 25.5 L 32 29.8"/>
+    <path stroke-width="3.6" d="M 6 34.2 L 15.2 35.8"/>
+    <path stroke-width="3.2" d="M 6.8 40.8 L 14.8 40.8"/>
+    <path stroke-width="3.6" d="M 58 34.2 L 48.8 35.8"/>
+    <path stroke-width="3.2" d="M 57.2 40.8 L 49.2 40.8"/>
   </g>
-  <g id="season-noel" stroke="#251614" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M11.6 22.6 C10.6 12.2 18.2 4.2 29.8 4.4 C36.2 4.5 39.8 9.6 39.2 19.2 Z" fill="#a61624"/>
-    <path d="M13 21.2 C12.6 14 16 8.2 22.4 5.8 C18.8 10.4 18.4 15.6 19.6 20.6 Z" fill="#750d17" stroke="none"/>
-    <path d="M10.4 22.4 Q24.8 16.4 39.6 18.6 C42 19 42.2 23.2 39.4 23.8 Q25 21.8 11.8 27.2 C9 28.4 7.8 23.6 10.4 22.4 Z" fill="#f7f1e5"/>
-    <circle cx="9.2" cy="14.6" r="4.6" fill="#f7f1e5"/>
+
+  <!-- Mõm kem, mắt, mũi, miệng -->
+  <ellipse cx="32" cy="43.2" rx="11.5" ry="6" fill="#fff5e6"/>
+  <ellipse cx="22" cy="34.2" rx="3.8" ry="4.2" fill="#211414"/>
+  <circle cx="20.6" cy="32.7" r="1.45" fill="#ffffff"/>
+  <ellipse cx="42" cy="34.2" rx="3.8" ry="4.2" fill="#211414"/>
+  <circle cx="40.6" cy="32.7" r="1.45" fill="#ffffff"/>
+  <path fill="#9e111d" d="M 29.3 39.8 Q 32 38.8 34.7 39.8 Q 33.7 42.6 32 43.1 Q 30.3 42.6 29.3 39.8 Z"/>
+  <path fill="none" stroke="#3a1c19" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M 27.6 44.3 Q 29.8 46.5 32 44.1 Q 34.2 46.5 36.4 44.3"/>
+
+  <!-- Lớp khăn quàng cổ (giữ được hết mùa đông) -->
+  <g id="season-winter-scarf">
+    <path fill="#96101d" d="M 37.5 51 L 47 49.5 L 51.5 60 Q 51.8 62 49.6 62 L 42 62.2 Q 40 62.2 39.6 60.2 Z"/>
+    <path fill="none" stroke="#fae1a5" stroke-width="2.3" stroke-linecap="round" d="M 40.3 58.6 L 49.6 58.1"/>
+    <path fill="url(#scarfRed)" d="M 12.5 46.8 Q 32 52.8 51.5 46.8 C 53.5 46.2 54.5 50 52.5 52.5 Q 32 59.5 11.5 52.5 C 9.5 50 10.5 46.2 12.5 46.8 Z"/>
+    <path fill="none" stroke="#fae1a5" stroke-width="2.5" stroke-linecap="round" d="M 13.5 49.8 Q 32 56.1 50.5 49.8"/>
+    <rect x="37" y="48.8" width="11.5" height="7.5" rx="3.4" transform="rotate(-12 42.75 52.5)" fill="#c91d2d"/>
+  </g>
+
+  <!-- Lớp mũ Noel (xóa thẻ <g> này khi qua lễ) -->
+  <g id="season-noel-hat">
+    <path fill="url(#hatRed)" d="M 17.5 23 C 17.5 10.5, 25 3.5, 37 3.5 C 42.5 3.5, 46 5, 47.8 7.5 C 43.2 8.2, 40.5 10.8, 42.2 15.8 L 46.5 23 Z"/>
+    <path fill="none" stroke="#cbb9a8" stroke-width="9.2" stroke-linecap="round" d="M 16 23.2 Q 32 18.2 48 23.2"/>
+    <path fill="none" stroke="#fff8ee" stroke-width="7" stroke-linecap="round" d="M 16 23.2 Q 32 18.2 48 23.2"/>
+    <circle cx="48.5" cy="7.5" r="4.6" fill="#fff8ee" stroke="#cbb9a8" stroke-width="1.1"/>
   </g>
 </svg>
