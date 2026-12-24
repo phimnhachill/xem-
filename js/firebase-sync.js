@@ -74,16 +74,16 @@
     const ADMIN_THEME_STORAGE_KEY = 'phimnha_admin_theme_v1';
     const DEFAULT_ADMIN_THEME = 'obsidian-gold';
     const ADMIN_THEMES = [
-      { id: 'obsidian-gold',   name: 'Cuống Vé Hoàng Gia', tag: 'Vương miện · Vé VIP',   watermark: 'CHỦ RẠP',     dot: '#e8c07d' },
-      { id: 'ink-mountain',    name: 'Thủy Mặc Hắc Y',     tag: 'Vệt mực · Ấn chu sa',   watermark: 'CHỦ NHÂN',    dot: '#c8cfd8' },
-      { id: 'crimson-eclipse', name: 'Nhật Thực Đỏ Máu',   tag: 'Vòng nhật thực · Kiếm', watermark: 'NGUYỆT THỰC', dot: '#e03242' },
-      { id: 'cinema-35mm',     name: 'Cuộn Phim 35mm',     tag: 'Thước phim · Bánh xe',  watermark: '35MM · VIP',  dot: '#f2c47d' },
-      { id: 'emerald-jade',    name: 'Bích Ngọc Trầm',     tag: 'Lệnh bài · Tua ngọc',   watermark: 'NGỌC ẤN',     dot: '#4fd1a5' },
-      { id: 'frost-noel',      name: 'Đêm Đông Tuyết Rơi', tag: 'Mái tuyết · Bông băng', watermark: 'GIÁNG SINH',  dot: '#dce8f5' },
-      { id: 'silver-noir',     name: 'Bạch Kim Noir',      tag: 'Ngoặc máy quay · 24fps',watermark: 'NOIR',        dot: '#d4d4d8' },
-      { id: 'imperial-tet',    name: 'Sơn Mài Cành Đào',   tag: 'Sơn mài · Nhánh đào',   watermark: 'XUÂN',        dot: '#f0c96d' },
-      { id: 'amethyst-velvet', name: 'Nhung Tím Đêm Muộn', tag: 'Trăng lưỡi liềm · Sao', watermark: 'ĐÊM MUỘN',    dot: '#b794f4' },
-      { id: 'bronze-deco',     name: 'Đồng Thau Premiere', tag: 'Art Deco 1920 · Quạt',  watermark: 'PREMIERE',    dot: '#c9945a' }
+      { id: 'obsidian-gold',   name: 'Cuống Vé Hoàng Gia', tag: 'Vương miện · Vé VIP',    watermark: 'NO. 001 · VIP', dot: '#e8c07d' },
+      { id: 'ink-mountain',    name: 'Thủy Mặc Hắc Y',     tag: 'Vệt mực · Ấn chu sa',    watermark: 'MỰC · 01',      dot: '#c8cfd8' },
+      { id: 'crimson-eclipse', name: 'Nhật Thực Đỏ Máu',   tag: 'Vòng nhật thực · Kiếm',  watermark: 'ECLIPSE · 00',  dot: '#e03242' },
+      { id: 'cinema-35mm',     name: 'Cuộn Phim 35mm',     tag: 'Thước phim · Bánh xe',   watermark: '35MM · 5219',   dot: '#f2c47d' },
+      { id: 'emerald-jade',    name: 'Bích Ngọc Trầm',     tag: 'Lệnh bài · Tua ngọc',    watermark: 'NGỌC · ẤN',     dot: '#4fd1a5' },
+      { id: 'frost-noel',      name: 'Đêm Đông Tuyết Rơi', tag: 'Mái tuyết · Bông băng',  watermark: 'NOEL · 24.12',  dot: '#dce8f5' },
+      { id: 'silver-noir',     name: 'Bạch Kim Noir',      tag: 'Rèm mành · Spotlight',   watermark: 'NOIR · 1954',   dot: '#d4d4d8' },
+      { id: 'imperial-tet',    name: 'Sơn Mài Cành Đào',   tag: 'Sơn mài · Nhánh đào',    watermark: 'XUÂN · BÍNH',   dot: '#f0c96d' },
+      { id: 'amethyst-velvet', name: 'Nhung Tím Đêm Muộn', tag: 'Trăng lưỡi liềm · Sao',  watermark: 'NOCTURNE · IX', dot: '#b794f4' },
+      { id: 'bronze-deco',     name: 'Đồng Thau Premiere', tag: 'Art Deco 1920 · Quạt',   watermark: 'PREMIERE · 20', dot: '#c9945a' }
     ];
 
     // Họa tiết SVG tĩnh độc bản cho từng badge (tuyệt đối không nối input người dùng)
@@ -184,16 +184,19 @@
     const ADMIN_DOSSIER_SCENES = {
       'obsidian-gold':
         '<svg class="adm-scene-svg" viewBox="0 0 400 260" preserveAspectRatio="none" fill="none">' +
-          '<path d="M14 36V14H38M386 36V14H362M14 224V246H38M386 224V246H362" stroke="#e8c07d" stroke-opacity="0.28" stroke-width="1.2"/>' +
-          '<path d="M20 42V20H44M380 42V20H356" stroke="#9e111d" stroke-opacity="0.38" stroke-width="1"/>' +
-          '<path d="M185 18L192 10L200 16L208 10L215 18" stroke="#e8c07d" stroke-opacity="0.32" stroke-width="1.2" stroke-linejoin="round"/>' +
+          '<path d="M14 42V14H44M14 218V246H44M386 218V246H356" stroke="#e8c07d" stroke-opacity="0.22" stroke-width="1"/>' +
+          '<path d="M20 46V20H48M380 214V240H352" stroke="#9e111d" stroke-opacity="0.34" stroke-width="0.9"/>' +
         '</svg>',
       'ink-mountain':
         '<svg class="adm-scene-svg adm-scene-mountains" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none">' +
-          '<path class="adm-mtn-back" d="M-30 260L45 178L112 206L188 152L272 198L344 162L430 212V260Z" fill="#c8cfd8" fill-opacity="0.06"/>' +
-          '<path class="adm-mtn-mid" d="M-20 260L78 192L152 222L232 174L316 218L420 182V260Z" fill="#c8cfd8" fill-opacity="0.09"/>' +
-          '<path class="adm-mtn-front" d="M-20 260L62 214L142 238L244 202L332 236L420 210V260Z" fill="#0c0d10" fill-opacity="0.62"/>' +
-          '<rect x="26" y="22" width="16" height="16" rx="2" fill="#9e1b24" fill-opacity="0.24" stroke="#9e1b24" stroke-opacity="0.45" stroke-width="1"/>' +
+          '<defs>' +
+            '<linearGradient id="admInkG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8cfd8" stop-opacity="0.13"/><stop offset="100%" stop-color="#0c0d10" stop-opacity="0"/></linearGradient>' +
+            '<linearGradient id="admInkG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8cfd8" stop-opacity="0.18"/><stop offset="100%" stop-color="#0c0d10" stop-opacity="0.06"/></linearGradient>' +
+            '<linearGradient id="admInkG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a1d24" stop-opacity="0.65"/><stop offset="100%" stop-color="#0c0d10" stop-opacity="0.9"/></linearGradient>' +
+          '</defs>' +
+          '<path class="adm-mtn-back" d="M-40 260C18 196 66 178 122 198C178 218 220 156 286 176C340 192 382 174 440 202V260Z" fill="url(#admInkG1)"/>' +
+          '<path class="adm-mtn-mid" d="M-30 260C44 214 96 190 156 214C214 236 266 178 334 202C374 216 406 200 436 218V260Z" fill="url(#admInkG2)"/>' +
+          '<path class="adm-mtn-front" d="M-20 260C52 228 118 216 184 232C252 248 310 212 420 228V260Z" fill="url(#admInkG3)"/>' +
         '</svg>',
       'crimson-eclipse':
         '<svg class="adm-scene-svg adm-scene-eclipse" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
@@ -207,65 +210,82 @@
         '</svg>',
       'cinema-35mm':
         '<svg class="adm-scene-svg adm-scene-film" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
-          '<g class="adm-film-drift" transform="rotate(-14 310 140)">' +
-            '<rect x="258" y="-20" width="94" height="310" fill="#d9a45b" fill-opacity="0.05" stroke="#d9a45b" stroke-opacity="0.18" stroke-width="1"/>' +
-            '<line x1="274" y1="-20" x2="274" y2="290" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
-            '<line x1="336" y1="-20" x2="336" y2="290" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
-            '<rect x="262" y="10" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="262" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="10" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
-            '<rect x="340" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+          '<g class="adm-film-drift" transform="rotate(-14 294 172)">' +
+            '<rect x="242" y="28" width="94" height="270" fill="#d9a45b" fill-opacity="0.05" stroke="#d9a45b" stroke-opacity="0.18" stroke-width="1"/>' +
+            '<line x1="258" y1="28" x2="258" y2="298" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
+            '<line x1="320" y1="28" x2="320" y2="298" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
+            '<rect x="246" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="246" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="246" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="246" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="246" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="246" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="324" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
           '</g>' +
         '</svg>',
       'emerald-jade':
         '<svg class="adm-scene-svg adm-scene-jade" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
           '<circle class="adm-jade-ripple r1" cx="200" cy="88" r="46" stroke="#4fd1a5" stroke-opacity="0.26" stroke-width="1.2"/>' +
           '<circle class="adm-jade-ripple r2" cx="200" cy="88" r="46" stroke="#d9c598" stroke-opacity="0.22" stroke-width="1"/>' +
-          '<path d="M16 34L34 16H64M384 34L366 16H336M16 226L34 244H64M384 226L366 244H336" stroke="#4fd1a5" stroke-opacity="0.26" stroke-width="1.1"/>' +
+          '<path d="M16 38L34 20H62M16 226L34 244H62M384 226L366 244H338" stroke="#4fd1a5" stroke-opacity="0.24" stroke-width="1.1"/>' +
         '</svg>',
       'frost-noel':
         '<svg class="adm-scene-svg adm-scene-frost" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" fill="none">' +
-          '<g stroke="#dce8f5" stroke-opacity="0.2" stroke-width="1" stroke-linecap="round">' +
-            '<line x1="42" y1="16" x2="42" y2="64"/><line x1="21" y1="28" x2="63" y2="52"/><line x1="63" y1="28" x2="21" y2="52"/>' +
-            '<line x1="352" y1="22" x2="352" y2="58"/><line x1="336" y1="31" x2="368" y2="49"/><line x1="368" y1="31" x2="336" y2="49"/>' +
+          '<path d="M0 9C52 1 104 14 162 7C222 0 280 12 340 5C368 2 386 7 400 4V0H0Z" fill="#dce8f5" fill-opacity="0.09"/>' +
+          '<g transform="translate(52 68)" stroke="#dce8f5" stroke-opacity="0.22" stroke-width="1" stroke-linecap="round">' +
+            '<line x1="0" y1="-22" x2="0" y2="22"/><line x1="-19" y1="-11" x2="19" y2="11"/><line x1="19" y1="-11" x2="-19" y2="11"/>' +
+            '<path d="M-4 -15L0 -11L4 -15M-4 15L0 11L4 15M-14 -4L-10 -6L-11 -10M14 4L10 6L11 10M11 -10L10 -6L14 -4M-11 10L-10 6L-14 4"/>' +
           '</g>' +
-          '<path d="M0 10C48 2 96 16 154 8C214 0 272 15 334 7C362 3 384 9 400 6V0H0Z" fill="#dce8f5" fill-opacity="0.1"/>' +
+          '<g transform="translate(338 164) scale(0.72)" stroke="#dce8f5" stroke-opacity="0.16" stroke-width="1.1" stroke-linecap="round">' +
+            '<line x1="0" y1="-22" x2="0" y2="22"/><line x1="-19" y1="-11" x2="19" y2="11"/><line x1="19" y1="-11" x2="-19" y2="11"/>' +
+            '<path d="M-4 -15L0 -11L4 -15M-4 15L0 11L4 15M-14 -4L-10 -6L-11 -10M14 4L10 6L11 10"/>' +
+          '</g>' +
         '</svg>',
       'silver-noir':
         '<svg class="adm-scene-svg adm-scene-noir" viewBox="0 0 400 260" preserveAspectRatio="none" fill="none">' +
-          '<path d="M16 40V16H42M384 40V16H358M16 220V244H42M384 220V244H358" stroke="#f4f4f5" stroke-opacity="0.24" stroke-width="1.3"/>' +
-          '<line x1="188" y1="130" x2="212" y2="130" stroke="#f4f4f5" stroke-opacity="0.14" stroke-width="1"/>' +
-          '<line x1="200" y1="118" x2="200" y2="142" stroke="#f4f4f5" stroke-opacity="0.14" stroke-width="1"/>' +
-          '<circle cx="32" cy="28" r="3" fill="#f4f4f5" fill-opacity="0.45"/>' +
+          '<defs>' +
+            '<linearGradient id="admNoirSpot" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4f4f5" stop-opacity="0.14"/><stop offset="55%" stop-color="#d4d4d8" stop-opacity="0.04"/><stop offset="100%" stop-color="#0b0b0c" stop-opacity="0"/></linearGradient>' +
+          '</defs>' +
+          '<polygon points="0,0 168,0 320,260 112,260" fill="url(#admNoirSpot)"/>' +
+          '<g transform="rotate(-18 200 130)" fill="#f4f4f5" fill-opacity="0.032">' +
+            '<rect x="-40" y="12" width="480" height="12"/>' +
+            '<rect x="-40" y="42" width="480" height="12"/>' +
+            '<rect x="-40" y="72" width="480" height="12"/>' +
+            '<rect x="-40" y="102" width="480" height="12"/>' +
+            '<rect x="-40" y="132" width="480" height="12"/>' +
+            '<rect x="-40" y="162" width="480" height="12"/>' +
+            '<rect x="-40" y="192" width="480" height="12"/>' +
+          '</g>' +
         '</svg>',
       'imperial-tet':
         '<svg class="adm-scene-svg adm-scene-tet" viewBox="0 0 400 260" preserveAspectRatio="xMinYMin slice" fill="none">' +
-          '<path d="M-8 66C36 46 78 36 132 22M46 46C68 58 88 72 112 86M76 34C96 20 116 12 142 8" stroke="#f0c96d" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round"/>' +
-          '<g fill="#f29db5" fill-opacity="0.38">' +
-            '<circle cx="48" cy="36" r="4.2"/><circle cx="56" cy="36" r="4.2"/><circle cx="52" cy="30" r="4.2"/><circle cx="49" cy="42" r="4"/><circle cx="55" cy="42" r="4"/>' +
-            '<circle cx="106" cy="78" r="3.4"/><circle cx="112" cy="78" r="3.4"/><circle cx="109" cy="73" r="3.4"/>' +
-            '<circle cx="128" cy="20" r="3.2"/><circle cx="134" cy="20" r="3.2"/><circle cx="131" cy="15" r="3.2"/>' +
+          '<path d="M-12 96C26 78 58 64 96 48C118 39 138 30 162 24C138 34 118 44 96 55C60 72 28 88 -12 108Z" fill="#d9aa52" fill-opacity="0.34"/>' +
+          '<path d="M46 66C74 70 98 82 124 98C100 86 76 76 46 72Z" fill="#d9aa52" fill-opacity="0.28"/>' +
+          '<path d="M88 50C106 34 124 22 146 14C126 25 110 38 94 52Z" fill="#d9aa52" fill-opacity="0.26"/>' +
+          '<g transform="translate(66 54)">' +
+            '<g fill="#f29db5" fill-opacity="0.46"><ellipse cx="0" cy="-5.2" rx="3" ry="4.4"/><ellipse cx="5" cy="-1.6" rx="3" ry="4.4" transform="rotate(72 5 -1.6)"/><ellipse cx="3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(144 3.1 4.2)"/><ellipse cx="-3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(216 -3.1 4.2)"/><ellipse cx="-5" cy="-1.6" rx="3" ry="4.4" transform="rotate(288 -5 -1.6)"/></g>' +
+            '<circle cx="0" cy="0" r="2.2" fill="#f7d88b" fill-opacity="0.82"/>' +
           '</g>' +
-          '<circle cx="52" cy="36" r="2" fill="#f0c96d" fill-opacity="0.72"/>' +
-          '<circle cx="109" cy="77" r="1.6" fill="#f0c96d" fill-opacity="0.7"/>' +
+          '<g transform="translate(114 88) scale(0.76)">' +
+            '<g fill="#f29db5" fill-opacity="0.42"><ellipse cx="0" cy="-5.2" rx="3" ry="4.4"/><ellipse cx="5" cy="-1.6" rx="3" ry="4.4" transform="rotate(72 5 -1.6)"/><ellipse cx="3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(144 3.1 4.2)"/><ellipse cx="-3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(216 -3.1 4.2)"/><ellipse cx="-5" cy="-1.6" rx="3" ry="4.4" transform="rotate(288 -5 -1.6)"/></g>' +
+            '<circle cx="0" cy="0" r="2.1" fill="#f7d88b" fill-opacity="0.78"/>' +
+          '</g>' +
+          '<g transform="translate(140 24) scale(0.62)">' +
+            '<g fill="#f29db5" fill-opacity="0.38"><ellipse cx="0" cy="-5.2" rx="3" ry="4.4"/><ellipse cx="5" cy="-1.6" rx="3" ry="4.4" transform="rotate(72 5 -1.6)"/><ellipse cx="3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(144 3.1 4.2)"/><ellipse cx="-3.1" cy="4.2" rx="3" ry="4.4" transform="rotate(216 -3.1 4.2)"/><ellipse cx="-5" cy="-1.6" rx="3" ry="4.4" transform="rotate(288 -5 -1.6)"/></g>' +
+            '<circle cx="0" cy="0" r="2" fill="#f7d88b" fill-opacity="0.75"/>' +
+          '</g>' +
         '</svg>',
       'amethyst-velvet':
-        '<svg class="adm-scene-svg adm-scene-velvet" viewBox="0 0 400 260" preserveAspectRatio="xMaxYMin slice" fill="none">' +
-          '<path d="M338 22A28 28 0 1 0 364 62A22 22 0 1 1 338 22Z" fill="#e2daf5" fill-opacity="0.14" stroke="#b794f4" stroke-opacity="0.28" stroke-width="1"/>' +
-          '<path d="M292 34L322 50L302 82" stroke="#b794f4" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="3 4"/>' +
-          '<circle class="adm-star-twinkle" cx="292" cy="34" r="2" fill="#e2daf5" fill-opacity="0.55"/>' +
-          '<circle class="adm-star-twinkle" cx="322" cy="50" r="1.6" fill="#b794f4" fill-opacity="0.55"/>' +
-          '<circle class="adm-star-twinkle" cx="302" cy="82" r="2.2" fill="#e2daf5" fill-opacity="0.45"/>' +
+        '<svg class="adm-scene-svg adm-scene-velvet" viewBox="0 0 400 260" preserveAspectRatio="xMinYMin slice" fill="none">' +
+          '<path d="M62 42A24 24 0 1 0 88 76A20.5 20.5 0 1 1 62 42Z" fill="#e2daf5" fill-opacity="0.11" stroke="#c4a6f7" stroke-opacity="0.46" stroke-width="1.05" stroke-linejoin="round"/>' +
+          '<path class="adm-star-twinkle" d="M98 46L99.6 50.8L104.4 52.4L99.6 54L98 58.8L96.4 54L91.6 52.4L96.4 50.8Z" fill="#e2daf5" fill-opacity="0.62"/>' +
+          '<path class="adm-star-twinkle" d="M44 96L45.1 99.2L48.3 100.3L45.1 101.4L44 104.6L42.9 101.4L39.7 100.3L42.9 99.2Z" fill="#b794f4" fill-opacity="0.58"/>' +
+          '<path class="adm-star-twinkle" d="M332 142L333.2 145.6L336.8 146.8L333.2 148L332 151.6L330.8 148L327.2 146.8L330.8 145.6Z" fill="#e2daf5" fill-opacity="0.46"/>' +
         '</svg>',
       'bronze-deco':
         '<svg class="adm-scene-svg adm-scene-deco" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" fill="none">' +
@@ -277,7 +297,7 @@
             '<path d="M124 90A76 76 0 0 1 276 90"/>' +
             '<path d="M150 90A50 50 0 0 1 250 90" stroke="#f2e5ce" stroke-opacity="0.22"/>' +
           '</g>' +
-          '<path d="M14 28H24V18H36M386 28H376V18H364" stroke="#f2e5ce" stroke-opacity="0.28" stroke-width="1.1"/>' +
+          '<path d="M14 28H24V18H36M14 232H24V242H36M386 232H376V242H364" stroke="#f2e5ce" stroke-opacity="0.26" stroke-width="1.1"/>' +
         '</svg>'
     };
 

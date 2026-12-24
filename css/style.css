@@ -1413,6 +1413,17 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
     radial-gradient(ellipse 56% 50% at 85% 0%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.08)), transparent 65%),
     var(--adm-bg, #10090b);
   border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.18));
+  box-shadow: inset 0 1px 0 var(--adm-top-edge, rgba(255, 255, 255, 0.12));
+}
+.profile-card.is-admin-edit .profile-display-name {
+  font-family: var(--adm-name-font, var(--adm-font-serif));
+  font-style: var(--adm-name-style, normal);
+}
+.profile-card.is-admin-edit .btn-change-avatar-icon {
+  width: 19px; height: 19px; right: -1px; bottom: -1px; font-size: 0.54rem;
+  background: rgba(14, 12, 16, 0.82);
+  border: 1px solid var(--adm-border-soft, rgba(232, 192, 125, 0.45));
+  color: rgba(245, 242, 237, 0.86);
 }
 .profile-admin-top-fx {
   display: none; position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
@@ -1709,6 +1720,29 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .profile-card.is-admin-dossier .public-ticket-top {
   background: transparent;
   border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.22));
+  box-shadow: inset 0 1px 0 var(--adm-top-edge, rgba(255, 255, 255, 0.12));
+}
+.profile-card.is-admin-dossier .public-modal-name {
+  font-family: var(--adm-name-font, var(--adm-font-serif));
+  font-style: var(--adm-name-style, normal);
+}
+.profile-card.is-admin-dossier .profile-stat-num.is-status.is-online {
+  color: var(--adm-online-text, #f5e6c8);
+}
+.profile-card.is-admin-dossier .profile-stat-num.is-status.is-online .public-status-dot {
+  background: #34d399; opacity: 0.82;
+}
+.profile-card.is-admin-dossier .btn-public-poke {
+  position: relative; overflow: hidden;
+  background: var(--adm-cta-bg, #3d0d13);
+  color: var(--adm-cta-text, #f5e4c2);
+  border: 1px solid var(--adm-cta-border, rgba(232, 192, 125, 0.4));
+  border-top-color: var(--adm-cta-border, rgba(232, 192, 125, 0.48));
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile-card.is-admin-dossier .btn-public-poke:hover {
+    background: var(--adm-cta-hover, #52121a);
+  }
 }
 .profile-card.is-admin-dossier .profile-ticket-tear {
   background:
@@ -1772,12 +1806,36 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   100% { transform: translate3d(200%, 0, 0); opacity: 0; }
 }
 
-/* Con dấu chìm watermark */
-.admin-dossier-watermark {
-  position: absolute; top: 30px; right: -10px;
-  font-size: 2.3rem; font-weight: 800; letter-spacing: 0.24em; line-height: 1;
-  color: var(--adm-watermark, rgba(232, 192, 125, 0.055));
-  transform: rotate(-12deg); user-select: none; white-space: nowrap;
+/* Tem số hiệu siêu nhỏ góc trên trái (cách xa nút ×) */
+.admin-dossier-serial {
+  position: absolute; top: 16px; left: 20px; z-index: 2;
+  font-family: var(--adm-font-mono); font-size: 9px; font-weight: 600;
+  letter-spacing: 0.24em; line-height: 1; text-transform: uppercase;
+  color: var(--adm-pill-color, #e8c07d); opacity: 0.48;
+  user-select: none; white-space: nowrap; pointer-events: none;
+}
+
+/* Slot ảnh nền tùy chọn (chỉ cần gán --adm-art-img: url('../assets/themes/<id>.webp') để lên tranh thật) */
+.admin-dossier-art {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: var(--adm-art-img, none);
+  background-size: cover; background-position: center 22%;
+  opacity: 0.32;
+}
+.admin-dossier-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8, 8, 12, 0.18) 0%, var(--adm-bg, #10090b) 88%);
+}
+
+/* Lớp hạt giấy/phim mỹ thuật tĩnh siêu nhẹ (không animate per-frame) */
+.admin-dossier-grain {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.038;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.65) 0.55px, transparent 0.55px),
+    radial-gradient(rgba(255, 255, 255, 0.4) 0.55px, transparent 0.55px);
+  background-size: 5px 5px;
+  background-position: 0 0, 2.5px 2.5px;
 }
 
 /* 5 hạt bụi / tuyết / cánh hoa CSS thuần */
@@ -2099,10 +2157,10 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   color: var(--text-muted); background: rgba(245, 242, 237, 0.05); border: 1px solid var(--border);
 }
 
-/* Tầng 1 & 2: Huy hiệu Admin 10 diện mạo (wrapper ngoài giữ chấm online không bị cắt) */
+/* Tầng 1 & 2: Huy hiệu Admin 10 diện mạo (wrapper ngoài giữ chấm online sát góc trên phải badge) */
 .role-badge-admin {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  padding: 3px 4px 2px 0; border: none; border-radius: 3px; background: transparent;
+  padding: 2px 3px 1px 0; border: none; border-radius: 3px; background: transparent;
   overflow: visible; vertical-align: middle; cursor: pointer;
   user-select: none; -webkit-user-select: none;
   touch-action: manipulation;
@@ -2174,9 +2232,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   100% { transform: translate3d(6px, -11px, 0) scale(0.3); opacity: 0; }
 }
 
-/* Tầng 4: Trạng thái online thật trên badge (nằm ngoài mask/clip-path, không bao giờ bị xén) */
+/* Tầng 4: Trạng thái online thật trên badge (neo sát góc trên phải khung/chữ, không bay xa) */
 .admin-online-dot {
-  display: none; position: absolute; top: 0; right: 0; z-index: 5;
+  display: none; position: absolute; top: -1px; right: 0; z-index: 6;
   width: 7px; height: 7px; border-radius: 50%; pointer-events: none;
   background: #34d399; border: 1.5px solid #0f0f13; box-sizing: border-box;
   will-change: transform, opacity;
@@ -3640,7 +3698,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 
 /* Lớp họa tiết SVG nhô viền (luôn pointer-events: none; không che chấm online) */
 .admin-badge-ornament {
-  position: absolute; inset: 3px 4px 2px 0;
+  position: absolute; inset: 2px 3px 1px 0;
   pointer-events: none; overflow: visible; z-index: 4;
 }
 .admin-badge-ornament .adm-orn {
@@ -3714,6 +3772,15 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(232, 192, 125, 0.12);
   --adm-pill-border: rgba(232, 192, 125, 0.38);
   --adm-pill-color: #e8c07d;
+  --adm-cta-bg: #3d0d13;
+  --adm-cta-border: rgba(232, 192, 125, 0.42);
+  --adm-cta-text: #f5e4c2;
+  --adm-cta-hover: #52121a;
+  --adm-online-text: #f5e6c8;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(232, 192, 125, 0.16);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="obsidian-gold"] .admin-ticket-face {
   padding: 2px 11px 2px 9px;
@@ -3744,9 +3811,9 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-inset: rgba(200, 207, 216, 0.22);
   --adm-inset-on: rgba(200, 207, 216, 0.46);
   --adm-accent: #9e1b24;
-  --adm-accent-soft: rgba(158, 27, 36, 0.24);
+  --adm-accent-soft: rgba(200, 207, 216, 0.12);
   --adm-accent-2: #c8cfd8;
-  --adm-accent-2-soft: rgba(200, 207, 216, 0.11);
+  --adm-accent-2-soft: rgba(200, 207, 216, 0.09);
   --adm-label: #e8ecf2;
   --adm-foil: rgba(200, 207, 216, 0.06);
   --adm-foil-soft: rgba(200, 207, 216, 0.14);
@@ -3762,13 +3829,26 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(158, 27, 36, 0.24);
   --adm-pill-border: rgba(200, 207, 216, 0.4);
   --adm-pill-color: #e4e8ee;
+  --adm-cta-bg: #171a1e;
+  --adm-cta-border: rgba(200, 207, 216, 0.34);
+  --adm-cta-text: #e6eaef;
+  --adm-cta-hover: #22262c;
+  --adm-online-text: #e2e6ec;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(200, 207, 216, 0.14);
+  --adm-art-img: none;
+}
+.profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .btn-public-poke::before {
+  content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+  background: #9e1b24; border-radius: 0 2px 2px 0;
 }
 .role-badge-admin[data-admin-theme="ink-mountain"] .admin-badge-ornament { z-index: 1; }
 .role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-face {
   position: relative; z-index: 2;
   -webkit-mask-image: none; mask-image: none;
   background: transparent; border: none; box-shadow: none;
-  padding: 2px 10px 2px 15px;
+  padding: 2px 5px 2px 15px;
 }
 .role-badge-admin[data-admin-theme="ink-mountain"].is-admin-online .admin-ticket-face {
   border-color: transparent; box-shadow: none;
@@ -3844,12 +3924,21 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(201, 34, 48, 0.2);
   --adm-pill-border: rgba(224, 50, 66, 0.52);
   --adm-pill-color: #ff8a94;
+  --adm-cta-bg: #4f0d16;
+  --adm-cta-border: #c92230;
+  --adm-cta-text: #fff0f1;
+  --adm-cta-hover: #66111d;
+  --adm-online-text: #ffd8dc;
+  --adm-name-font: 'Plus Jakarta Sans', sans-serif;
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(224, 50, 66, 0.24);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="crimson-eclipse"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(9, 4, 5, 0.78), rgba(9, 4, 5, 0.2) 80%, transparent 100%);
   border: none; box-shadow: none; border-radius: 0;
-  padding: 1px 7px 3px 18px;
+  padding: 1px 4px 3px 18px;
 }
 .role-badge-admin[data-admin-theme="crimson-eclipse"].is-admin-online .admin-ticket-face {
   border-color: transparent; box-shadow: none;
@@ -3914,6 +4003,15 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(217, 164, 91, 0.15);
   --adm-pill-border: rgba(242, 196, 125, 0.44);
   --adm-pill-color: #f2c47d;
+  --adm-cta-bg: #332210;
+  --adm-cta-border: rgba(217, 164, 91, 0.54);
+  --adm-cta-text: #f7dfb5;
+  --adm-cta-hover: #452e16;
+  --adm-online-text: #f5dfb8;
+  --adm-name-font: var(--adm-font-mono);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(242, 196, 125, 0.16);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
@@ -3981,6 +4079,15 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(79, 209, 165, 0.14);
   --adm-pill-border: rgba(79, 209, 165, 0.44);
   --adm-pill-color: #7ee3be;
+  --adm-cta-bg: #0d2e24;
+  --adm-cta-border: rgba(79, 209, 165, 0.42);
+  --adm-cta-text: #d7f7ea;
+  --adm-cta-hover: #123e31;
+  --adm-online-text: #d7f7ea;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(79, 209, 165, 0.18);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="emerald-jade"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
@@ -4027,10 +4134,10 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-border-soft: rgba(220, 232, 245, 0.5);
   --adm-inset: rgba(220, 232, 245, 0.28);
   --adm-inset-on: rgba(220, 232, 245, 0.58);
-  --adm-accent: #b8202f;
+  --adm-accent: #7aa7db;
   --adm-accent-soft: rgba(140, 184, 232, 0.22);
-  --adm-accent-2: #b8202f;
-  --adm-accent-2-soft: rgba(184, 32, 47, 0.16);
+  --adm-accent-2: #dce8f5;
+  --adm-accent-2-soft: rgba(180, 214, 248, 0.12);
   --adm-label: #f0f7ff;
   --adm-foil: rgba(220, 232, 245, 0.09);
   --adm-foil-soft: rgba(220, 232, 245, 0.2);
@@ -4039,13 +4146,22 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-mote-2: #cfe2f7;
   --adm-watermark: rgba(220, 232, 245, 0.065);
   --adm-ring-a: #dce8f5;
-  --adm-ring-b: #b8202f;
+  --adm-ring-b: #93c5fd;
   --adm-ring-c: rgba(140, 184, 232, 0.28);
   --adm-toast-bg: #0b1220;
   --adm-toast-border: rgba(220, 232, 245, 0.38);
-  --adm-pill-bg: rgba(184, 32, 47, 0.24);
+  --adm-pill-bg: rgba(147, 197, 253, 0.16);
   --adm-pill-border: rgba(220, 232, 245, 0.44);
-  --adm-pill-color: #f0f7ff;
+  --adm-pill-color: #eef6ff;
+  --adm-cta-bg: #16263b;
+  --adm-cta-border: rgba(220, 232, 245, 0.42);
+  --adm-cta-text: #eef6ff;
+  --adm-cta-hover: #1e334f;
+  --adm-online-text: #e4effc;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(220, 232, 245, 0.2);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="frost-noel"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
@@ -4093,7 +4209,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-inset: rgba(244, 244, 245, 0.24);
   --adm-inset-on: rgba(244, 244, 245, 0.54);
   --adm-accent: #a1a1aa;
-  --adm-accent-soft: rgba(212, 212, 216, 0.16);
+  --adm-accent-soft: rgba(212, 212, 216, 0.14);
   --adm-accent-2: #f4f4f5;
   --adm-accent-2-soft: rgba(244, 244, 245, 0.08);
   --adm-label: #f4f4f5;
@@ -4111,12 +4227,21 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(212, 212, 216, 0.12);
   --adm-pill-border: rgba(212, 212, 216, 0.4);
   --adm-pill-color: #f4f4f5;
+  --adm-cta-bg: #1d1e22;
+  --adm-cta-border: rgba(212, 212, 216, 0.52);
+  --adm-cta-text: #f4f4f5;
+  --adm-cta-hover: #282a30;
+  --adm-online-text: #d4d4d8;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: italic;
+  --adm-top-edge: rgba(244, 244, 245, 0.16);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="silver-noir"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   background: rgba(11, 11, 12, 0.72);
   border: none; box-shadow: none; border-radius: 0;
-  padding: 2px 8px 2px 13px;
+  padding: 2px 5px 2px 13px;
 }
 .role-badge-admin[data-admin-theme="silver-noir"].is-admin-online .admin-ticket-face {
   border-color: transparent; box-shadow: none;
@@ -4173,6 +4298,15 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(179, 27, 38, 0.24);
   --adm-pill-border: rgba(240, 201, 109, 0.46);
   --adm-pill-color: #f0c96d;
+  --adm-cta-bg: #4a0f14;
+  --adm-cta-border: rgba(240, 201, 109, 0.54);
+  --adm-cta-text: #fae6b1;
+  --adm-cta-hover: #61141b;
+  --adm-online-text: #fae6b1;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(240, 201, 109, 0.2);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="imperial-tet"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
@@ -4236,11 +4370,20 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(183, 148, 244, 0.16);
   --adm-pill-border: rgba(183, 148, 244, 0.44);
   --adm-pill-color: #d6c2fa;
+  --adm-cta-bg: #27183f;
+  --adm-cta-border: rgba(183, 148, 244, 0.48);
+  --adm-cta-text: #eee6ff;
+  --adm-cta-hover: #342054;
+  --adm-online-text: #e6dcff;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(183, 148, 244, 0.2);
+  --adm-art-img: none;
 }
 .role-badge-admin[data-admin-theme="amethyst-velvet"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   border-radius: 0;
-  padding: 2.5px 12px 2.5px 15px;
+  padding: 2.5px 9px 2.5px 14px;
   border-color: rgba(183, 148, 244, 0.72);
   clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
 }
@@ -4291,6 +4434,18 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   --adm-pill-bg: rgba(201, 148, 90, 0.16);
   --adm-pill-border: rgba(201, 148, 90, 0.46);
   --adm-pill-color: #f2e5ce;
+  --adm-cta-bg: #2c2012;
+  --adm-cta-border: rgba(201, 148, 90, 0.54);
+  --adm-cta-text: #f6e8d2;
+  --adm-cta-hover: #3b2b18;
+  --adm-online-text: #f2e5ce;
+  --adm-name-font: var(--adm-font-serif);
+  --adm-name-style: normal;
+  --adm-top-edge: rgba(242, 229, 206, 0.18);
+  --adm-art-img: none;
+}
+.profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .btn-public-poke {
+  box-shadow: inset 0 0 0 2px #0e0b08, inset 0 0 0 3px rgba(242, 229, 206, 0.24);
 }
 .role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
@@ -4381,10 +4536,11 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.72;
 }
 .admin-mini-wm {
-  position: absolute; top: 5px; right: -4px; z-index: 0; pointer-events: none;
-  font-size: 0.92rem; font-weight: 800; letter-spacing: 0.18em; line-height: 1;
-  color: var(--adm-watermark, rgba(232, 192, 125, 0.08));
-  transform: rotate(-10deg); white-space: nowrap;
+  position: absolute; top: 6px; left: 8px; z-index: 1; pointer-events: none;
+  font-family: var(--adm-font-mono); font-size: 7.5px; font-weight: 600;
+  letter-spacing: 0.16em; line-height: 1; text-transform: uppercase;
+  color: var(--adm-pill-color, #e8c07d); opacity: 0.45;
+  white-space: nowrap;
 }
 .admin-mini-badge-stage {
   position: relative; z-index: 2;
