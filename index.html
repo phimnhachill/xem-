@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=26">
+  <link rel="stylesheet" href="css/style.css?v=27">
 </head>
 <body class="theme-xmas">
 
@@ -165,6 +165,24 @@
         </div>
 
         <div class="profile-tab-panel active" id="profileTabInfo" role="tabpanel">
+          <!-- BỘ CHỌN 10 DIỆN MẠO ADMIN (CHỈ HIỆN KHI uid === ADMIN_UID) -->
+          <div class="admin-theme-section" id="adminThemeSection" style="display:none;">
+            <button type="button" class="admin-theme-toggle" id="btnToggleAdminThemeDrawer" onclick="toggleAdminThemeDrawer()" aria-expanded="false">
+              <span class="admin-theme-toggle-left">
+                <span class="admin-theme-toggle-dot" id="adminThemeToggleDot" aria-hidden="true"></span>
+                <span class="admin-theme-toggle-text">Diện mạo Admin · <strong id="adminThemeCurrentName">Cuống Vé Hoàng Gia</strong></span>
+              </span>
+              <span class="admin-theme-toggle-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="admin-theme-drawer" id="adminThemeDrawer" style="display:none;">
+              <div class="admin-theme-grid" id="adminThemeGrid" role="radiogroup" aria-label="Chọn diện mạo Admin"></div>
+              <div class="admin-theme-actions">
+                <button type="button" class="btn-admin-theme-preview" onclick="previewAdminDossier()">Xem thử hồ sơ</button>
+                <button type="button" class="btn-admin-theme-save" id="btnSaveAdminTheme" onclick="saveAdminTheme()">Lưu diện mạo</button>
+              </div>
+            </div>
+          </div>
+
           <div class="form-group">
             <label for="inputNewDisplayName">Đổi Tên Hiển Thị</label>
             <div class="profile-inline-row">
@@ -243,7 +261,7 @@
           <div class="admin-dossier-mist"></div>
           <div class="admin-dossier-sheen"></div>
           <div class="admin-dossier-top-glint"></div>
-          <div class="admin-dossier-watermark">CHỦ RẠP</div>
+          <div class="admin-dossier-watermark" id="adminDossierWatermark">CHỦ RẠP</div>
           <span class="admin-dust-mote m1"></span>
           <span class="admin-dust-mote m2"></span>
           <span class="admin-dust-mote m3"></span>
@@ -1093,7 +1111,7 @@
   <script src="js/config.js?v=5"></script>
   <script src="js/utils.js?v=6"></script>
   <script src="js/poke-fx.js?v=10"></script>
-  <script src="js/firebase-sync.js?v=19"></script>
+  <script src="js/firebase-sync.js?v=20"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

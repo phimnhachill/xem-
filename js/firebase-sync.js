@@ -69,6 +69,229 @@
     fetchMyLocationInfo();
 
     // ========================================================
+    // HỆ THỐNG 10 DIỆN MẠO ADMIN ĐỘC QUYỀN (uid === ADMIN_UID)
+    // ========================================================
+    const ADMIN_THEME_STORAGE_KEY = 'phimnha_admin_theme_v1';
+    const DEFAULT_ADMIN_THEME = 'obsidian-gold';
+    const ADMIN_THEMES = [
+      { id: 'obsidian-gold',   name: 'Cuống Vé Hoàng Gia', watermark: 'CHỦ RẠP',     dot: '#e8c07d' },
+      { id: 'ink-mountain',    name: 'Thủy Mặc Hắc Y',     watermark: 'CHỦ NHÂN',    dot: '#c8cfd8' },
+      { id: 'crimson-eclipse', name: 'Nhật Thực Đỏ Máu',   watermark: 'NGUYỆT THỰC', dot: '#c92230' },
+      { id: 'cinema-35mm',     name: 'Cuộn Phim 35mm',     watermark: '35MM · VIP',  dot: '#d9a45b' },
+      { id: 'emerald-jade',    name: 'Bích Ngọc Trầm',     watermark: 'NGỌC ẤN',     dot: '#4fd1a5' },
+      { id: 'frost-noel',      name: 'Đêm Đông Tuyết Rơi', watermark: 'GIÁNG SINH',  dot: '#dce8f5' },
+      { id: 'silver-noir',     name: 'Bạch Kim Noir',      watermark: 'NOIR',        dot: '#d4d4d8' },
+      { id: 'imperial-tet',    name: 'Sơn Mài Cành Đào',   watermark: 'XUÂN',        dot: '#f0c96d' },
+      { id: 'amethyst-velvet', name: 'Nhung Tím Đêm Muộn', watermark: 'ĐÊM MUỘN',    dot: '#b794f4' },
+      { id: 'bronze-deco',     name: 'Đồng Thau Premiere', watermark: 'PREMIERE',    dot: '#c9945a' }
+    ];
+
+    function normalizeAdminThemeId(rawId) {
+      const val = typeof rawId === 'string' ? rawId.trim() : '';
+      return ADMIN_THEMES.some(t => t.id === val) ? val : DEFAULT_ADMIN_THEME;
+    }
+
+    function getAdminThemeMeta(themeId) {
+      const validId = normalizeAdminThemeId(themeId);
+      return ADMIN_THEMES.find(t => t.id === validId) || ADMIN_THEMES[0];
+    }
+
+    let currentAdminTheme = (() => {
+      try {
+        return normalizeAdminThemeId(localStorage.getItem(ADMIN_THEME_STORAGE_KEY));
+      } catch (e) {
+        return DEFAULT_ADMIN_THEME;
+      }
+    })();
+    let savedAdminTheme = currentAdminTheme;
+    let isAdminThemeGridBound = false;
+
+    function applyAdminThemeToDom(themeId = currentAdminTheme) {
+      const validId = normalizeAdminThemeId(themeId);
+      const meta = getAdminThemeMeta(validId);
+
+      document.querySelectorAll(
+        '.role-badge-admin:not(.is-preview), .admin-avatar-frame, .online-user-avatar.is-admin-ring, .rank-avatar.is-admin-ring, .share-user-avatar.is-admin-ring, .comment-item.is-admin-comment, .top-cmt-card.is-admin-comment'
+      ).forEach(el => {
+        el.setAttribute('data-admin-theme', validId);
+      });
+
+      const editCard = document.getElementById('profileEditCard');
+      if (editCard) {
+        if (editCard.classList.contains('is-admin-edit')) editCard.setAttribute('data-admin-theme', validId);
+        else editCard.removeAttribute('data-admin-theme');
+      }
+
+      const publicCard = document.getElementById('publicUserCard');
+      if (publicCard) {
+        if (publicCard.classList.contains('is-admin-dossier')) publicCard.setAttribute('data-admin-theme', validId);
+        else publicCard.removeAttribute('data-admin-theme');
+      }
+
+      const pokeToast = document.getElementById('pokeNotification');
+      if (pokeToast) {
+        if (pokeToast.classList.contains('is-admin-toast')) pokeToast.setAttribute('data-admin-theme', validId);
+        else pokeToast.removeAttribute('data-admin-theme');
+      }
+
+      const shareToast = document.getElementById('shareNotification');
+      if (shareToast) {
+        if (shareToast.classList.contains('is-admin-toast')) shareToast.setAttribute('data-admin-theme', validId);
+        else shareToast.removeAttribute('data-admin-theme');
+      }
+
+      const watermarkEl = document.getElementById('adminDossierWatermark');
+      if (watermarkEl) watermarkEl.textContent = meta.watermark;
+
+      const themeSec = document.getElementById('adminThemeSection');
+      if (themeSec) themeSec.setAttribute('data-admin-theme', validId);
+      const curNameEl = document.getElementById('adminThemeCurrentName');
+      if (curNameEl) curNameEl.textContent = meta.name;
+      const dotEl = document.getElementById('adminThemeToggleDot');
+      if (dotEl) dotEl.style.background = meta.dot;
+
+      document.querySelectorAll('#adminThemeGrid .admin-theme-card').forEach(btn => {
+        const selected = btn.dataset.themeId === validId;
+        btn.classList.toggle('is-selected', selected);
+        btn.setAttribute('aria-checked', String(selected));
+      });
+    }
+
+    function setCachedAdminTheme(rawId, { persist = true, apply = true } = {}) {
+      const validId = normalizeAdminThemeId(rawId);
+      currentAdminTheme = validId;
+      savedAdminTheme = validId;
+      if (persist) {
+        try { localStorage.setItem(ADMIN_THEME_STORAGE_KEY, validId); } catch (e) {}
+      }
+      if (apply) applyAdminThemeToDom(validId);
+      return validId;
+    }
+
+    function renderAdminThemeSelector() {
+      const grid = document.getElementById('adminThemeGrid');
+      if (!grid) return;
+      if (!isWebAdmin(currentUser)) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = ADMIN_THEMES.map(t => {
+        const isSelected = t.id === currentAdminTheme;
+        return `
+          <button type="button" class="admin-theme-card${isSelected ? ' is-selected' : ''}" data-theme-id="${escapeHtml(t.id)}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}">
+            <span class="role-badge role-badge-admin is-preview" data-admin-theme="${escapeHtml(t.id)}" aria-hidden="true">
+              <span class="admin-ticket-face">
+                <span class="admin-ticket-foil"></span>
+                <span class="admin-ticket-label">Admin</span>
+              </span>
+            </span>
+            <span class="admin-theme-card-name">${escapeHtml(t.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (!isAdminThemeGridBound) {
+        isAdminThemeGridBound = true;
+        grid.addEventListener('click', (e) => {
+          const card = e.target.closest('.admin-theme-card[data-theme-id]');
+          if (!card || !isWebAdmin(currentUser)) return;
+          selectAdminThemePreview(card.dataset.themeId);
+        });
+      }
+      applyAdminThemeToDom(currentAdminTheme);
+    }
+
+    function toggleAdminThemeDrawer(forceOpen = null) {
+      if (!isWebAdmin(currentUser)) return;
+      const drawer = document.getElementById('adminThemeDrawer');
+      const btn = document.getElementById('btnToggleAdminThemeDrawer');
+      if (!drawer) return;
+      const isOpenNow = drawer.style.display !== 'none';
+      const nextOpen = forceOpen !== null ? Boolean(forceOpen) : !isOpenNow;
+      drawer.style.display = nextOpen ? 'block' : 'none';
+      if (btn) {
+        btn.classList.toggle('is-open', nextOpen);
+        btn.setAttribute('aria-expanded', String(nextOpen));
+      }
+      if (nextOpen) renderAdminThemeSelector();
+    }
+
+    function selectAdminThemePreview(themeId) {
+      if (!isWebAdmin(currentUser)) return;
+      currentAdminTheme = normalizeAdminThemeId(themeId);
+      applyAdminThemeToDom(currentAdminTheme);
+    }
+
+    async function saveAdminTheme() {
+      if (!isWebAdmin(currentUser)) return;
+      const nextId = normalizeAdminThemeId(currentAdminTheme);
+      const meta = getAdminThemeMeta(nextId);
+      const saveBtn = document.getElementById('btnSaveAdminTheme');
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        await db.collection('user_stats').doc(currentUser.uid).set({ adminTheme: nextId }, { merge: true });
+        setCachedAdminTheme(nextId, { persist: true, apply: true });
+        showToast(`Đã lưu diện mạo: ${meta.name}!`);
+      } catch (e) {
+        showToast("Lỗi lưu diện mạo Admin! Kiểm tra Firestore Rules.", true);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    function previewAdminDossier() {
+      if (!isWebAdmin(currentUser)) return;
+      const avt = sanitizeUrl(getMyAvatar(), defaultAvatar);
+      const name = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Admin');
+      const bioInput = document.getElementById('inputUserBio');
+      const watchEl = document.getElementById('statWatchTime');
+      const locEl = document.getElementById('statLocation');
+
+      document.getElementById('publicModalAvatar').src = avt;
+      document.getElementById('publicModalName').textContent = name;
+      const pubBadge = document.getElementById('publicModalRoleBadge');
+      if (pubBadge) {
+        applyRoleBadgeElement(pubBadge, 'admin');
+        pubBadge.style.display = 'inline-flex';
+      }
+      renderPublicBio(bioInput ? bioInput.value : '');
+      document.getElementById('publicModalWatchTime').textContent = watchEl ? watchEl.textContent : '0 phút';
+      document.getElementById('publicModalLocation').textContent = locEl ? locEl.textContent : 'Trái Đất';
+      renderPublicStatusBadge(true);
+
+      const statStrip = document.getElementById('publicStatStrip');
+      if (statStrip) statStrip.style.display = 'grid';
+
+      const publicMsgWrap = document.getElementById('publicAdminPokeMsgWrap');
+      if (publicMsgWrap) publicMsgWrap.style.display = 'none';
+
+      const btnPoke = document.getElementById('btnPublicPokeAction');
+      if (btnPoke) {
+        btnPoke.textContent = 'Đóng xem thử hồ sơ';
+        btnPoke.onclick = (e) => {
+          e.stopPropagation();
+          closePublicUserModal();
+        };
+      }
+
+      const card = document.getElementById('publicUserCard');
+      const modal = document.getElementById('publicUserModal');
+      if (card) {
+        card.classList.remove('is-admin-dossier');
+        void card.offsetWidth;
+        card.classList.add('is-admin-dossier');
+        card.setAttribute('data-admin-theme', currentAdminTheme);
+      }
+      const watermarkEl = document.getElementById('adminDossierWatermark');
+      if (watermarkEl) watermarkEl.textContent = getAdminThemeMeta(currentAdminTheme).watermark;
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('is-open');
+      }
+    }
+
+    // ========================================================
     // CỤM NHẬN DIỆN ADMIN 4 TẦNG (VÉ VIP + ONLINE + ĐÓNG DẤU)
     // ========================================================
     const ADMIN_STAR_SVG = '<svg class="admin-avatar-star" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0.6 7.45 4.55 11.4 6 7.45 7.45 6 11.4 4.55 7.45 0.6 6 4.55 4.55Z"/></svg>';
@@ -96,7 +319,7 @@
 
     function renderAdminVipBadgeHtml() {
       const onlineCls = isAdminCurrentlyOnline() ? ' is-admin-online' : '';
-      return `<span class="role-badge role-badge-admin${onlineCls}" data-admin-badge="1" role="button" tabindex="0" aria-label="Huy hiệu Admin">${getAdminBadgeInnerHtml()}</span>`;
+      return `<span class="role-badge role-badge-admin${onlineCls}" data-admin-badge="1" data-admin-theme="${escapeHtml(currentAdminTheme)}" role="button" tabindex="0" aria-label="Huy hiệu Admin">${getAdminBadgeInnerHtml()}</span>`;
     }
 
     function renderIdentityBadgeHtml(uid, isMember = false) {
@@ -109,12 +332,14 @@
       if (role === 'admin') {
         el.className = 'role-badge role-badge-admin' + (isAdminCurrentlyOnline() ? ' is-admin-online' : '');
         el.setAttribute('data-admin-badge', '1');
+        el.setAttribute('data-admin-theme', currentAdminTheme);
         el.setAttribute('role', 'button');
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', 'Huy hiệu Admin');
         el.innerHTML = getAdminBadgeInnerHtml();
       } else {
         el.removeAttribute('data-admin-badge');
+        el.removeAttribute('data-admin-theme');
         el.removeAttribute('role');
         el.removeAttribute('tabindex');
         el.removeAttribute('aria-label');
@@ -125,7 +350,7 @@
 
     function renderAdminAvatarWrapHtml(imgHtml, sizeClass = '') {
       const cls = sizeClass ? `admin-avatar-frame ${sizeClass}` : 'admin-avatar-frame';
-      return `<span class="${cls}"><span class="admin-avatar-halo" aria-hidden="true"></span>${imgHtml}${ADMIN_STAR_SVG}<span class="admin-avatar-online-dot" aria-hidden="true"></span></span>`;
+      return `<span class="${cls}" data-admin-theme="${escapeHtml(currentAdminTheme)}"><span class="admin-avatar-halo" aria-hidden="true"></span>${imgHtml}${ADMIN_STAR_SVG}<span class="admin-avatar-online-dot" aria-hidden="true"></span></span>`;
     }
 
     function syncAdminOnlineState() {
@@ -324,6 +549,10 @@
     }
 
     function closeProfileModal() {
+      if (currentAdminTheme !== savedAdminTheme) {
+        currentAdminTheme = savedAdminTheme;
+        applyAdminThemeToDom(savedAdminTheme);
+      }
       const modal = document.getElementById('profileModal');
       if (!modal) return;
       modal.classList.remove('is-open');
@@ -334,7 +563,10 @@
       closeAdminPokePopover();
       const modal = document.getElementById('publicUserModal');
       const card = document.getElementById('publicUserCard');
-      if (card) card.classList.remove('is-admin-dossier');
+      if (card) {
+        card.classList.remove('is-admin-dossier');
+        card.removeAttribute('data-admin-theme');
+      }
       if (!modal) return;
       modal.classList.remove('is-open');
       modal.style.display = 'none';
@@ -371,10 +603,23 @@
       const editCard = document.getElementById('profileEditCard');
       if (editCard) {
         editCard.classList.toggle('is-admin-edit', adminFlag);
+        if (adminFlag) editCard.setAttribute('data-admin-theme', currentAdminTheme);
+        else editCard.removeAttribute('data-admin-theme');
       }
       const adminWishBox = document.getElementById('adminWishBox');
       if (adminWishBox) {
         adminWishBox.style.display = adminFlag ? 'block' : 'none';
+      }
+      const adminThemeSec = document.getElementById('adminThemeSection');
+      if (adminThemeSec) {
+        adminThemeSec.style.display = adminFlag ? 'block' : 'none';
+        if (adminFlag) {
+          toggleAdminThemeDrawer(false);
+          applyAdminThemeToDom(currentAdminTheme);
+        } else {
+          const themeGrid = document.getElementById('adminThemeGrid');
+          if (themeGrid) themeGrid.innerHTML = '';
+        }
       }
       document.getElementById('inputNewDisplayName').value = currentUser.displayName || '';
       document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
@@ -573,6 +818,9 @@
           const savedCity = data.locationInfo && data.locationInfo.city ? normalizeLocationCity(data.locationInfo.city) : 'Trái Đất';
           const resolvedCity = savedCity !== 'Trái Đất' ? savedCity : normalizeLocationCity(myLocationData.city);
           document.getElementById('statLocation').textContent = resolvedCity;
+          if (isAdminUid(currentUser.uid) && data.adminTheme) {
+            setCachedAdminTheme(data.adminTheme, { persist: true, apply: true });
+          }
         } else {
           setProfileBioPreview('');
           document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
@@ -673,6 +921,7 @@
 
       const btnPoke = document.getElementById('btnPublicPokeAction');
       if (btnPoke) {
+        btnPoke.textContent = '👉 Chọc bạn này ngay!';
         btnPoke.onclick = (e) => {
           e.stopPropagation();
           if (isWebAdmin(currentUser) && typeof openAdminPokePopover === 'function') {
@@ -688,9 +937,13 @@
       const modal = document.getElementById('publicUserModal');
       if (card) {
         card.classList.remove('is-admin-dossier');
+        card.removeAttribute('data-admin-theme');
         if (isAdminTarget) {
           void card.offsetWidth;
           card.classList.add('is-admin-dossier');
+          card.setAttribute('data-admin-theme', currentAdminTheme);
+          const watermarkEl = document.getElementById('adminDossierWatermark');
+          if (watermarkEl) watermarkEl.textContent = getAdminThemeMeta(currentAdminTheme).watermark;
         }
       }
       if (modal) {
@@ -711,6 +964,9 @@
           renderPublicBio(data.bio || '');
           if (data.avatar) document.getElementById('publicModalAvatar').src = sanitizeUrl(data.avatar, defaultAvatar);
           document.getElementById('publicModalLocation').textContent = normalizeLocationCity(data.locationInfo && data.locationInfo.city);
+          if (isAdminTarget && data.adminTheme) {
+            setCachedAdminTheme(data.adminTheme, { persist: true, apply: true });
+          }
         } else {
           document.getElementById('publicModalWatchTime').textContent = '0 phút';
           renderPublicBio('');
@@ -1043,6 +1299,7 @@
       if (!toast) return;
       toast.style.display = 'none';
       toast.classList.remove('is-open', 'active-shake', 'is-cat-slapped', 'is-admin-toast');
+      toast.removeAttribute('data-admin-theme');
     }
 
     function triggerPokeNotice(data) {
@@ -1098,7 +1355,11 @@
       }
 
       toast.classList.remove('is-open', 'active-shake', 'is-cat-slapped', 'is-admin-toast');
-      if (isFromAdmin) toast.classList.add('is-admin-toast');
+      toast.removeAttribute('data-admin-theme');
+      if (isFromAdmin) {
+        toast.classList.add('is-admin-toast');
+        toast.setAttribute('data-admin-theme', currentAdminTheme);
+      }
       toast.style.display = 'block';
       void toast.offsetWidth;
       toast.classList.add('is-open');
@@ -1181,9 +1442,14 @@
 
         let html = '';
         let rank = 1;
+        let syncedAdminThemeFromBoard = null;
         snap.forEach(doc => {
           const u = doc.data();
           const targetUid = doc.id;
+          if (isAdminUid(targetUid) && u.adminTheme) {
+            syncedAdminThemeFromBoard = u.adminTheme;
+            setCachedAdminTheme(u.adminTheme, { persist: true, apply: false });
+          }
           const safeName = escapeHtml(u.name || 'Thành viên');
           const cleanBio = typeof u.bio === 'string' ? u.bio.trim() : '';
           const safeBio = escapeHtml(cleanBio || 'Mọt phim chân chính');
@@ -1196,6 +1462,7 @@
           const tierCls = rank <= 3 ? ` is-top-${rank}` : '';
           const isTargetAdmin = isAdminUid(targetUid);
           const adminBadgeHtml = isTargetAdmin ? renderAdminVipBadgeHtml() : '';
+          const adminThemeAttr = isTargetAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
           const cleanCity = (u.locationInfo && u.locationInfo.city) ? normalizeLocationCity(u.locationInfo.city) : '';
           const locHtml = cleanCity && cleanCity !== 'Trái Đất'
             ? `<div class="rank-sub-loc">${escapeHtml(cleanCity)}</div>`
@@ -1204,7 +1471,7 @@
           html += `
             <div class="rank-item${tierCls}" data-uid="${escapeHtml(targetUid)}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem trang cá nhân">
               <div class="rank-medal">${rankNum}</div>
-              <img src="${escapeHtml(safeAvatar)}" class="rank-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
+              <img src="${escapeHtml(safeAvatar)}" class="rank-avatar${isTargetAdmin ? ' is-admin-ring' : ''}"${adminThemeAttr} alt="${safeName}">
               <div class="rank-info-col">
                 <div class="rank-name-row">
                   <span class="rank-name">${safeName}</span>${adminBadgeHtml}
@@ -1218,6 +1485,7 @@
           rank++;
         });
         listWrap.innerHTML = html;
+        if (syncedAdminThemeFromBoard) applyAdminThemeToDom(currentAdminTheme);
       } catch (e) {
         listWrap.innerHTML = `<p style="text-align:center; color:#ef4444; padding:20px;">Lỗi tải bảng xếp hạng!</p>`;
       }
@@ -1432,11 +1700,12 @@
             const statusPrefix = isWatching ? SVG_FILM_ICON : '<span class="online-status-dot" aria-hidden="true"></span>';
             const roleBadgeHtml = renderIdentityBadgeHtml(u.uid, Boolean(u.isMember));
             const isTargetAdmin = isAdminUid(u.uid);
+            const adminThemeAttr = isTargetAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
 
             return `
               <div class="online-user-item" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem hồ sơ">
-                <img src="${escapeHtml(safeAvatar)}" class="online-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
-                <div style="flex:1; min-width:0; overflow:hidden;">
+                <img src="${escapeHtml(safeAvatar)}" class="online-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}"${adminThemeAttr} alt="${safeName}">
+                <div style="flex:1; min-width:0;">
                   <div style="font-weight:700; font-size:0.9rem; display:flex; align-items:center; gap:6px; min-width:0;">
                     <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
                     ${roleBadgeHtml}
@@ -1533,10 +1802,11 @@
           const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
           const isTargetAdmin = isAdminUid(u.uid);
           const adminBadgeHtml = isTargetAdmin ? renderAdminVipBadgeHtml() : '';
+          const adminThemeAttr = isTargetAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
           return `
             <div class="share-user-row">
               <div class="share-user-info">
-                <img src="${escapeHtml(safeAvatar)}" class="share-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
+                <img src="${escapeHtml(safeAvatar)}" class="share-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}"${adminThemeAttr} alt="${safeName}">
                 <div class="share-user-meta">
                   <div class="share-user-name-row">
                     <span class="share-user-name">${safeName}</span>
@@ -1676,6 +1946,7 @@
       if (!toast) return;
       toast.style.display = 'none';
       toast.classList.remove('is-open', 'is-admin-toast');
+      toast.removeAttribute('data-admin-theme');
     }
 
     function triggerShareNotice(data, docId) {
@@ -1725,7 +1996,11 @@
       }
 
       toast.classList.remove('is-open', 'is-admin-toast');
-      if (isFromAdmin) toast.classList.add('is-admin-toast');
+      toast.removeAttribute('data-admin-theme');
+      if (isFromAdmin) {
+        toast.classList.add('is-admin-toast');
+        toast.setAttribute('data-admin-theme', currentAdminTheme);
+      }
       toast.style.display = 'block';
       void toast.offsetWidth;
       toast.classList.add('is-open');
@@ -2309,6 +2584,7 @@
               const safeSlug = escapeHtml(c.movieSlug || '');
               const isAdminCmt = isAdminUid(c.uid);
               const adminCls = isAdminCmt ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+              const adminThemeAttr = isAdminCmt ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
               const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${escapeHtml(c.name || 'Thành viên')}">`;
               const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-comm') : avatarImg;
               const movieBadge = c.movieName
@@ -2316,7 +2592,7 @@
                 : '';
 
               return `
-                <div class="top-cmt-card${adminCls}" data-slug="${safeSlug}" title="Bấm để xem phim này">
+                <div class="top-cmt-card${adminCls}"${adminThemeAttr} data-slug="${safeSlug}" title="Bấm để xem phim này">
                   ${avatarHtml}
                   <div class="top-cmt-body">
                     ${movieBadge}
@@ -2342,10 +2618,10 @@
               return `
                 <div class="comm-list-item" data-slug="${safeSlug}" style="gap:10px;" title="Bấm để xem phim">
                   <img src="${escapeHtml(safeAvatar)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="${escapeHtml(c.name || 'Thành viên')}">
-                  <div style="overflow:hidden;flex:1;">
-                    <div style="font-weight:700;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;">
-                      <span>${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}
-                      <span style="font-size:0.68rem;color:var(--text-muted);font-weight:normal;">• ${timeAgo}</span>
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:700;font-size:0.8rem;display:flex;align-items:center;gap:5px;min-width:0;">
+                      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}
+                      <span style="font-size:0.68rem;color:var(--text-muted);font-weight:normal;flex-shrink:0;">• ${timeAgo}</span>
                     </div>
                     <div style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                       ${escapeHtml(c.content || '')}
@@ -2416,6 +2692,7 @@
             const safeContent = escapeHtml(c.content || '');
             const cIsAdmin = isAdminUid(c.uid);
             const cAdminCls = cIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+            const cAdminThemeAttr = cIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
             const cAvatarImg = `<img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">`;
             const cAvatarHtml = cIsAdmin ? renderAdminAvatarWrapHtml(cAvatarImg) : cAvatarImg;
 
@@ -2428,10 +2705,11 @@
                 const rTime = escapeHtml(new Date(r.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
                 const rIsAdmin = isAdminUid(r.uid);
                 const rAdminCls = rIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+                const rAdminThemeAttr = rIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
                 const rAvatarImg = `<img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">`;
                 const rAvatarHtml = rIsAdmin ? renderAdminAvatarWrapHtml(rAvatarImg, 'is-sm') : rAvatarImg;
                 return `
-                  <div class="comment-item${rAdminCls}" style="margin-top:12px;">
+                  <div class="comment-item${rAdminCls}"${rAdminThemeAttr} style="margin-top:12px;">
                     ${rAvatarHtml}
                     <div class="comment-content-box" style="padding:10px;">
                       <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span>${renderIdentityBadgeHtml(r.uid, false)}</span><span class="c-time">${rTime}</span></div>
@@ -2443,7 +2721,7 @@
             }
 
             html += `
-              <div class="comment-item${cAdminCls}">
+              <div class="comment-item${cAdminCls}"${cAdminThemeAttr}>
                 ${cAvatarHtml}
                 <div class="comment-content-box">
                   <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}</span><span class="c-time">${timeStr}</span></div>

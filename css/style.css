@@ -905,8 +905,8 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .online-user-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 2px solid #34d399; }
 .online-user-avatar.is-admin-ring,
 .rank-avatar.is-admin-ring {
-  border: 2px solid #c92230;
-  box-shadow: 0 0 0 1.5px rgba(232, 192, 125, 0.65);
+  border: 2px solid var(--adm-accent, #c92230);
+  box-shadow: 0 0 0 1.5px var(--adm-border-soft, rgba(232, 192, 125, 0.65));
 }
 .online-status-line {
   font-size: 0.75rem; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -1092,9 +1092,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
-  color: #e8c07d;
-  background: rgba(232, 192, 125, 0.11);
-  border: 1px solid rgba(232, 192, 125, 0.34);
+  color: var(--adm-pill-color, #e8c07d);
+  background: var(--adm-pill-bg, rgba(232, 192, 125, 0.11));
+  border: 1px solid var(--adm-pill-border, rgba(232, 192, 125, 0.34));
   line-height: 1.25;
   flex-shrink: 0;
 }
@@ -1190,15 +1190,15 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 
 /* Toast Chia Sẻ Phim từ Admin (fromUid === ADMIN_UID) */
 .share-popup-notice.is-admin-toast {
-  background: #10090b;
-  border-color: rgba(232, 192, 125, 0.3);
+  background: var(--adm-toast-bg, #10090b);
+  border-color: var(--adm-toast-border, rgba(232, 192, 125, 0.3));
 }
 .share-popup-notice.is-admin-toast .boutique-toast-kicker {
-  color: rgba(232, 192, 125, 0.86);
+  color: var(--adm-pill-color, rgba(232, 192, 125, 0.86));
 }
 .share-popup-notice.is-admin-toast .boutique-toast-avatar {
-  border-color: rgba(232, 192, 125, 0.72);
-  box-shadow: 0 0 0 1.5px rgba(158, 17, 29, 0.55);
+  border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.72));
+  box-shadow: 0 0 0 1.5px var(--adm-accent-soft, rgba(158, 17, 29, 0.55));
 }
 
 /* Toast Chọc Thường Độc Quyền của Admin — "Quiet Dominance" */
@@ -1208,12 +1208,12 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   display: none;
 }
 .poke-notification.is-admin-toast {
-  background: #10090b;
-  border-color: rgba(232, 192, 125, 0.32);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(158, 17, 29, 0.22);
+  background: var(--adm-toast-bg, #10090b);
+  border-color: var(--adm-toast-border, rgba(232, 192, 125, 0.32));
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.82), 0 0 0 1px var(--adm-accent-soft, rgba(158, 17, 29, 0.22));
 }
 .poke-notification.is-admin-toast .poke-notify-avatar {
-  border-color: #10090b;
+  border-color: var(--adm-toast-bg, #10090b);
 }
 .poke-notification.is-admin-toast .poke-admin-fx {
   display: block;
@@ -1228,8 +1228,8 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   position: absolute;
   inset: -24%;
   background:
-    radial-gradient(circle at 18% 42%, rgba(158, 17, 29, 0.36) 0%, rgba(158, 17, 29, 0.1) 42%, transparent 70%),
-    radial-gradient(circle at 76% 18%, rgba(232, 192, 125, 0.1) 0%, transparent 56%);
+    radial-gradient(circle at 18% 42%, var(--adm-accent-soft, rgba(158, 17, 29, 0.36)) 0%, transparent 70%),
+    radial-gradient(circle at 76% 18%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.12)) 0%, transparent 56%);
   will-change: transform, opacity;
 }
 .poke-notification.is-admin-toast.is-open .poke-admin-mist {
@@ -1245,7 +1245,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   left: 0;
   width: 58%;
   height: 1.5px;
-  background: linear-gradient(90deg, transparent, #e8c07d, rgba(245, 242, 237, 0.92), #e8c07d, transparent);
+  background: linear-gradient(90deg, transparent, var(--adm-border, #e8c07d), rgba(245, 242, 237, 0.92), var(--adm-border, #e8c07d), transparent);
   transform: translate3d(-120%, 0, 0);
   opacity: 0;
   will-change: transform, opacity;
@@ -1262,7 +1262,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .poke-admin-sheen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 40%, rgba(245, 242, 237, 0.048) 50%, transparent 60%);
+  background: linear-gradient(115deg, transparent 40%, var(--adm-foil, rgba(245, 242, 237, 0.055)) 50%, transparent 60%);
   transform: translate3d(-115%, 0, 0);
   will-change: transform;
 }
@@ -1283,9 +1283,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   pointer-events: none;
   will-change: transform, opacity;
 }
-.poke-admin-mote.m1 { left: 22%; background: #e8c07d; }
-.poke-admin-mote.m2 { left: 56%; background: #e05864; }
-.poke-admin-mote.m3 { left: 82%; background: #e8c07d; }
+.poke-admin-mote.m1 { left: 22%; background: var(--adm-mote-1, #e8c07d); }
+.poke-admin-mote.m2 { left: 56%; background: var(--adm-mote-2, #e05864); }
+.poke-admin-mote.m3 { left: 82%; background: var(--adm-mote-1, #e8c07d); }
 .poke-notification.is-admin-toast.is-open .poke-admin-mote.m1 { animation: pokeAdminMoteRise 7.5s linear -1.2s infinite; }
 .poke-notification.is-admin-toast.is-open .poke-admin-mote.m2 { animation: pokeAdminMoteRise 9.2s linear -4.1s infinite; }
 .poke-notification.is-admin-toast.is-open .poke-admin-mote.m3 { animation: pokeAdminMoteRise 6.8s linear -2.6s infinite; }
@@ -1303,7 +1303,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   border-radius: 50%;
   z-index: 1;
   pointer-events: none;
-  border: 1px dashed rgba(232, 192, 125, 0.72);
+  border: 1px dashed var(--adm-border-soft, rgba(232, 192, 125, 0.72));
   will-change: transform;
 }
 .poke-notification.is-admin-toast.is-open .poke-eclipse-outer {
@@ -1316,7 +1316,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   border-radius: 50%;
   z-index: 1;
   pointer-events: none;
-  background: conic-gradient(from 0deg, #c92230 0deg, #e8c07d 95deg, rgba(158, 17, 29, 0.28) 185deg, #c92230 280deg, #e8c07d 360deg);
+  background: conic-gradient(from 0deg, var(--adm-ring-a, #c92230) 0deg, var(--adm-ring-b, #e8c07d) 95deg, var(--adm-ring-c, rgba(158, 17, 29, 0.28)) 185deg, var(--adm-ring-a, #c92230) 280deg, var(--adm-ring-b, #e8c07d) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.2px));
   will-change: transform;
@@ -1345,7 +1345,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   bottom: 2px;
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #e8c07d, #c92230);
+  background: linear-gradient(180deg, var(--adm-border, #e8c07d), var(--adm-accent, #c92230));
 }
 
 .rank-item {
@@ -1370,7 +1370,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .rank-item.is-top-1 .rank-avatar:not(.is-admin-ring) { border-color: rgba(232, 192, 125, 0.65); }
 .rank-item.is-top-2 .rank-avatar:not(.is-admin-ring) { border-color: rgba(212, 212, 216, 0.55); }
 .rank-item.is-top-3 .rank-avatar:not(.is-admin-ring) { border-color: rgba(200, 138, 110, 0.55); }
-.rank-info-col { flex: 1; min-width: 0; overflow: hidden; }
+.rank-info-col { flex: 1; min-width: 0; }
 .rank-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .rank-name { font-weight: 700; font-size: 0.92rem; color: #f5f2ed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-bio-line { font-size: 0.74rem; color: rgba(245, 242, 237, 0.56); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
@@ -1409,10 +1409,10 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 }
 .profile-card.is-admin-edit .profile-ticket-top {
   background:
-    radial-gradient(ellipse 74% 88% at 18% 24%, rgba(158, 17, 29, 0.2), transparent 72%),
-    radial-gradient(ellipse 56% 50% at 85% 0%, rgba(232, 192, 125, 0.08), transparent 65%),
-    #10090b;
-  border-color: rgba(232, 192, 125, 0.16);
+    radial-gradient(ellipse 74% 88% at 18% 24%, var(--adm-accent-soft, rgba(158, 17, 29, 0.2)), transparent 72%),
+    radial-gradient(ellipse 56% 50% at 85% 0%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.08)), transparent 65%),
+    var(--adm-bg, #10090b);
+  border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.18));
 }
 .profile-admin-top-fx {
   display: none; position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
@@ -1421,7 +1421,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .profile-card.is-admin-edit .profile-admin-top-fx { display: block; }
 .profile-admin-top-glint {
   position: absolute; top: 0; left: 0; width: 60%; height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(232, 192, 125, 0.85), rgba(245, 242, 237, 0.75), rgba(232, 192, 125, 0.85), transparent);
+  background: linear-gradient(90deg, transparent, var(--adm-border, rgba(232, 192, 125, 0.85)), rgba(245, 242, 237, 0.78), var(--adm-border, rgba(232, 192, 125, 0.85)), transparent);
   transform: translate3d(-120%, 0, 0); will-change: transform, opacity;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-edit .profile-admin-top-glint {
@@ -1465,7 +1465,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 }
 .profile-admin-ring {
   display: none; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; z-index: 0;
-  background: conic-gradient(from 0deg, #c92230 0deg, #e8c07d 95deg, rgba(158, 17, 29, 0.35) 185deg, #e8c07d 275deg, #c92230 360deg);
+  background: conic-gradient(from 0deg, var(--adm-ring-a, #c92230) 0deg, var(--adm-ring-b, #e8c07d) 95deg, var(--adm-ring-c, rgba(158, 17, 29, 0.35)) 185deg, var(--adm-ring-b, #e8c07d) 275deg, var(--adm-ring-a, #c92230) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.8px), #000 calc(100% - 1.4px));
   will-change: transform;
@@ -1708,30 +1708,30 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 
 .profile-card.is-admin-dossier .public-ticket-top {
   background: transparent;
-  border-color: rgba(232, 192, 125, 0.22);
+  border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.22));
 }
 .profile-card.is-admin-dossier .profile-ticket-tear {
   background:
-    radial-gradient(circle 7px at 0% 50%, transparent 94%, #10090b 100%) left / 51% 100% no-repeat,
-    radial-gradient(circle 7px at 100% 50%, transparent 94%, #10090b 100%) right / 51% 100% no-repeat;
+    radial-gradient(circle 7px at 0% 50%, transparent 94%, var(--adm-bg, #10090b) 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, transparent 94%, var(--adm-bg, #10090b) 100%) right / 51% 100% no-repeat;
 }
-.profile-card.is-admin-dossier .profile-tear-line { border-top-color: rgba(232, 192, 125, 0.22); }
+.profile-card.is-admin-dossier .profile-tear-line { border-top-color: var(--adm-border-soft, rgba(232, 192, 125, 0.22)); }
 .profile-card.is-admin-dossier .public-ticket-bottom {
-  background: rgba(15, 9, 12, 0.92);
-  border-color: rgba(232, 192, 125, 0.22);
+  background: var(--adm-bg-2, rgba(15, 9, 12, 0.94));
+  border-color: var(--adm-border-soft, rgba(232, 192, 125, 0.22));
 }
 .profile-card.is-admin-dossier .admin-dossier-fx {
   display: block; position: absolute; inset: 0; z-index: 0;
   overflow: hidden; border-radius: inherit; pointer-events: none;
-  background: #10090b;
+  background: var(--adm-bg, #10090b);
 }
 
 /* Sương đỏ mực + ánh vàng đồng loãng thở chậm */
 .admin-dossier-mist {
   position: absolute; inset: -16%;
   background:
-    radial-gradient(ellipse 68% 60% at 22% 16%, rgba(232, 192, 125, 0.11), transparent 62%),
-    radial-gradient(ellipse 80% 70% at 50% 20%, rgba(158, 17, 29, 0.28), transparent 72%);
+    radial-gradient(ellipse 68% 60% at 22% 16%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.11)), transparent 62%),
+    radial-gradient(ellipse 80% 70% at 50% 20%, var(--adm-accent-soft, rgba(158, 17, 29, 0.28)), transparent 72%);
   will-change: transform, opacity;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dossier-mist {
@@ -1745,7 +1745,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 /* Luồng sáng máy chiếu nghiêng mỏng trượt qua mặt thẻ (~9s có khoảng nghỉ) */
 .admin-dossier-sheen {
   position: absolute; inset: 0;
-  background: linear-gradient(115deg, transparent 42%, rgba(245, 242, 237, 0.055) 50%, transparent 58%);
+  background: linear-gradient(115deg, transparent 42%, var(--adm-foil, rgba(245, 242, 237, 0.055)) 50%, transparent 58%);
   transform: translate3d(-110%, 0, 0); will-change: transform;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dossier-sheen {
@@ -1759,7 +1759,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 /* Ánh kim vàng đồng quét mép trên (1.5px, ~7s có khoảng nghỉ) */
 .admin-dossier-top-glint {
   position: absolute; top: 0; left: 0; width: 65%; height: 1.5px;
-  background: linear-gradient(90deg, transparent, #e8c07d, rgba(245, 242, 237, 0.9), #e8c07d, transparent);
+  background: linear-gradient(90deg, transparent, var(--adm-border, #e8c07d), rgba(245, 242, 237, 0.9), var(--adm-border, #e8c07d), transparent);
   transform: translate3d(-120%, 0, 0); will-change: transform, opacity;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dossier-top-glint {
@@ -1772,24 +1772,24 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   100% { transform: translate3d(200%, 0, 0); opacity: 0; }
 }
 
-/* Con dấu chìm watermark CHỦ RẠP */
+/* Con dấu chìm watermark */
 .admin-dossier-watermark {
   position: absolute; top: 30px; right: -10px;
-  font-size: 2.3rem; font-weight: 800; letter-spacing: 0.28em; line-height: 1;
-  color: rgba(232, 192, 125, 0.055);
+  font-size: 2.3rem; font-weight: 800; letter-spacing: 0.24em; line-height: 1;
+  color: var(--adm-watermark, rgba(232, 192, 125, 0.055));
   transform: rotate(-12deg); user-select: none; white-space: nowrap;
 }
 
-/* 5 hạt bụi đèn chiếu CSS thuần */
+/* 5 hạt bụi / tuyết / cánh hoa CSS thuần */
 .admin-dust-mote {
   position: absolute; bottom: 8%; border-radius: 50%; opacity: 0;
   pointer-events: none; will-change: transform, opacity;
 }
-.admin-dust-mote.m1 { left: 14%; width: 2.5px; height: 2.5px; background: #e8c07d; }
-.admin-dust-mote.m2 { left: 32%; width: 2px; height: 2px; background: #e05864; }
-.admin-dust-mote.m3 { left: 54%; width: 3px; height: 3px; background: #e8c07d; }
-.admin-dust-mote.m4 { left: 74%; width: 2px; height: 2px; background: #e05864; }
-.admin-dust-mote.m5 { left: 88%; width: 2.5px; height: 2.5px; background: #e8c07d; }
+.admin-dust-mote.m1 { left: 14%; width: 2.5px; height: 2.5px; background: var(--adm-mote-1, #e8c07d); }
+.admin-dust-mote.m2 { left: 32%; width: 2px; height: 2px; background: var(--adm-mote-2, #e05864); }
+.admin-dust-mote.m3 { left: 54%; width: 3px; height: 3px; background: var(--adm-mote-1, #e8c07d); }
+.admin-dust-mote.m4 { left: 74%; width: 2px; height: 2px; background: var(--adm-mote-2, #e05864); }
+.admin-dust-mote.m5 { left: 88%; width: 2.5px; height: 2.5px; background: var(--adm-mote-1, #e8c07d); }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dust-mote.m1 { animation: adminDustRise 9s linear -1.5s infinite; }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dust-mote.m2 { animation: adminDustRise 11s linear -4.2s infinite; }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-dust-mote.m3 { animation: adminDustRise 8s linear -2.8s infinite; }
@@ -1805,12 +1805,12 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 /* Micro-label danh xưng & Avatar Nhật Thực Kép */
 .profile-card.is-admin-dossier .admin-dossier-kicker {
   display: block; margin-top: 2px; font-size: 10px; font-weight: 700;
-  letter-spacing: 0.2em; color: rgba(232, 192, 125, 0.78);
+  letter-spacing: 0.2em; color: var(--adm-pill-color, rgba(232, 192, 125, 0.78));
 }
-.profile-card.is-admin-dossier .public-modal-avatar { border-color: #10090b; }
+.profile-card.is-admin-dossier .public-modal-avatar { border-color: var(--adm-bg, #10090b); }
 .profile-card.is-admin-dossier .admin-eclipse-glow {
   display: block; position: absolute; inset: -14px; border-radius: 50%; z-index: 0; pointer-events: none;
-  background: radial-gradient(circle, rgba(158, 17, 29, 0.48) 0%, rgba(232, 192, 125, 0.2) 48%, transparent 72%);
+  background: radial-gradient(circle, var(--adm-accent-soft, rgba(158, 17, 29, 0.48)) 0%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.2)) 48%, transparent 72%);
   opacity: 0.45; will-change: opacity;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-eclipse-glow {
@@ -1822,14 +1822,14 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 }
 .profile-card.is-admin-dossier .admin-eclipse-outer {
   display: block; position: absolute; inset: -7px; border-radius: 50%; z-index: 1; pointer-events: none;
-  border: 1px dashed rgba(232, 192, 125, 0.62); will-change: transform;
+  border: 1px dashed var(--adm-border-soft, rgba(232, 192, 125, 0.62)); will-change: transform;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier .admin-eclipse-outer {
   animation: adminHaloSpin 20s linear infinite;
 }
 .profile-card.is-admin-dossier .admin-eclipse-inner {
   display: block; position: absolute; inset: -3px; border-radius: 50%; z-index: 1; pointer-events: none;
-  background: conic-gradient(from 0deg, #c92230 0deg, #e8c07d 90deg, rgba(158, 17, 29, 0.25) 180deg, #e8c07d 270deg, #c92230 360deg);
+  background: conic-gradient(from 0deg, var(--adm-ring-a, #c92230) 0deg, var(--adm-ring-b, #e8c07d) 90deg, var(--adm-ring-c, rgba(158, 17, 29, 0.25)) 180deg, var(--adm-ring-b, #e8c07d) 270deg, var(--adm-ring-a, #c92230) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.2px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.2px));
   will-change: transform;
@@ -1916,17 +1916,17 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   transition: background var(--ease);
 }
 .share-user-row:last-child { border-bottom: none; }
-.share-user-info { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; overflow: hidden; }
+.share-user-info { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
 .share-user-avatar {
   width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%;
   aspect-ratio: 1 / 1; object-fit: cover;
   border: 1.5px solid rgba(255, 255, 255, 0.14);
 }
 .share-user-avatar.is-admin-ring {
-  border: 2px solid #c92230;
-  box-shadow: 0 0 0 1.5px rgba(232, 192, 125, 0.65);
+  border: 2px solid var(--adm-accent, #c92230);
+  box-shadow: 0 0 0 1.5px var(--adm-border-soft, rgba(232, 192, 125, 0.65));
 }
-.share-user-meta { min-width: 0; flex: 1; overflow: hidden; }
+.share-user-meta { min-width: 0; flex: 1; }
 .share-user-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .share-user-name {
   font-weight: 700; font-size: 0.88rem; color: #f5f2ed;
@@ -2099,10 +2099,10 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   color: var(--text-muted); background: rgba(245, 242, 237, 0.05); border: 1px solid var(--border);
 }
 
-/* Tầng 1 & 2: Vé Công Chiếu VIP (cuống vé khuyết 2 bên + foil ép kim + tàn lửa) */
+/* Tầng 1 & 2: Huy hiệu Admin 10 diện mạo (wrapper ngoài giữ chấm online không bị cắt) */
 .role-badge-admin {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  padding: 0; border: none; border-radius: 3px; background: transparent;
+  padding: 3px 4px 2px 0; border: none; border-radius: 3px; background: transparent;
   overflow: visible; vertical-align: middle; cursor: pointer;
   user-select: none; -webkit-user-select: none;
   touch-action: manipulation;
@@ -2110,9 +2110,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .admin-ticket-face {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   padding: 2px 8px; border-radius: 3px; overflow: hidden;
-  background: linear-gradient(135deg, #1d070a 0%, #160608 58%, #110406 100%);
-  border: 1px solid rgba(158, 17, 29, 0.78);
-  box-shadow: inset 0 0 0 1px rgba(232, 192, 125, 0.28);
+  background: linear-gradient(135deg, var(--adm-bg-2, #1d070a) 0%, var(--adm-bg, #120608) 100%);
+  border: 1px solid var(--adm-border-soft, rgba(158, 17, 29, 0.78));
+  box-shadow: inset 0 0 0 1px var(--adm-inset, rgba(232, 192, 125, 0.28));
   -webkit-mask-image:
     radial-gradient(circle 2.6px at 0% 50%, transparent 95%, #000 100%),
     radial-gradient(circle 2.6px at 100% 50%, transparent 95%, #000 100%);
@@ -2127,39 +2127,37 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   position: relative; z-index: 2;
   font-size: 0.63rem; font-weight: 700; line-height: 1.2;
   letter-spacing: 0.08em; text-transform: uppercase;
-  color: #f7e6c4; white-space: nowrap;
+  color: var(--adm-label, #f7e6c4); white-space: nowrap;
 }
 .admin-ticket-foil {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 0%,
-    transparent 38%,
-    rgba(232, 192, 125, 0.16) 45%,
-    rgba(255, 249, 232, 0.42) 50%,
-    rgba(232, 192, 125, 0.14) 55%,
-    transparent 62%,
-    transparent 100%
+    transparent 26%,
+    var(--adm-foil-soft, rgba(232, 192, 125, 0.16)) 44%,
+    var(--adm-foil-peak, rgba(255, 249, 232, 0.42)) 50%,
+    var(--adm-foil-soft, rgba(232, 192, 125, 0.14)) 56%,
+    transparent 74%
   );
-  background-size: 260% 100%;
-  background-position: 120% 0;
+  transform: translate3d(-130%, 0, 0);
+  will-change: transform;
   animation: adminFoilSweep 4.6s ease-in-out infinite;
 }
 @keyframes adminFoilSweep {
-  0%, 66% { background-position: 120% 0; }
-  94%, 100% { background-position: -120% 0; }
+  0%, 66% { transform: translate3d(-130%, 0, 0); }
+  94%, 100% { transform: translate3d(130%, 0, 0); }
 }
 
 .admin-badge-embers {
-  position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 3;
+  position: absolute; inset: 3px 4px 2px 0; pointer-events: none; overflow: visible; z-index: 3;
 }
 .admin-ember {
   position: absolute; width: 2px; height: 2px; border-radius: 50%;
   opacity: 0; pointer-events: none; will-change: transform, opacity;
 }
-.admin-ember.e1 { left: 22%; top: 1px; background: #ff9f43; animation: adminEmberFloat1 3.1s ease-out -0.5s infinite; }
-.admin-ember.e2 { left: 56%; top: 0; background: #ffd166; animation: adminEmberFloat2 3.6s ease-out -1.9s infinite; }
-.admin-ember.e3 { left: 82%; top: 2px; background: #e5484d; animation: adminEmberFloat3 3.9s ease-out -3.1s infinite; }
+.admin-ember.e1 { left: 22%; top: 1px; background: var(--adm-mote-1, #ff9f43); animation: adminEmberFloat1 3.1s ease-out -0.5s infinite; }
+.admin-ember.e2 { left: 56%; top: 0; background: var(--adm-border, #ffd166); animation: adminEmberFloat2 3.6s ease-out -1.9s infinite; }
+.admin-ember.e3 { left: 82%; top: 2px; background: var(--adm-mote-2, #e5484d); animation: adminEmberFloat3 3.9s ease-out -3.1s infinite; }
 @keyframes adminEmberFloat1 {
   0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
   18% { opacity: 0.85; }
@@ -2176,24 +2174,24 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   100% { transform: translate3d(6px, -11px, 0) scale(0.3); opacity: 0; }
 }
 
-/* Tầng 4: Trạng thái online thật trên badge */
+/* Tầng 4: Trạng thái online thật trên badge (nằm ngoài mask/clip-path, không bao giờ bị xén) */
 .admin-online-dot {
-  display: none; position: absolute; top: -2px; right: -2px; z-index: 4;
-  width: 5px; height: 5px; border-radius: 50%; pointer-events: none;
-  background: #34d399; box-shadow: 0 0 0 1.5px var(--bg);
+  display: none; position: absolute; top: 0; right: 0; z-index: 5;
+  width: 7px; height: 7px; border-radius: 50%; pointer-events: none;
+  background: #34d399; border: 1.5px solid #0f0f13; box-sizing: border-box;
   will-change: transform, opacity;
 }
 .role-badge-admin.is-admin-online .admin-ticket-face {
-  border-color: rgba(232, 192, 125, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(232, 192, 125, 0.44), 0 0 10px rgba(201, 34, 48, 0.34);
+  border-color: var(--adm-border, rgba(232, 192, 125, 0.72));
+  box-shadow: inset 0 0 0 1px var(--adm-inset-on, rgba(232, 192, 125, 0.44)), 0 0 10px var(--adm-accent-soft, rgba(201, 34, 48, 0.34));
 }
 .role-badge-admin.is-admin-online .admin-online-dot {
   display: block;
   animation: adminOnlineBreathe 2.6s ease-in-out infinite;
 }
 @keyframes adminOnlineBreathe {
-  0%, 100% { transform: scale(1); opacity: 0.75; }
-  50% { transform: scale(1.24); opacity: 1; }
+  0%, 100% { transform: scale(1); opacity: 0.78; }
+  50% { transform: scale(1.16); opacity: 1; }
 }
 
 /* Tầng 4: Hiệu ứng nhấn đóng dấu không chữ */
@@ -2247,7 +2245,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .admin-avatar-halo {
   position: absolute; inset: -2.5px; border-radius: 50%; pointer-events: none; z-index: 0;
   opacity: 0.72;
-  background: conic-gradient(from 0deg, #c92230 0deg, #e8c07d 95deg, rgba(158, 17, 29, 0.35) 185deg, #e8c07d 275deg, #c92230 360deg);
+  background: conic-gradient(from 0deg, var(--adm-ring-a, #c92230) 0deg, var(--adm-ring-b, #e8c07d) 95deg, var(--adm-ring-c, rgba(158, 17, 29, 0.35)) 185deg, var(--adm-ring-b, #e8c07d) 275deg, var(--adm-ring-a, #c92230) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.3px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.3px));
   will-change: transform;
@@ -2260,9 +2258,8 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 }
 .admin-avatar-star {
   position: absolute; top: -3px; right: -3px; z-index: 3;
-  width: 11px; height: 11px; color: #e8c07d; pointer-events: none;
+  width: 11px; height: 11px; color: var(--adm-border, #e8c07d); pointer-events: none;
   transform: rotate(12deg);
-  filter: drop-shadow(0 0 2px rgba(232, 192, 125, 0.55));
 }
 .admin-avatar-frame.is-sm .admin-avatar-star,
 .admin-avatar-frame.is-comm .admin-avatar-star { width: 9px; height: 9px; top: -2px; right: -2px; }
@@ -2281,25 +2278,25 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .comment-item.is-admin-comment > .comment-content-box {
   position: relative; overflow: hidden;
   padding: 12px 14px; border-radius: 10px;
-  border: 1px solid rgba(158, 17, 29, 0.36);
+  border: 1px solid var(--adm-border-soft, rgba(158, 17, 29, 0.36));
   background:
-    radial-gradient(ellipse 68% 92% at 0% 0%, rgba(158, 17, 29, 0.12), rgba(158, 17, 29, 0.03) 48%, transparent 76%),
+    radial-gradient(ellipse 68% 92% at 0% 0%, var(--adm-accent-soft, rgba(158, 17, 29, 0.12)), transparent 76%),
     rgba(245, 242, 237, 0.025);
   transition: border-color 0.25s ease;
 }
 .comment-item.is-admin-comment.is-admin-online > .comment-content-box {
-  border-color: rgba(201, 34, 48, 0.5);
+  border-color: var(--adm-border, rgba(201, 34, 48, 0.5));
 }
 .comment-item.is-admin-comment > .comment-content-box::before,
 .top-cmt-card.is-admin-comment::before {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
-  background: linear-gradient(180deg, #c92230 0%, #9e111d 60%, rgba(122, 11, 21, 0.65) 100%);
+  background: linear-gradient(180deg, var(--adm-accent, #c92230) 0%, var(--adm-border-soft, rgba(122, 11, 21, 0.65)) 100%);
   pointer-events: none;
 }
 .comment-item.is-admin-comment > .comment-content-box::after,
 .top-cmt-card.is-admin-comment::after {
   content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 42%;
-  background: linear-gradient(180deg, transparent 0%, rgba(232, 192, 125, 0.85) 50%, transparent 100%);
+  background: linear-gradient(180deg, transparent 0%, var(--adm-border, rgba(232, 192, 125, 0.85)) 50%, transparent 100%);
   pointer-events: none; will-change: transform;
   transform: translate3d(0, -110%, 0);
   animation: adminProjectorBeam 5.5s linear infinite;
@@ -2311,13 +2308,13 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 
 .top-cmt-card.is-admin-comment {
   position: relative; overflow: hidden;
-  border: 1px solid rgba(158, 17, 29, 0.34);
+  border: 1px solid var(--adm-border-soft, rgba(158, 17, 29, 0.34));
   background:
-    radial-gradient(ellipse 68% 95% at 0% 0%, rgba(158, 17, 29, 0.12), transparent 72%),
+    radial-gradient(ellipse 68% 95% at 0% 0%, var(--adm-accent-soft, rgba(158, 17, 29, 0.12)), transparent 72%),
     rgba(245, 242, 237, 0.025);
 }
 .top-cmt-card.is-admin-comment.is-admin-online {
-  border-color: rgba(201, 34, 48, 0.48);
+  border-color: var(--adm-border, rgba(201, 34, 48, 0.48));
 }
 
 /* ---------- Modal Online cuộn mượt không cắt bớt trên Safari iOS ---------- */
@@ -3627,6 +3624,572 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   header,
   .bottom-dock {
     background: rgba(16, 7, 9, 0.98);
+  }
+}
+
+/* ==========================================================================
+   HỆ THỐNG 10 DIỆN MẠO ADMIN ĐỘC QUYỀN (data-admin-theme)
+   Chỉ animate transform & opacity; tôn trọng prefers-reduced-motion
+   ========================================================================== */
+
+/* 1. obsidian-gold — Cuống Vé Hoàng Gia (Mặc định) */
+[data-admin-theme="obsidian-gold"] {
+  --adm-bg: #120608;
+  --adm-bg-2: #1d070a;
+  --adm-border: #e8c07d;
+  --adm-border-soft: rgba(232, 192, 125, 0.42);
+  --adm-inset: rgba(232, 192, 125, 0.28);
+  --adm-inset-on: rgba(232, 192, 125, 0.48);
+  --adm-accent: #9e111d;
+  --adm-accent-soft: rgba(158, 17, 29, 0.34);
+  --adm-accent-2: #e8c07d;
+  --adm-accent-2-soft: rgba(232, 192, 125, 0.12);
+  --adm-label: #f7e6c4;
+  --adm-foil: rgba(245, 242, 237, 0.055);
+  --adm-foil-soft: rgba(232, 192, 125, 0.16);
+  --adm-foil-peak: rgba(255, 249, 232, 0.42);
+  --adm-mote-1: #e8c07d;
+  --adm-mote-2: #e05864;
+  --adm-watermark: rgba(232, 192, 125, 0.055);
+  --adm-ring-a: #c92230;
+  --adm-ring-b: #e8c07d;
+  --adm-ring-c: rgba(158, 17, 29, 0.32);
+  --adm-toast-bg: #120608;
+  --adm-toast-border: rgba(232, 192, 125, 0.34);
+  --adm-pill-bg: rgba(232, 192, 125, 0.11);
+  --adm-pill-border: rgba(232, 192, 125, 0.36);
+  --adm-pill-color: #e8c07d;
+}
+
+/* 2. ink-mountain — Thủy Mặc Hắc Y */
+[data-admin-theme="ink-mountain"] {
+  --adm-bg: #0c0d10;
+  --adm-bg-2: #16181e;
+  --adm-border: #c8cfd8;
+  --adm-border-soft: rgba(200, 207, 216, 0.44);
+  --adm-inset: rgba(200, 207, 216, 0.24);
+  --adm-inset-on: rgba(200, 207, 216, 0.5);
+  --adm-accent: #9e1b24;
+  --adm-accent-soft: rgba(158, 27, 36, 0.24);
+  --adm-accent-2: #c8cfd8;
+  --adm-accent-2-soft: rgba(200, 207, 216, 0.11);
+  --adm-label: #eef1f5;
+  --adm-foil: rgba(200, 207, 216, 0.06);
+  --adm-foil-soft: rgba(200, 207, 216, 0.16);
+  --adm-foil-peak: rgba(244, 247, 252, 0.4);
+  --adm-mote-1: #c8cfd8;
+  --adm-mote-2: #9e1b24;
+  --adm-watermark: rgba(200, 207, 216, 0.05);
+  --adm-ring-a: #c8cfd8;
+  --adm-ring-b: #9e1b24;
+  --adm-ring-c: rgba(200, 207, 216, 0.22);
+  --adm-toast-bg: #0c0d10;
+  --adm-toast-border: rgba(200, 207, 216, 0.32);
+  --adm-pill-bg: rgba(158, 27, 36, 0.22);
+  --adm-pill-border: rgba(200, 207, 216, 0.38);
+  --adm-pill-color: #e4e8ee;
+}
+.role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 1.5px;
+  padding: 2px 9px 2px 10px;
+  border-color: rgba(200, 207, 216, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(200, 207, 216, 0.22);
+}
+.role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-face::before {
+  content: ''; position: absolute; left: 2.5px; top: 3px; bottom: 3px; width: 2px;
+  background: #9e1b24; border-radius: 1px; z-index: 2; pointer-events: none;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .admin-dossier-mist {
+  animation: adminInkMistDrift 14s ease-in-out infinite alternate;
+}
+@keyframes adminInkMistDrift {
+  0% { transform: translate3d(-8%, 0, 0); opacity: 0.72; }
+  100% { transform: translate3d(8%, 0, 0); opacity: 0.96; }
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .admin-dust-mote {
+  width: 2px; height: 2px;
+  animation-name: adminAshDrift;
+}
+@keyframes adminAshDrift {
+  0% { transform: translate3d(-12px, 0, 0); opacity: 0; }
+  20% { opacity: 0.55; }
+  80% { opacity: 0.28; }
+  100% { transform: translate3d(26px, -170px, 0); opacity: 0; }
+}
+
+/* 3. crimson-eclipse — Nhật Thực Đỏ Máu */
+[data-admin-theme="crimson-eclipse"] {
+  --adm-bg: #090405;
+  --adm-bg-2: #160508;
+  --adm-border: #c92230;
+  --adm-border-soft: rgba(201, 34, 48, 0.58);
+  --adm-inset: rgba(201, 34, 48, 0.28);
+  --adm-inset-on: rgba(255, 77, 90, 0.5);
+  --adm-accent: #c92230;
+  --adm-accent-soft: rgba(201, 34, 48, 0.36);
+  --adm-accent-2: #ff5c6a;
+  --adm-accent-2-soft: rgba(201, 34, 48, 0.16);
+  --adm-label: #ffe4e6;
+  --adm-foil: rgba(201, 34, 48, 0.12);
+  --adm-foil-soft: rgba(201, 34, 48, 0.22);
+  --adm-foil-peak: rgba(255, 130, 140, 0.48);
+  --adm-mote-1: #ff4d5a;
+  --adm-mote-2: #c92230;
+  --adm-watermark: rgba(201, 34, 48, 0.085);
+  --adm-ring-a: #c92230;
+  --adm-ring-b: #ff5c6a;
+  --adm-ring-c: rgba(120, 12, 22, 0.3);
+  --adm-toast-bg: #090405;
+  --adm-toast-border: rgba(201, 34, 48, 0.48);
+  --adm-pill-bg: rgba(201, 34, 48, 0.18);
+  --adm-pill-border: rgba(201, 34, 48, 0.52);
+  --adm-pill-color: #ff8a94;
+}
+.role-badge-admin[data-admin-theme="crimson-eclipse"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 999px;
+  padding: 2px 9px;
+  border-color: #c92230;
+}
+.profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-eclipse-outer {
+  border: 1.5px solid rgba(201, 34, 48, 0.65);
+  border-top-color: transparent;
+  border-bottom-color: rgba(255, 92, 106, 0.9);
+}
+.profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-dossier-sheen {
+  background: linear-gradient(90deg, transparent 36%, rgba(201, 34, 48, 0.16) 50%, transparent 64%);
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-dossier-sheen {
+  animation: adminSheenSweep 6.8s ease-in-out infinite;
+}
+
+/* 4. cinema-35mm — Cuộn Phim 35mm */
+[data-admin-theme="cinema-35mm"] {
+  --adm-bg: #14100b;
+  --adm-bg-2: #1f180f;
+  --adm-border: #d9a45b;
+  --adm-border-soft: rgba(217, 164, 91, 0.48);
+  --adm-inset: rgba(217, 164, 91, 0.22);
+  --adm-inset-on: rgba(217, 164, 91, 0.45);
+  --adm-accent: #b87d32;
+  --adm-accent-soft: rgba(184, 125, 50, 0.26);
+  --adm-accent-2: #f0cb8c;
+  --adm-accent-2-soft: rgba(217, 164, 91, 0.14);
+  --adm-label: #f7deb3;
+  --adm-foil: rgba(240, 203, 140, 0.08);
+  --adm-foil-soft: rgba(217, 164, 91, 0.18);
+  --adm-foil-peak: rgba(255, 236, 198, 0.42);
+  --adm-mote-1: #d9a45b;
+  --adm-mote-2: #f0cb8c;
+  --adm-watermark: rgba(217, 164, 91, 0.065);
+  --adm-ring-a: #d9a45b;
+  --adm-ring-b: #f0cb8c;
+  --adm-ring-c: rgba(184, 125, 50, 0.28);
+  --adm-toast-bg: #14100b;
+  --adm-toast-border: rgba(217, 164, 91, 0.38);
+  --adm-pill-bg: rgba(217, 164, 91, 0.14);
+  --adm-pill-border: rgba(217, 164, 91, 0.42);
+  --adm-pill-color: #f0cb8c;
+}
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 2px;
+  padding: 4px 8px;
+  border-color: rgba(217, 164, 91, 0.65);
+  box-shadow: none;
+}
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::before,
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::after {
+  content: ''; position: absolute; left: 2px; right: 2px; height: 2px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(217, 164, 91, 0.78) 0 3px, transparent 3px 6px);
+}
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::before { top: 1px; }
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::after { bottom: 1px; }
+.profile-card.is-admin-dossier[data-admin-theme="cinema-35mm"] .admin-dossier-sheen {
+  background: linear-gradient(128deg, transparent 36%, rgba(217, 164, 91, 0.1) 50%, transparent 64%);
+}
+
+/* 5. emerald-jade — Bích Ngọc Trầm */
+[data-admin-theme="emerald-jade"] {
+  --adm-bg: #07110e;
+  --adm-bg-2: #0c1d18;
+  --adm-border: #4fd1a5;
+  --adm-border-soft: rgba(79, 209, 165, 0.45);
+  --adm-inset: rgba(217, 197, 152, 0.3);
+  --adm-inset-on: rgba(79, 209, 165, 0.52);
+  --adm-accent: #2ea880;
+  --adm-accent-soft: rgba(79, 209, 165, 0.22);
+  --adm-accent-2: #d9c598;
+  --adm-accent-2-soft: rgba(217, 197, 152, 0.12);
+  --adm-label: #dffaf0;
+  --adm-foil: rgba(79, 209, 165, 0.08);
+  --adm-foil-soft: rgba(79, 209, 165, 0.18);
+  --adm-foil-peak: rgba(217, 250, 238, 0.44);
+  --adm-mote-1: #4fd1a5;
+  --adm-mote-2: #d9c598;
+  --adm-watermark: rgba(79, 209, 165, 0.06);
+  --adm-ring-a: #4fd1a5;
+  --adm-ring-b: #d9c598;
+  --adm-ring-c: rgba(46, 168, 128, 0.26);
+  --adm-toast-bg: #07110e;
+  --adm-toast-border: rgba(79, 209, 165, 0.38);
+  --adm-pill-bg: rgba(79, 209, 165, 0.13);
+  --adm-pill-border: rgba(79, 209, 165, 0.4);
+  --adm-pill-color: #7ee3be;
+}
+.role-badge-admin[data-admin-theme="emerald-jade"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 0;
+  padding: 2px 9px;
+  border-color: rgba(79, 209, 165, 0.7);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="emerald-jade"] .admin-dossier-mist {
+  animation: adminJadeWave 10s ease-in-out infinite alternate;
+}
+@keyframes adminJadeWave {
+  0% { transform: translate3d(-4%, 2%, 0) scale(1); opacity: 0.72; }
+  100% { transform: translate3d(4%, -2%, 0) scale(1.06); opacity: 1; }
+}
+
+/* 6. frost-noel — Đêm Đông Tuyết Rơi */
+[data-admin-theme="frost-noel"] {
+  --adm-bg: #0b1220;
+  --adm-bg-2: #121d32;
+  --adm-border: #dce8f5;
+  --adm-border-soft: rgba(220, 232, 245, 0.48);
+  --adm-inset: rgba(220, 232, 245, 0.26);
+  --adm-inset-on: rgba(220, 232, 245, 0.55);
+  --adm-accent: #b8202f;
+  --adm-accent-soft: rgba(140, 184, 232, 0.2);
+  --adm-accent-2: #b8202f;
+  --adm-accent-2-soft: rgba(184, 32, 47, 0.16);
+  --adm-label: #eef6ff;
+  --adm-foil: rgba(220, 232, 245, 0.08);
+  --adm-foil-soft: rgba(220, 232, 245, 0.18);
+  --adm-foil-peak: rgba(255, 255, 255, 0.48);
+  --adm-mote-1: #eef6ff;
+  --adm-mote-2: #cfe2f7;
+  --adm-watermark: rgba(220, 232, 245, 0.06);
+  --adm-ring-a: #dce8f5;
+  --adm-ring-b: #b8202f;
+  --adm-ring-c: rgba(140, 184, 232, 0.26);
+  --adm-toast-bg: #0b1220;
+  --adm-toast-border: rgba(220, 232, 245, 0.36);
+  --adm-pill-bg: rgba(184, 32, 47, 0.22);
+  --adm-pill-border: rgba(220, 232, 245, 0.42);
+  --adm-pill-color: #eef6ff;
+}
+.role-badge-admin[data-admin-theme="frost-noel"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 4px;
+  border-color: rgba(220, 232, 245, 0.62);
+  box-shadow: inset 0 1.5px 0 rgba(220, 232, 245, 0.72), inset 0 -1px 0 rgba(184, 32, 47, 0.65);
+}
+.profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote {
+  bottom: auto; top: -6px;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m1 { animation: adminSnowFall 14s linear -2s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m2 { animation: adminSnowFall 16s linear -6s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m3 { animation: adminSnowFall 13s linear -4s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m4 { animation: adminSnowFall 17s linear -9s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m5 { animation: adminSnowFall 15s linear -1s infinite; }
+@keyframes adminSnowFall {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: 0.75; }
+  85% { opacity: 0.45; }
+  100% { transform: translate3d(12px, 240px, 0); opacity: 0; }
+}
+
+/* 7. silver-noir — Bạch Kim Noir */
+[data-admin-theme="silver-noir"] {
+  --adm-bg: #0b0b0c;
+  --adm-bg-2: #17171a;
+  --adm-border: #d4d4d8;
+  --adm-border-soft: rgba(212, 212, 216, 0.45);
+  --adm-inset: rgba(244, 244, 245, 0.24);
+  --adm-inset-on: rgba(244, 244, 245, 0.52);
+  --adm-accent: #a1a1aa;
+  --adm-accent-soft: rgba(212, 212, 216, 0.16);
+  --adm-accent-2: #f4f4f5;
+  --adm-accent-2-soft: rgba(244, 244, 245, 0.08);
+  --adm-label: #f4f4f5;
+  --adm-foil: rgba(244, 244, 245, 0.085);
+  --adm-foil-soft: rgba(212, 212, 216, 0.18);
+  --adm-foil-peak: rgba(255, 255, 255, 0.48);
+  --adm-mote-1: #e4e4e7;
+  --adm-mote-2: #a1a1aa;
+  --adm-watermark: rgba(244, 244, 245, 0.055);
+  --adm-ring-a: #f4f4f5;
+  --adm-ring-b: #a1a1aa;
+  --adm-ring-c: rgba(161, 161, 170, 0.22);
+  --adm-toast-bg: #0b0b0c;
+  --adm-toast-border: rgba(212, 212, 216, 0.34);
+  --adm-pill-bg: rgba(212, 212, 216, 0.12);
+  --adm-pill-border: rgba(212, 212, 216, 0.38);
+  --adm-pill-color: #f4f4f5;
+}
+.role-badge-admin[data-admin-theme="silver-noir"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #1b1b1f 0%, #0b0b0c 55%, #161619 100%);
+  border-color: rgba(212, 212, 216, 0.65);
+}
+.profile-card.is-admin-dossier[data-admin-theme="silver-noir"] .admin-dossier-sheen {
+  background: linear-gradient(132deg, transparent 38%, rgba(244, 244, 245, 0.11) 50%, transparent 62%);
+}
+
+/* 8. imperial-tet — Sơn Mài Cành Đào */
+[data-admin-theme="imperial-tet"] {
+  --adm-bg: #140709;
+  --adm-bg-2: #220a0e;
+  --adm-border: #f0c96d;
+  --adm-border-soft: rgba(240, 201, 109, 0.52);
+  --adm-inset: rgba(240, 201, 109, 0.28);
+  --adm-inset-on: rgba(240, 201, 109, 0.54);
+  --adm-accent: #b31b26;
+  --adm-accent-soft: rgba(179, 27, 38, 0.32);
+  --adm-accent-2: #f29db5;
+  --adm-accent-2-soft: rgba(242, 157, 181, 0.12);
+  --adm-label: #fff1cc;
+  --adm-foil: rgba(240, 201, 109, 0.08);
+  --adm-foil-soft: rgba(240, 201, 109, 0.2);
+  --adm-foil-peak: rgba(255, 243, 204, 0.48);
+  --adm-mote-1: #f29db5;
+  --adm-mote-2: #f0c96d;
+  --adm-watermark: rgba(240, 201, 109, 0.065);
+  --adm-ring-a: #b31b26;
+  --adm-ring-b: #f0c96d;
+  --adm-ring-c: rgba(179, 27, 38, 0.3);
+  --adm-toast-bg: #140709;
+  --adm-toast-border: rgba(240, 201, 109, 0.42);
+  --adm-pill-bg: rgba(179, 27, 38, 0.24);
+  --adm-pill-border: rgba(240, 201, 109, 0.45);
+  --adm-pill-color: #f0c96d;
+}
+.role-badge-admin[data-admin-theme="imperial-tet"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 3px;
+  border-color: rgba(240, 201, 109, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(179, 27, 38, 0.65);
+}
+.profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote {
+  bottom: auto; top: -8px;
+  width: 5px; height: 3.5px;
+  border-radius: 70% 30% 65% 35%;
+  background: #f29db5;
+}
+.profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m5 { display: none; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m1 { animation: adminPetalDrift 12s linear -1s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m2 { animation: adminPetalDrift 14s linear -5s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m3 { animation: adminPetalDrift 11s linear -3s infinite; }
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m4 { animation: adminPetalDrift 15s linear -8s infinite; }
+@keyframes adminPetalDrift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  16% { opacity: 0.72; }
+  84% { opacity: 0.45; }
+  100% { transform: translate3d(24px, 235px, 0) rotate(140deg); opacity: 0; }
+}
+
+/* 9. amethyst-velvet — Nhung Tím Đêm Muộn */
+[data-admin-theme="amethyst-velvet"] {
+  --adm-bg: #0d0914;
+  --adm-bg-2: #171026;
+  --adm-border: #b794f4;
+  --adm-border-soft: rgba(183, 148, 244, 0.48);
+  --adm-inset: rgba(226, 218, 245, 0.25);
+  --adm-inset-on: rgba(183, 148, 244, 0.55);
+  --adm-accent: #8b5cf6;
+  --adm-accent-soft: rgba(139, 92, 246, 0.26);
+  --adm-accent-2: #e2daf5;
+  --adm-accent-2-soft: rgba(226, 218, 245, 0.11);
+  --adm-label: #f1eaff;
+  --adm-foil: rgba(226, 218, 245, 0.08);
+  --adm-foil-soft: rgba(183, 148, 244, 0.2);
+  --adm-foil-peak: rgba(241, 234, 255, 0.48);
+  --adm-mote-1: #b794f4;
+  --adm-mote-2: #e2daf5;
+  --adm-watermark: rgba(183, 148, 244, 0.06);
+  --adm-ring-a: #b794f4;
+  --adm-ring-b: #e2daf5;
+  --adm-ring-c: rgba(139, 92, 246, 0.28);
+  --adm-toast-bg: #0d0914;
+  --adm-toast-border: rgba(183, 148, 244, 0.38);
+  --adm-pill-bg: rgba(183, 148, 244, 0.15);
+  --adm-pill-border: rgba(183, 148, 244, 0.42);
+  --adm-pill-color: #d6c2fa;
+}
+.role-badge-admin[data-admin-theme="amethyst-velvet"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 0;
+  padding: 2px 9px;
+  border-color: rgba(183, 148, 244, 0.68);
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="amethyst-velvet"] .admin-dossier-mist {
+  animation: adminVelvetBreathe 11s ease-in-out infinite alternate;
+}
+@keyframes adminVelvetBreathe {
+  0% { transform: scale(0.98); opacity: 0.68; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
+
+/* 10. bronze-deco — Đồng Thau Premiere */
+[data-admin-theme="bronze-deco"] {
+  --adm-bg: #0e0b08;
+  --adm-bg-2: #1a140e;
+  --adm-border: #c9945a;
+  --adm-border-soft: rgba(201, 148, 90, 0.5);
+  --adm-inset: rgba(242, 229, 206, 0.3);
+  --adm-inset-on: rgba(242, 229, 206, 0.55);
+  --adm-accent: #c9945a;
+  --adm-accent-soft: rgba(201, 148, 90, 0.24);
+  --adm-accent-2: #f2e5ce;
+  --adm-accent-2-soft: rgba(242, 229, 206, 0.12);
+  --adm-label: #f7ebd6;
+  --adm-foil: rgba(242, 229, 206, 0.085);
+  --adm-foil-soft: rgba(201, 148, 90, 0.2);
+  --adm-foil-peak: rgba(247, 235, 214, 0.48);
+  --adm-mote-1: #c9945a;
+  --adm-mote-2: #f2e5ce;
+  --adm-watermark: rgba(201, 148, 90, 0.065);
+  --adm-ring-a: #c9945a;
+  --adm-ring-b: #f2e5ce;
+  --adm-ring-c: rgba(201, 148, 90, 0.26);
+  --adm-toast-bg: #0e0b08;
+  --adm-toast-border: rgba(201, 148, 90, 0.42);
+  --adm-pill-bg: rgba(201, 148, 90, 0.15);
+  --adm-pill-border: rgba(201, 148, 90, 0.44);
+  --adm-pill-color: #f2e5ce;
+}
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face {
+  -webkit-mask-image: none; mask-image: none;
+  border-radius: 1px;
+  padding: 2px 10px;
+  border: 1px solid #c9945a;
+  box-shadow: inset 0 0 0 1px rgba(242, 229, 206, 0.36);
+}
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::before,
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::after {
+  content: ''; position: absolute; top: 3px; bottom: 3px; width: 1.5px; z-index: 2; pointer-events: none;
+  background: rgba(242, 229, 206, 0.62);
+}
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::before { left: 3px; }
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::after { right: 3px; }
+.profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .admin-dossier-sheen {
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 148, 90, 0.16) 46%, rgba(242, 229, 206, 0.22) 50%, rgba(201, 148, 90, 0.16) 54%, transparent 100%);
+  transform: scaleX(0.05);
+  opacity: 0;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .admin-dossier-sheen {
+  animation: adminDecoRays 7.4s ease-in-out infinite;
+}
+@keyframes adminDecoRays {
+  0%, 48% { transform: scaleX(0.05); opacity: 0; }
+  62% { opacity: 0.9; }
+  94% { transform: scaleX(1.1); opacity: 0; }
+  100% { transform: scaleX(1.1); opacity: 0; }
+}
+
+/* ==========================================================================
+   BỘ CHỌN DIỆN MẠO ADMIN TRONG HỒ SƠ THÀNH VIÊN (CHỈ ADMIN)
+   ========================================================================== */
+.admin-theme-section {
+  margin-bottom: 12px;
+}
+.admin-theme-toggle {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border-radius: 10px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--adm-border-soft, rgba(232, 192, 125, 0.28));
+  color: #f5f2ed; font-size: 0.8rem; font-weight: 600; text-align: left;
+  transition: background var(--ease), border-color var(--ease);
+}
+.admin-theme-toggle-left {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+}
+.admin-theme-toggle-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--adm-border, #e8c07d);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.admin-theme-toggle-text {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.admin-theme-toggle-text strong { color: var(--adm-border, #e8c07d); font-weight: 700; }
+.admin-theme-toggle-chevron {
+  flex-shrink: 0; font-size: 0.85rem; color: rgba(245, 242, 237, 0.6);
+  transition: transform 0.2s ease;
+}
+.admin-theme-toggle.is-open .admin-theme-toggle-chevron {
+  transform: rotate(180deg);
+}
+.admin-theme-drawer {
+  margin-top: 8px; padding: 10px; border-radius: 10px;
+  background: #131318; border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.admin-theme-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  max-height: 224px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 2px 3px 2px 1px;
+  scrollbar-width: thin; scrollbar-color: #2c2c34 transparent;
+}
+.admin-theme-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 6px; border-radius: 9px; cursor: pointer; min-width: 0;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(245, 242, 237, 0.82); text-align: center;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+.admin-theme-card.is-selected {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--adm-border, #e8c07d);
+  color: #f5f2ed;
+}
+.admin-theme-card .role-badge-admin.is-preview {
+  pointer-events: none; padding: 0;
+}
+.admin-theme-card .role-badge-admin.is-preview .admin-badge-embers,
+.admin-theme-card .role-badge-admin.is-preview .admin-online-dot {
+  display: none !important;
+}
+.admin-theme-card-name {
+  font-size: 0.72rem; font-weight: 700; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.admin-theme-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.btn-admin-theme-preview {
+  flex: 1; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.05); color: rgba(245, 242, 237, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.78rem; font-weight: 700;
+  transition: background var(--ease), border-color var(--ease);
+}
+.btn-admin-theme-save {
+  flex: 1.15; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  background: #9e111d; color: #f5f2ed; border: none;
+  font-size: 0.8rem; font-weight: 700;
+  transition: background var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--adm-border, #e8c07d);
+  }
+  .admin-theme-card:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .btn-admin-theme-preview:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .btn-admin-theme-save:hover {
+    background: #7a0b15;
   }
 }
 
