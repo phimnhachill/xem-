@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body class="theme-xmas">
 
@@ -56,15 +56,35 @@
     </div>
   </div>
 
-  <!-- POP-UP MINI KHI BỊ BẠN BÈ CHỌC -->
-  <div class="poke-notification" id="pokeNotification">
-    <img src="" class="poke-notify-avatar" id="pokeSenderAvatar">
-    <div style="flex:1; overflow:hidden;">
-      <div style="font-weight:800; font-size:0.9rem; color:#fff;" id="pokeSenderName">Bạn bè vừa chọc bạn!</div>
-      <div class="poke-quote-box" id="pokeSenderQuote">"Đang tải câu cà khịa..."</div>
-      <div class="poke-notify-actions">
-        <button class="btn-poke-back" id="btnPokeBack">Chọc lại 👉</button>
-        <button class="btn-poke-mute" onclick="mutePoke24h()">🔕 Chặn 24h</button>
+  <!-- POP-UP MINI KHI BỊ BẠN BÈ CHỌC — CUỐNG VÉ RẠP BOUTIQUE -->
+  <div class="poke-notification boutique-toast" id="pokeNotification" role="status" aria-live="polite">
+    <div class="poke-admin-fx" aria-hidden="true">
+      <div class="poke-admin-mist"></div>
+      <div class="poke-admin-sheen"></div>
+      <div class="poke-admin-glint"></div>
+      <span class="poke-admin-mote m1"></span>
+      <span class="poke-admin-mote m2"></span>
+      <span class="poke-admin-mote m3"></span>
+    </div>
+    <div class="boutique-toast-inner">
+      <div class="boutique-toast-avatar-wrap">
+        <span class="poke-eclipse-outer" aria-hidden="true"></span>
+        <span class="poke-eclipse-inner" aria-hidden="true"></span>
+        <img src="" class="poke-notify-avatar boutique-toast-avatar" id="pokeSenderAvatar" alt="Ảnh đại diện">
+      </div>
+      <div class="boutique-toast-body">
+        <div class="boutique-toast-head">
+          <div class="boutique-toast-title" id="pokeSenderName">Bạn bè vừa chọc bạn!</div>
+          <span class="boutique-toast-admin-pill" id="pokeAdminPill" style="display:none;">CHỦ RẠP</span>
+        </div>
+        <div class="poke-quote-box" id="pokeSenderQuote"></div>
+        <div class="poke-notify-actions">
+          <button type="button" class="btn-poke-back" id="btnPokeBack">Chọc lại</button>
+          <button type="button" class="btn-poke-mute" onclick="mutePoke24h()">
+            <svg class="toast-mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg>
+            <span>Chặn 24h</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -276,6 +296,9 @@
       </div>
 
       <div class="public-ticket-bottom">
+        <div class="public-admin-poke-note-wrap" id="publicAdminPokeMsgWrap" style="display:none;">
+          <input type="text" id="publicAdminPokeMsg" class="admin-poke-note-input" placeholder="Lời nhắn kèm khi chọc (bỏ trống cũng được)..." maxlength="160" autocomplete="off">
+        </div>
         <div class="public-action-bar">
           <button type="button" class="btn-public-poke" id="btnPublicPokeAction">👉 Chọc bạn này ngay!</button>
         </div>
@@ -792,15 +815,26 @@
     </div>
   </div>
 
-  <!-- POP-UP THÔNG BÁO BẠN VỪA GỬI PHIM -->
-  <div class="share-popup-notice" id="shareNotification">
-    <img src="" id="shareNoticeAvatar" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; flex-shrink:0;">
-    <div style="flex:1; overflow:hidden;">
-      <div style="font-weight:800; font-size:0.88rem; color:#fff;" id="shareNoticeTitle">Bạn bè đã chia sẻ 1 bộ phim!</div>
-      <div style="font-size:0.78rem; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="shareNoticeMovie">🎬 Tên phim</div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn-poke-back" id="btnOpenFromNotice" style="background:#0284c7;">Xem ngay 🎬</button>
-        <button class="btn-poke-mute" onclick="muteShare24h()">🔕 Chặn 24h</button>
+  <!-- POP-UP THÔNG BÁO BẠN VỪA GỬI PHIM — CUỐNG VÉ RẠP BOUTIQUE -->
+  <div class="share-popup-notice boutique-toast" id="shareNotification" role="status" aria-live="polite">
+    <div class="boutique-toast-inner">
+      <div class="boutique-toast-avatar-wrap">
+        <img src="" id="shareNoticeAvatar" class="boutique-toast-avatar" alt="Ảnh đại diện">
+      </div>
+      <div class="boutique-toast-body">
+        <div class="boutique-toast-kicker-row">
+          <span class="boutique-toast-kicker">GỬI SUẤT CHIẾU</span>
+          <span class="boutique-toast-admin-pill" id="shareNoticeAdminPill" style="display:none;">CHỦ RẠP</span>
+        </div>
+        <div class="boutique-toast-title" id="shareNoticeTitle">Bạn bè vừa gửi tin!</div>
+        <div class="boutique-toast-sub" id="shareNoticeMovie">Tên phim</div>
+        <div class="poke-notify-actions">
+          <button type="button" class="btn-poke-back" id="btnOpenFromNotice">Xem ngay</button>
+          <button type="button" class="btn-poke-mute" onclick="muteShare24h()">
+            <svg class="toast-mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg>
+            <span>Chặn 24h</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1059,7 +1093,7 @@
   <script src="js/config.js?v=4"></script>
   <script src="js/utils.js?v=6"></script>
   <script src="js/poke-fx.js?v=8"></script>
-  <script src="js/firebase-sync.js?v=16"></script>
+  <script src="js/firebase-sync.js?v=17"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

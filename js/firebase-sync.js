@@ -652,12 +652,32 @@
         statStrip.style.display = isGuestTarget ? 'none' : 'grid';
       }
 
+      const publicMsgWrap = document.getElementById('publicAdminPokeMsgWrap');
+      const publicMsgInput = document.getElementById('publicAdminPokeMsg');
+      const isAdminViewer = isWebAdmin(currentUser);
+      if (publicMsgWrap) {
+        publicMsgWrap.style.display = isAdminViewer ? 'block' : 'none';
+      }
+      if (publicMsgInput) {
+        publicMsgInput.value = '';
+        publicMsgInput.onkeydown = isAdminViewer ? (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const customNote = publicMsgInput.value;
+            publicMsgInput.value = '';
+            closeAdminPokePopover();
+            pokeUser(targetUid, targetName, 'normal', customNote);
+          }
+        } : null;
+      }
+
       const btnPoke = document.getElementById('btnPublicPokeAction');
       if (btnPoke) {
         btnPoke.onclick = (e) => {
           e.stopPropagation();
           if (isWebAdmin(currentUser) && typeof openAdminPokePopover === 'function') {
-            openAdminPokePopover(btnPoke, targetUid, targetName);
+            const draftNote = publicMsgInput ? publicMsgInput.value : '';
+            openAdminPokePopover(btnPoke, targetUid, targetName, draftNote);
           } else {
             pokeUser(targetUid, targetName);
           }
@@ -749,7 +769,7 @@
     };
 
     const pokeCooldowns = {};
-    async function pokeUser(targetUid, targetName, requestedType = 'normal') {
+    async function pokeUser(targetUid, targetName, requestedType = 'normal', customMessage = null) {
       if (!currentUser) return showToast("Đang kết nối phiên truy cập, thử lại sau giây lát!", true);
       const now = getSyncedNow();
       if (targetUid === getMyUid()) return showToast("Bạn không thể tự chọc chính mình!", true);
@@ -763,14 +783,18 @@
 
       const pokeType = (adminNow && ADMIN_POKE_TYPES.includes(requestedType)) ? requestedType : 'normal';
       const meta = ADMIN_POKE_META[pokeType] || ADMIN_POKE_META.normal;
-      const pokeMsg = pokeType === 'normal'
-        ? pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)]
-        : meta.msg;
+      let pokeMsg = '';
+      if (pokeType === 'normal') {
+        pokeMsg = adminNow
+          ? (typeof customMessage === 'string' ? customMessage.trim().slice(0, 160) : '')
+          : pokeQuotes[Math.floor(Math.random() * pokeQuotes.length)];
+      } else {
+        pokeMsg = meta.msg;
+      }
 
       pokeCooldowns[targetUid] = now;
 
-      const myAvt = getMyAvatar();
-      const safePokeAvatar = (myAvt && !myAvt.startsWith('data:')) ? myAvt : defaultAvatar;
+      const safePokeAvatar = getSafePresenceAvatar();
 
       try {
         await db.collection('pokes').add({
@@ -798,7 +822,7 @@
       }
     }
 
-    function openAdminPokePopover(anchorBtn, targetUid, targetName) {
+    function openAdminPokePopover(anchorBtn, targetUid, targetName, initialNote = '') {
       if (!isWebAdmin(currentUser) || !anchorBtn) return;
 
       if (activePokePopover && activePokePopover.dataset.anchorUid === targetUid) {
@@ -827,6 +851,9 @@
             <span class="poke-opt-dot"></span><span>Chọc thường</span>
           </button>
           <button type="button" class="poke-preview-btn" data-preview-type="normal" title="Xem thử cục bộ">Xem thử</button>
+        </div>
+        <div class="admin-poke-note-row">
+          <input type="text" class="admin-poke-note-input" data-role="normal-poke-note" placeholder="Lời nhắn kèm khi chọc (bỏ trống cũng được)..." maxlength="160" autocomplete="off">
         </div>
         <div class="admin-poke-row">
           <button type="button" class="admin-poke-option is-special" data-target-uid="${safeUid}" data-target-name="${safeName}" data-poke-type="santa_cat_gift">
@@ -872,6 +899,24 @@
         </div>
       `;
 
+      const noteInput = pop.querySelector('input[data-role="normal-poke-note"]');
+      if (noteInput) {
+        noteInput.value = typeof initialNote === 'string' ? initialNote.slice(0, 160) : '';
+        noteInput.addEventListener('click', (e) => e.stopPropagation());
+        noteInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof getAudioContext === 'function') getAudioContext();
+            const customNote = noteInput.value;
+            const pubInput = document.getElementById('publicAdminPokeMsg');
+            if (pubInput) pubInput.value = '';
+            closeAdminPokePopover();
+            pokeUser(targetUid, targetName, 'normal', customNote);
+          }
+        });
+      }
+
       pop.addEventListener('click', (e) => {
         const sfxBtn = e.target.closest('button[data-action="toggle-sfx"]');
         if (sfxBtn) {
@@ -901,8 +946,13 @@
         const uid = opt.dataset.targetUid;
         const name = opt.dataset.targetName;
         const type = opt.dataset.pokeType;
+        const customNote = (type === 'normal' && noteInput) ? noteInput.value : null;
+        if (type === 'normal') {
+          const pubInput = document.getElementById('publicAdminPokeMsg');
+          if (pubInput) pubInput.value = '';
+        }
         closeAdminPokePopover();
-        pokeUser(uid, name, type);
+        pokeUser(uid, name, type, customNote);
       });
 
       document.body.appendChild(pop);
@@ -965,11 +1015,42 @@
         }, err => console.warn(err));
     }
 
+    function resolveNoticeAvatar(fromUid, rawAvatar) {
+      const cleaned = sanitizeUrl(rawAvatar, '');
+      if (cleaned && cleaned !== defaultAvatar) return cleaned;
+      if (fromUid && Array.isArray(window.currentOnlineList)) {
+        const match = window.currentOnlineList.find(u => u && u.uid === fromUid);
+        if (match && match.avatar) {
+          const onlineAvt = sanitizeUrl(match.avatar, '');
+          if (onlineAvt && onlineAvt !== defaultAvatar) return onlineAvt;
+        }
+      }
+      return cleaned || defaultAvatar;
+    }
+
+    function setToastAvatarImg(imgEl, fromUid, rawAvatar) {
+      if (!imgEl) return;
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = defaultAvatar;
+      };
+      imgEl.src = resolveNoticeAvatar(fromUid, rawAvatar);
+    }
+
+    function hidePokeNotice() {
+      clearTimeout(pokeNotificationTimeout);
+      const toast = document.getElementById('pokeNotification');
+      if (!toast) return;
+      toast.style.display = 'none';
+      toast.classList.remove('is-open', 'active-shake', 'is-admin-toast');
+    }
+
     function triggerPokeNotice(data) {
       const dndUntil = localStorage.getItem('phimnha_dnd_until');
       if (dndUntil && getSyncedNow() < parseInt(dndUntil, 10)) return;
 
-      const isAdminSpecialPoke = isAdminUid(data.fromUid) && ADMIN_POKE_TYPES.includes(data.pokeType);
+      const isFromAdmin = isAdminUid(data.fromUid);
+      const isAdminSpecialPoke = isFromAdmin && ADMIN_POKE_TYPES.includes(data.pokeType);
       if (typeof playPokeFx === 'function') {
         playPokeFx(isAdminSpecialPoke ? data.pokeType : 'normal', data.fromName || (isAdminSpecialPoke ? 'Admin' : 'Ai đó'));
       } else if (!isAdminSpecialPoke) {
@@ -981,35 +1062,55 @@
       }
 
       const toast = document.getElementById('pokeNotification');
-      document.getElementById('pokeSenderAvatar').src = sanitizeUrl(data.fromAvatar, defaultAvatar);
-      document.getElementById('pokeSenderName').innerText = `${data.fromName || 'Ai đó'} vừa chọc bạn!`;
-      document.getElementById('pokeSenderQuote').innerText = data.message ? `"${data.message}"` : `"👉 Ê cày tiếp phim đi kìa!"`;
+      if (!toast) return;
+      setToastAvatarImg(document.getElementById('pokeSenderAvatar'), data.fromUid, data.fromAvatar);
+      document.getElementById('pokeSenderName').textContent = `${data.fromName || 'Ai đó'} vừa chọc bạn!`;
+
+      const adminPill = document.getElementById('pokeAdminPill');
+      if (adminPill) adminPill.style.display = isFromAdmin ? 'inline-flex' : 'none';
+
+      const quoteEl = document.getElementById('pokeSenderQuote');
+      const rawMsg = typeof data.message === 'string' ? data.message.trim() : '';
+      if (quoteEl) {
+        if (isFromAdmin) {
+          if (rawMsg) {
+            quoteEl.textContent = rawMsg;
+            quoteEl.style.display = 'block';
+          } else {
+            quoteEl.textContent = '';
+            quoteEl.style.display = 'none';
+          }
+        } else {
+          quoteEl.textContent = rawMsg ? `"${rawMsg}"` : '"👉 Ê cày tiếp phim đi kìa!"';
+          quoteEl.style.display = 'block';
+        }
+      }
 
       const btnBack = document.getElementById('btnPokeBack');
-      btnBack.onclick = () => {
-        pokeUser(data.fromUid, data.fromName || 'Người dùng', 'normal');
-        toast.style.display = 'none';
-        toast.classList.remove('active-shake');
-      };
+      if (btnBack) {
+        btnBack.onclick = () => {
+          pokeUser(data.fromUid, data.fromName || 'Người dùng', 'normal');
+          hidePokeNotice();
+        };
+      }
 
-      toast.style.display = 'flex';
-      toast.classList.remove('active-shake');
+      toast.classList.remove('is-open', 'active-shake', 'is-admin-toast');
+      if (isFromAdmin) toast.classList.add('is-admin-toast');
+      toast.style.display = 'block';
       void toast.offsetWidth;
-      toast.classList.add('active-shake');
+      toast.classList.add('is-open');
+      if (!isFromAdmin) toast.classList.add('active-shake');
 
       clearTimeout(pokeNotificationTimeout);
       pokeNotificationTimeout = setTimeout(() => {
-        toast.style.display = 'none';
-        toast.classList.remove('active-shake');
+        hidePokeNotice();
       }, 10000);
     }
 
     function mutePoke24h() {
       const until = getSyncedNow() + (24 * 60 * 60 * 1000);
       localStorage.setItem('phimnha_dnd_until', until.toString());
-      const toast = document.getElementById('pokeNotification');
-      toast.style.display = 'none';
-      toast.classList.remove('active-shake');
+      hidePokeNotice();
       showToast("🔕 Đã kích hoạt khiên chống trêu trong 24 giờ!");
     }
 
@@ -1364,11 +1465,10 @@
 
     async function sendDirectAdminMessage(targetUid, targetName, msgContent) {
       if (!isWebAdmin()) return;
-      const myAvt = getMyAvatar();
       const payload = {
         fromUid: currentUser.uid,
         fromName: "👑 Admin",
-        fromAvatar: (!myAvt.startsWith('data:')) ? myAvt : defaultAvatar,
+        fromAvatar: getSafePresenceAvatar(),
         toUid: targetUid,
         movieSlug: currentPlayingMovie ? (currentPlayingMovie.slug || '') : '',
         movieName: currentPlayingMovie ? (currentPlayingMovie.name || '') : '',
@@ -1456,11 +1556,10 @@
         }
       }
 
-      const myAvt = getMyAvatar();
       const payload = {
         fromUid: currentUser.uid,
         fromName: getMyName() || 'Thành viên',
-        fromAvatar: (!myAvt.startsWith('data:')) ? myAvt : defaultAvatar,
+        fromAvatar: getSafePresenceAvatar(),
         toUid: targetUid || '',
         movieSlug: currentPlayingMovie.slug || '',
         movieName: currentPlayingMovie.name || '',
@@ -1557,6 +1656,16 @@
         }, err => console.warn(err));
     }
 
+    let shareNotificationTimeout = null;
+
+    function hideShareNotice() {
+      clearTimeout(shareNotificationTimeout);
+      const toast = document.getElementById('shareNotification');
+      if (!toast) return;
+      toast.style.display = 'none';
+      toast.classList.remove('is-open', 'is-admin-toast');
+    }
+
     function triggerShareNotice(data, docId) {
       const muteUntil = localStorage.getItem('phimnha_share_mute_until');
       if (muteUntil && Date.now() < parseInt(muteUntil, 10)) return;
@@ -1567,41 +1676,58 @@
         playSoftChime();
       }
       const toast = document.getElementById('shareNotification');
-      document.getElementById('shareNoticeAvatar').src = sanitizeUrl(data.fromAvatar, defaultAvatar);
-      document.getElementById('shareNoticeTitle').innerText = `${data.fromName || 'Thành viên'} vừa gửi tin!`;
+      if (!toast) return;
+      const isFromAdmin = isAdminUid(data.fromUid);
+      setToastAvatarImg(document.getElementById('shareNoticeAvatar'), data.fromUid, data.fromAvatar);
+
+      const adminPill = document.getElementById('shareNoticeAdminPill');
+      if (adminPill) adminPill.style.display = isFromAdmin ? 'inline-flex' : 'none';
+
+      const senderName = data.fromName || 'Thành viên';
+      document.getElementById('shareNoticeTitle').textContent = data.movieName
+        ? `${senderName} gửi bạn một phim`
+        : `${senderName} vừa gửi tin!`;
 
       const movieEl = document.getElementById('shareNoticeMovie');
       if (data.movieName) {
-        movieEl.innerText = data.message ? `${data.movieName} ("${data.message}")` : data.movieName;
+        movieEl.textContent = data.message ? `${data.movieName} — "${data.message}"` : data.movieName;
       } else {
-        movieEl.innerText = `"${data.message || ''}"`;
+        movieEl.textContent = data.message ? `"${data.message}"` : '';
       }
 
       const btnOpen = document.getElementById('btnOpenFromNotice');
       if (data.movieSlug) {
-        btnOpen.style.display = 'inline-block';
-        btnOpen.innerText = 'Xem ngay';
+        btnOpen.style.display = 'inline-flex';
+        btnOpen.textContent = 'Xem ngay';
         btnOpen.onclick = () => {
           openMovieFromInbox(docId, data.movieSlug);
-          toast.style.display = 'none';
+          hideShareNotice();
         };
       } else {
-        btnOpen.style.display = 'inline-block';
-        btnOpen.innerText = 'Xem hòm thư';
+        btnOpen.style.display = 'inline-flex';
+        btnOpen.textContent = 'Xem hòm thư';
         btnOpen.onclick = () => {
           openInboxModal();
-          toast.style.display = 'none';
+          hideShareNotice();
         };
       }
 
-      toast.style.display = 'flex';
-      setTimeout(() => { toast.style.display = 'none'; }, 9000);
+      toast.classList.remove('is-open', 'is-admin-toast');
+      if (isFromAdmin) toast.classList.add('is-admin-toast');
+      toast.style.display = 'block';
+      void toast.offsetWidth;
+      toast.classList.add('is-open');
+
+      clearTimeout(shareNotificationTimeout);
+      shareNotificationTimeout = setTimeout(() => {
+        hideShareNotice();
+      }, 9000);
     }
 
     function muteShare24h() {
       const until = Date.now() + (24 * 60 * 60 * 1000);
       localStorage.setItem('phimnha_share_mute_until', until.toString());
-      document.getElementById('shareNotification').style.display = 'none';
+      hideShareNotice();
       showToast("🔕 Đã chặn thông báo chia sẻ trong 24 giờ!");
     }
 
