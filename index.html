@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body class="theme-xmas">
 
@@ -69,141 +69,196 @@
     </div>
   </div>
 
-  <!-- MODAL 1: HỒ SƠ CỦA BẠN -->
-  <div class="auth-modal" id="profileModal">
-    <div class="profile-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-weight:800; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
-          <i class="fa-solid fa-id-badge" style="color:var(--primary);"></i> Hồ Sơ Thành Viên
-        </h3>
-        <button class="btn-tool" onclick="document.getElementById('profileModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      
-      <div class="profile-header">
-        <div class="profile-avatar-wrap">
-          <img src="" class="profile-big-avatar" id="profileModalAvatar">
-          <label class="btn-change-avatar-icon" for="avatarFileInput" title="Tải ảnh mới từ thiết bị">
-            <i class="fa-solid fa-camera"></i>
-          </label>
-          <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileUpload(event)">
-        </div>
-        <div style="flex:1; overflow:hidden;">
-          <div style="font-size:1.1rem; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="profileModalName">Chunha</span>
-            <span id="profileModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
-          </div>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;" id="profileModalEmail">user@phimnha.vn</div>
-        </div>
-      </div>
-
-      <!-- ĐÃ BỔ SUNG CỘT VỊ TRÍ VÀO BẢNG THỐNG KÊ -->
-      <div class="profile-stat-box">
-        <div class="stat-pill">
-          <div class="num" id="statWatchTime">0h 0p</div>
-          <div class="lbl">Thời gian cày phim</div>
-        </div>
-        <div class="stat-pill">
-          <div class="num" id="statFavoritesCount">0</div>
-          <div class="lbl">Phim trong Tủ</div>
-        </div>
-        <div class="stat-pill" style="grid-column: 1 / -1;">
-          <div class="num" id="statLocation" style="font-size: 0.9rem; color: var(--accent);">Đang lấy vị trí...</div>
-          <div class="lbl">Vị trí</div>
-        </div>
-      </div>
-
-      <div id="adminWishBox" style="display:none; margin-bottom:14px;">
-        <button type="button" class="admin-wish-btn" id="btnAdminSantaWishes" onclick="openSantaWishesModal()">
-          <span style="display:flex; align-items:center; gap:8px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;color:var(--accent);" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span>Hòm Thư Điều Ước Noel</span>
-          </span>
-          <span class="inbox-badge-count" id="santaWishUnreadBadge" style="display:none;">0</span>
-        </button>
-      </div>
-
-      <div class="form-group">
-        <label>Đổi Tên Hiển Thị:</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="inputNewDisplayName" placeholder="Nhập tên mới...">
-          <button class="btn-hero-play" style="padding:0 16px; border-radius:8px;" onclick="updateProfileName()">Lưu</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Tiểu Sử Cá Nhân:</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="inputUserBio" placeholder="Ví dụ: Mọt phim xuyên màn đêm 🍿..." maxlength="80">
-          <button class="btn-hero-play" style="padding:0 16px; border-radius:8px;" onclick="updateProfileBio()">Lưu</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Ảnh Đại Diện:</span>
-          <button type="button" class="btn-tool" style="padding:2px 8px; font-size:0.75rem;" onclick="document.getElementById('avatarFileInput').click()">
-            <i class="fa-solid fa-upload"></i> Chọn file ảnh
+  <!-- MODAL 1: HỒ SƠ THÀNH VIÊN — CUỐNG VÉ RẠP BOUTIQUE -->
+  <div class="auth-modal profile-sheet-modal" id="profileModal" onclick="if(event.target === this) closeProfileModal()">
+    <div class="profile-card is-profile-edit" id="profileEditCard" role="dialog" aria-modal="true" aria-label="Hồ Sơ Thành Viên">
+      <div class="profile-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="profile-modal-head">
+          <span class="profile-modal-kicker">HỒ SƠ THÀNH VIÊN</span>
+          <button type="button" class="account-close-btn" onclick="closeProfileModal()" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
           </button>
-        </label>
-        <div class="avatar-presets" id="avatarPresetsWrap"></div>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="inputCustomAvatarUrl" placeholder="Hoặc dán URL ảnh bất kỳ...">
-          <button class="btn-hero-play" style="padding:0 16px; border-radius:8px;" onclick="updateProfileAvatar()">Lưu</button>
+        </div>
+
+        <div class="profile-header">
+          <div class="profile-avatar-wrap" id="profileAvatarWrap">
+            <span class="profile-admin-ring" aria-hidden="true"></span>
+            <img src="" class="profile-big-avatar" id="profileModalAvatar" alt="Ảnh đại diện">
+            <label class="btn-change-avatar-icon" for="avatarFileInput" title="Tải ảnh mới từ thiết bị">
+              <i class="fa-solid fa-camera" aria-hidden="true"></i>
+            </label>
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileUpload(event)">
+          </div>
+          <div class="profile-head-meta">
+            <div class="profile-name-row">
+              <span id="profileModalName" class="profile-display-name">Chunha</span>
+              <span id="profileModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
+            </div>
+            <div class="profile-email-line" id="profileModalEmail">user@phimnha.vn</div>
+            <div class="profile-bio-preview" id="profileModalBioPreview" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- DẢI 3 CHỈ SỐ PHẲNG -->
+        <div class="profile-stat-strip">
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num" id="statWatchTime">0h 0p</div>
+            <div class="profile-stat-lbl">Cày phim</div>
+          </div>
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num" id="statFavoritesCount">0</div>
+            <div class="profile-stat-lbl">Phim trong Tủ</div>
+          </div>
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num is-loc" id="statLocation">Trái Đất</div>
+            <div class="profile-stat-lbl">Vị trí</div>
+          </div>
+        </div>
+
+        <!-- DẢI HÒM THƯ ĐIỀU ƯỚC NOEL (CHỈ ADMIN) -->
+        <div id="adminWishBox" style="display:none;">
+          <button type="button" class="admin-wish-btn" id="btnAdminSantaWishes" onclick="openSantaWishesModal()">
+            <span class="admin-wish-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;color:#c92230;flex-shrink:0;" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span>Hòm Thư Điều Ước Noel</span>
+            </span>
+            <span class="admin-wish-right">
+              <span class="inbox-badge-count" id="santaWishUnreadBadge" style="display:none;">0</span>
+              <span class="admin-wish-chevron" aria-hidden="true">›</span>
+            </span>
+          </button>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>Đổi Mật Khẩu:</label>
-        <div style="display:flex; gap:8px;">
-          <input type="password" id="inputNewPassword" placeholder="Nhập mật khẩu mới (>= 6 ký tự)...">
-          <button class="btn-hero-play" style="padding:0 16px; border-radius:8px;" onclick="updateProfilePassword()">Đổi</button>
-        </div>
+      <div class="profile-ticket-tear" aria-hidden="true">
+        <span class="profile-tear-line"></span>
       </div>
 
-      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:0.82rem; color:var(--text-muted);">Phiên đăng nhập an toàn</span>
-        <button class="btn-poke-back" style="background:#dc2626; padding:8px 16px; border-radius:8px;" onclick="logoutAccount()">
-          <i class="fa-solid fa-right-from-bracket"></i> Đăng Xuất
-        </button>
+      <div class="profile-ticket-bottom">
+        <div class="profile-tabs" role="tablist">
+          <button type="button" class="profile-tab-btn active" id="profileTabBtnInfo" role="tab" aria-selected="true" onclick="switchProfileTab('info')">Hồ sơ</button>
+          <button type="button" class="profile-tab-btn" id="profileTabBtnAccount" role="tab" aria-selected="false" onclick="switchProfileTab('account')">Tài khoản</button>
+        </div>
+
+        <div class="profile-tab-panel active" id="profileTabInfo" role="tabpanel">
+          <div class="form-group">
+            <label for="inputNewDisplayName">Đổi Tên Hiển Thị</label>
+            <div class="profile-inline-row">
+              <input type="text" id="inputNewDisplayName" placeholder="Nhập tên mới...">
+              <button type="button" class="btn-profile-save" onclick="updateProfileName()">Lưu</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputUserBio">Tiểu Sử Cá Nhân</label>
+            <div class="profile-inline-row">
+              <input type="text" id="inputUserBio" placeholder="Ví dụ: Mọt phim xuyên màn đêm 🍿..." maxlength="80">
+              <button type="button" class="btn-profile-save" onclick="updateProfileBio()">Lưu</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="profile-avatar-label-row">
+              <label for="inputCustomAvatarUrl" style="margin-bottom:0;">Ảnh Đại Diện</label>
+              <button type="button" class="btn-profile-upload" onclick="document.getElementById('avatarFileInput').click()">
+                <i class="fa-solid fa-upload" aria-hidden="true"></i> Chọn file ảnh
+              </button>
+            </div>
+            <div class="avatar-presets" id="avatarPresetsWrap"></div>
+            <div class="profile-inline-row">
+              <input type="text" id="inputCustomAvatarUrl" placeholder="Hoặc dán URL ảnh bất kỳ...">
+              <button type="button" class="btn-profile-save" onclick="updateProfileAvatar()">Lưu</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-tab-panel" id="profileTabAccount" role="tabpanel" style="display:none;">
+          <div class="form-group">
+            <label for="inputNewPassword">Đổi Mật Khẩu</label>
+            <div class="profile-inline-row">
+              <input type="password" id="inputNewPassword" placeholder="Nhập mật khẩu mới (>= 6 ký tự)...">
+              <button type="button" class="btn-profile-save" onclick="updateProfilePassword()">Đổi</button>
+            </div>
+          </div>
+
+          <div class="profile-account-footer">
+            <span class="profile-session-note">Phiên đăng nhập an toàn</span>
+            <button type="button" class="btn-profile-logout" onclick="logoutAccount()">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Đăng Xuất
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: SOI HỒ SƠ BẠN BÈ -->
-  <div class="auth-modal" id="publicUserModal">
-    <div class="profile-card" style="max-width: 420px; text-align: center;">
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="btn-tool" onclick="document.getElementById('publicUserModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      
-      <img src="" id="publicModalAvatar" style="width: 86px; height: 86px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); margin: 0 auto 12px; display: block; box-shadow: 0 4px 20px rgba(0,0,0,0.6);">
-      
-      <h3 style="font-size: 1.25rem; font-weight: 800; display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:4px;">
-        <span id="publicModalName">Tên Người Dùng</span>
-        <span id="publicModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
-      </h3>
-      
-      <p id="publicModalBio" style="font-size: 0.88rem; color: var(--text-muted); font-style: italic; margin-bottom: 16px;">"Mọt phim chính hiệu 🍿"</p>
+  <!-- MODAL 2: XEM HỒ SƠ NGƯỜI KHÁC — THẺ TÂM ĐIỂM (+ ADMIN DOSSIER FX) -->
+  <div class="auth-modal profile-sheet-modal" id="publicUserModal" onclick="if(event.target === this) closePublicUserModal()">
+    <div class="profile-card is-profile-view" id="publicUserCard" role="dialog" aria-modal="true" aria-label="Hồ sơ thành viên">
+      <div class="public-ticket-top">
+        <!-- Lớp hiệu ứng nền độc quyền chỉ hiện khi .is-admin-dossier -->
+        <div class="admin-dossier-fx" aria-hidden="true">
+          <div class="admin-dossier-mist"></div>
+          <div class="admin-dossier-sheen"></div>
+          <div class="admin-dossier-top-glint"></div>
+          <div class="admin-dossier-watermark">CHỦ RẠP</div>
+          <span class="admin-dust-mote m1"></span>
+          <span class="admin-dust-mote m2"></span>
+          <span class="admin-dust-mote m3"></span>
+          <span class="admin-dust-mote m4"></span>
+          <span class="admin-dust-mote m5"></span>
+        </div>
 
-      <!-- BỔ SUNG CỘT VỊ TRÍ KHI SOI HỒ SƠ -->
-      <div class="profile-stat-box" style="margin-bottom: 20px;">
-        <div class="stat-pill">
-          <div class="num" id="publicModalWatchTime">0h 0p</div>
-          <div class="lbl">Thời gian cày phim</div>
+        <div class="public-ticket-inner">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="public-top-bar">
+          <button type="button" class="account-close-btn" onclick="closePublicUserModal()" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
         </div>
-        <div class="stat-pill">
-          <div class="num" id="publicModalStatus">🟢 Online</div>
-          <div class="lbl">Trạng thái</div>
+
+        <div class="public-avatar-stage">
+          <span class="admin-eclipse-glow" aria-hidden="true"></span>
+          <span class="admin-eclipse-outer" aria-hidden="true"></span>
+          <span class="admin-eclipse-inner" aria-hidden="true"></span>
+          <img src="" id="publicModalAvatar" class="public-modal-avatar" alt="Ảnh đại diện">
         </div>
-        <div class="stat-pill" style="grid-column: 1 / -1;">
-          <div class="num" id="publicModalLocation" style="font-size: 0.9rem; color: var(--accent);">Đang tải...</div>
-          <div class="lbl">Vị trí</div>
+
+        <h3 class="public-name-row">
+          <span id="publicModalName" class="public-modal-name">Tên Người Dùng</span>
+          <span id="publicModalRoleBadge" class="role-badge role-badge-member">Thành viên</span>
+        </h3>
+        <div class="admin-dossier-kicker" aria-hidden="true">CHỦ RẠP · PHIM NHÀ</div>
+
+        <p id="publicModalBio" class="public-modal-bio" style="display:none;"></p>
+
+        <div class="profile-stat-strip public-stat-strip" id="publicStatStrip">
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num is-watch" id="publicModalWatchTime">0 phút</div>
+            <div class="profile-stat-lbl">Cày phim</div>
+          </div>
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num is-status" id="publicModalStatus">Trực tuyến</div>
+            <div class="profile-stat-lbl">Trạng thái</div>
+          </div>
+          <div class="profile-stat-cell">
+            <div class="profile-stat-num is-loc" id="publicModalLocation">Trái Đất</div>
+            <div class="profile-stat-lbl">Vị trí</div>
+          </div>
+        </div>
         </div>
       </div>
 
-      <button class="btn-agree-disclaimer" id="btnPublicPokeAction">
-        👉 Chọc bạn này ngay!
-      </button>
+      <div class="profile-ticket-tear" aria-hidden="true">
+        <span class="profile-tear-line"></span>
+      </div>
+
+      <div class="public-ticket-bottom">
+        <div class="public-action-bar">
+          <button type="button" class="btn-public-poke" id="btnPublicPokeAction">👉 Chọc bạn này ngay!</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -911,7 +966,7 @@
   <script src="js/config.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
   <script src="js/poke-fx.js?v=7"></script>
-  <script src="js/firebase-sync.js?v=12"></script>
+  <script src="js/firebase-sync.js?v=13"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

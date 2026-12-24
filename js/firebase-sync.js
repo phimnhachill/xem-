@@ -6,45 +6,63 @@
     const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
     const GEO_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
+    function normalizeLocationCity(raw) {
+      const val = typeof raw === 'string' ? raw.trim() : '';
+      if (!val || val === '---' || val === 'Ẩn danh' || /^đang (dò tìm|lấy vị trí|tải)/i.test(val)) {
+        return 'Trái Đất';
+      }
+      return val;
+    }
+
     async function fetchMyLocationInfo() {
       myLocationData.org = "";
       const now = Date.now();
+      let staleCachedCity = '';
       try {
         const rawCache = localStorage.getItem(GEO_CACHE_KEY);
         if (rawCache) {
           const parsed = JSON.parse(rawCache);
-          if (parsed && typeof parsed.city === 'string' && parsed.city && (now - (parsed.ts || 0) < GEO_CACHE_TTL_MS)) {
-            myLocationData.city = parsed.city;
-            return;
+          if (parsed && typeof parsed.city === 'string' && parsed.city) {
+            const cleanCached = normalizeLocationCity(parsed.city);
+            if (cleanCached !== 'Trái Đất') staleCachedCity = cleanCached;
+            if (now - (parsed.ts || 0) < GEO_CACHE_TTL_MS) {
+              myLocationData.city = cleanCached;
+              return;
+            }
           }
         }
         const cooldownUntil = Number(localStorage.getItem(GEO_COOLDOWN_KEY) || 0);
         if (cooldownUntil > now) {
-          if (!myLocationData.city) myLocationData.city = "Trái Đất";
+          myLocationData.city = staleCachedCity || normalizeLocationCity(myLocationData.city);
           return;
         }
       } catch (e) {}
 
+      let timer = null;
       try {
-        const res = await fetch('https://ipapi.co/json/');
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        if (controller) timer = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch('https://ipapi.co/json/', controller ? { signal: controller.signal } : undefined);
+        if (timer) clearTimeout(timer);
         if (res.status === 429 || !res.ok) {
           try { localStorage.setItem(GEO_COOLDOWN_KEY, String(now + GEO_COOLDOWN_MS)); } catch (e) {}
-          myLocationData.city = "Trái Đất";
+          myLocationData.city = staleCachedCity || "Trái Đất";
           return;
         }
         const data = await res.json();
         if (data && data.city) {
-          myLocationData.city = `${data.city}, ${data.country_code || 'VN'}`;
+          myLocationData.city = normalizeLocationCity(`${data.city}, ${data.country_code || 'VN'}`);
           try {
             localStorage.setItem(GEO_CACHE_KEY, JSON.stringify({ city: myLocationData.city, ts: now }));
             localStorage.removeItem(GEO_COOLDOWN_KEY);
           } catch (e) {}
         } else {
-          myLocationData.city = "Trái Đất";
+          myLocationData.city = staleCachedCity || "Trái Đất";
         }
       } catch (e) {
+        if (timer) clearTimeout(timer);
         try { localStorage.setItem(GEO_COOLDOWN_KEY, String(now + GEO_COOLDOWN_MS)); } catch (err) {}
-        myLocationData.city = "Hệ Mặt Trời";
+        myLocationData.city = staleCachedCity || "Trái Đất";
       }
       myLocationData.org = "";
     }
@@ -184,6 +202,54 @@
     // ========================================================
     let isPresetAvatarDelegationBound = false;
 
+    function switchProfileTab(tabName) {
+      const isAccount = tabName === 'account';
+      const infoBtn = document.getElementById('profileTabBtnInfo');
+      const accBtn = document.getElementById('profileTabBtnAccount');
+      const infoPanel = document.getElementById('profileTabInfo');
+      const accPanel = document.getElementById('profileTabAccount');
+      if (infoBtn) {
+        infoBtn.classList.toggle('active', !isAccount);
+        infoBtn.setAttribute('aria-selected', String(!isAccount));
+      }
+      if (accBtn) {
+        accBtn.classList.toggle('active', isAccount);
+        accBtn.setAttribute('aria-selected', String(isAccount));
+      }
+      if (infoPanel) infoPanel.style.display = isAccount ? 'none' : 'block';
+      if (accPanel) accPanel.style.display = isAccount ? 'block' : 'none';
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profileModal');
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.style.display = 'none';
+    }
+
+    function closePublicUserModal() {
+      closeAdminPokePopover();
+      const modal = document.getElementById('publicUserModal');
+      const card = document.getElementById('publicUserCard');
+      if (card) card.classList.remove('is-admin-dossier');
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.style.display = 'none';
+    }
+
+    function setProfileBioPreview(bioText) {
+      const el = document.getElementById('profileModalBioPreview');
+      if (!el) return;
+      const trimmed = typeof bioText === 'string' ? bioText.trim() : '';
+      if (trimmed) {
+        el.textContent = trimmed;
+        el.style.display = 'block';
+      } else {
+        el.textContent = '';
+        el.style.display = 'none';
+      }
+    }
+
     function openProfileModal() {
       if (!isSignedInMember()) return;
       const currentAvt = getMyAvatar();
@@ -195,11 +261,21 @@
       if (roleBadge) {
         applyRoleBadgeElement(roleBadge, adminFlag ? 'admin' : 'member');
       }
+      const avatarWrap = document.getElementById('profileAvatarWrap');
+      if (avatarWrap) {
+        avatarWrap.classList.toggle('is-admin-avatar', adminFlag);
+      }
+      const editCard = document.getElementById('profileEditCard');
+      if (editCard) {
+        editCard.classList.toggle('is-admin-edit', adminFlag);
+      }
       const adminWishBox = document.getElementById('adminWishBox');
       if (adminWishBox) {
         adminWishBox.style.display = adminFlag ? 'block' : 'none';
       }
       document.getElementById('inputNewDisplayName').value = currentUser.displayName || '';
+      document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
+      switchProfileTab('info');
 
       const wrap = document.getElementById('avatarPresetsWrap');
       wrap.innerHTML = presetAvatarsList.map(url => {
@@ -219,7 +295,9 @@
       }
 
       loadProfileStats();
-      document.getElementById('profileModal').style.display = 'flex';
+      const modal = document.getElementById('profileModal');
+      modal.style.display = 'flex';
+      modal.classList.add('is-open');
     }
 
     function selectPresetAvatar(url, el) {
@@ -339,6 +417,7 @@
       const bio = document.getElementById('inputUserBio').value.trim().slice(0, 80);
       try {
         await db.collection('user_stats').doc(currentUser.uid).set({ bio: bio }, { merge: true });
+        setProfileBioPreview(bio);
         showToast("Đã cập nhật tiểu sử!");
       } catch (e) {
         showToast("Lỗi lưu tiểu sử!", true);
@@ -380,16 +459,21 @@
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
           document.getElementById('statWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
-          document.getElementById('inputUserBio').value = data.bio || '';
-          document.getElementById('statLocation').innerText = (data.locationInfo && data.locationInfo.city)
-            ? data.locationInfo.city
-            : (myLocationData.city || 'Ẩn danh');
+          const cleanBio = typeof data.bio === 'string' ? data.bio.trim() : '';
+          document.getElementById('inputUserBio').value = cleanBio;
+          setProfileBioPreview(cleanBio);
+          const savedCity = data.locationInfo && data.locationInfo.city ? normalizeLocationCity(data.locationInfo.city) : 'Trái Đất';
+          const resolvedCity = savedCity !== 'Trái Đất' ? savedCity : normalizeLocationCity(myLocationData.city);
+          document.getElementById('statLocation').textContent = resolvedCity;
         } else {
-          document.getElementById('statLocation').innerText = myLocationData.city || 'Ẩn danh';
+          setProfileBioPreview('');
+          document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
         }
         const favSnap = await db.collection('users').doc(currentUser.uid).collection('favorites').get();
         document.getElementById('statFavoritesCount').innerText = favSnap.size;
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
+      }
     }
 
     function logoutAccount() {
@@ -397,8 +481,29 @@
         anonSignInAttempted = false;
         stopPresenceHeartbeat();
         auth.signOut();
-        document.getElementById('profileModal').style.display = 'none';
+        closeProfileModal();
         showToast("Đã đăng xuất tài khoản.");
+      }
+    }
+
+    function renderPublicStatusBadge(isOnline) {
+      const statusEl = document.getElementById('publicModalStatus');
+      if (!statusEl) return;
+      statusEl.classList.toggle('is-online', Boolean(isOnline));
+      statusEl.classList.toggle('is-offline', !isOnline);
+      statusEl.innerHTML = `<span class="public-status-dot" aria-hidden="true"></span><span>${isOnline ? 'Trực tuyến' : 'Ngoại tuyến'}</span>`;
+    }
+
+    function renderPublicBio(rawBio) {
+      const bioEl = document.getElementById('publicModalBio');
+      if (!bioEl) return;
+      const trimmed = typeof rawBio === 'string' ? rawBio.trim() : '';
+      if (trimmed) {
+        bioEl.textContent = `"${trimmed}"`;
+        bioEl.style.display = 'block';
+      } else {
+        bioEl.textContent = '';
+        bioEl.style.display = 'none';
       }
     }
 
@@ -408,15 +513,19 @@
         return openProfileModal();
       }
 
+      const isAdminTarget = isAdminUid(targetUid);
+      const onlineMatch = (window.currentOnlineList || []).find(u => u && u.uid === targetUid);
+      const isGuestTarget = !isAdminTarget && ((onlineMatch && !onlineMatch.isMember) || String(targetUid).startsWith('guest_'));
+
       document.getElementById('publicModalAvatar').src = sanitizeUrl(targetAvatar, defaultAvatar);
-      document.getElementById('publicModalName').innerText = targetName || 'Người dùng';
+      document.getElementById('publicModalName').textContent = (targetName || 'Người dùng').trim() || 'Người dùng';
+
       const pubBadge = document.getElementById('publicModalRoleBadge');
       if (pubBadge) {
-        const onlineMatch = (window.currentOnlineList || []).find(u => u.uid === targetUid);
-        if (isAdminUid(targetUid)) {
+        if (isAdminTarget) {
           applyRoleBadgeElement(pubBadge, 'admin');
           pubBadge.style.display = 'inline-flex';
-        } else if (onlineMatch && !onlineMatch.isMember) {
+        } else if (isGuestTarget) {
           applyRoleBadgeElement(pubBadge, 'guest');
           pubBadge.style.display = 'inline-flex';
         } else {
@@ -424,15 +533,44 @@
           pubBadge.style.display = 'inline-flex';
         }
       }
-      document.getElementById('publicModalBio').innerText = "Đang tải thông tin...";
-      document.getElementById('publicModalWatchTime').innerText = "...";
-      document.getElementById('publicModalLocation').innerText = "Đang tải...";
-      document.getElementById('publicModalStatus').innerText = "🟢 Trực tuyến";
+
+      renderPublicBio('');
+      document.getElementById('publicModalWatchTime').textContent = '0 phút';
+      document.getElementById('publicModalLocation').textContent = 'Trái Đất';
+      renderPublicStatusBadge(Boolean(onlineMatch));
+
+      const statStrip = document.getElementById('publicStatStrip');
+      if (statStrip) {
+        statStrip.style.display = isGuestTarget ? 'none' : 'grid';
+      }
 
       const btnPoke = document.getElementById('btnPublicPokeAction');
-      btnPoke.onclick = () => { pokeUser(targetUid, targetName); };
+      if (btnPoke) {
+        btnPoke.onclick = (e) => {
+          e.stopPropagation();
+          if (isWebAdmin(currentUser) && typeof openAdminPokePopover === 'function') {
+            openAdminPokePopover(btnPoke, targetUid, targetName);
+          } else {
+            pokeUser(targetUid, targetName);
+          }
+        };
+      }
 
-      document.getElementById('publicUserModal').style.display = 'flex';
+      const card = document.getElementById('publicUserCard');
+      const modal = document.getElementById('publicUserModal');
+      if (card) {
+        card.classList.remove('is-admin-dossier');
+        if (isAdminTarget) {
+          void card.offsetWidth;
+          card.classList.add('is-admin-dossier');
+        }
+      }
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.add('is-open');
+      }
+
+      if (isGuestTarget) return;
 
       try {
         const doc = await db.collection('user_stats').doc(targetUid).get();
@@ -441,24 +579,19 @@
           const totalMin = Math.round(data.watchMinutes || 0);
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
-          document.getElementById('publicModalWatchTime').innerText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
-          document.getElementById('publicModalBio').innerText = data.bio ? `"${data.bio}"` : `"Mọt phim chính hiệu 🍿"`;
+          document.getElementById('publicModalWatchTime').textContent = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
+          renderPublicBio(data.bio || '');
           if (data.avatar) document.getElementById('publicModalAvatar').src = sanitizeUrl(data.avatar, defaultAvatar);
-
-          if (data.locationInfo && data.locationInfo.city) {
-            document.getElementById('publicModalLocation').innerText = data.locationInfo.city;
-          } else {
-            document.getElementById('publicModalLocation').innerText = "Ẩn danh";
-          }
+          document.getElementById('publicModalLocation').textContent = normalizeLocationCity(data.locationInfo && data.locationInfo.city);
         } else {
-          document.getElementById('publicModalWatchTime').innerText = "0 phút";
-          document.getElementById('publicModalBio').innerText = `"Mọt phim chính hiệu 🍿"`;
-          document.getElementById('publicModalLocation').innerText = "Ẩn danh";
+          document.getElementById('publicModalWatchTime').textContent = '0 phút';
+          renderPublicBio('');
+          document.getElementById('publicModalLocation').textContent = 'Trái Đất';
         }
       } catch (e) {
-        document.getElementById('publicModalWatchTime').innerText = "0 phút";
-        document.getElementById('publicModalBio').innerText = `"Mọt phim chính hiệu 🍿"`;
-        document.getElementById('publicModalLocation').innerText = "Ẩn danh";
+        document.getElementById('publicModalWatchTime').textContent = '0 phút';
+        renderPublicBio('');
+        document.getElementById('publicModalLocation').textContent = 'Trái Đất';
       }
     }
 
