@@ -808,7 +808,8 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   transition: border-color var(--ease), color var(--ease);
 }
 .filmstrip-arrow svg { width: 16px; height: 16px; }
-.filmstrip-arrow:hover { border-color: rgba(201, 34, 48, 0.45); color: #f5f2ed; }
+.filmstrip-arrow:hover:not(:disabled) { border-color: rgba(201, 34, 48, 0.45); color: #f5f2ed; }
+.filmstrip-arrow:disabled { opacity: 0.32; cursor: not-allowed; }
 
 .filmstrip-track-wrap {
   position: relative; padding: 18px 0;
@@ -844,6 +845,44 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .related-grid .movie-card:hover .movie-name { color: #f5f2ed; }
 .related-grid .movie-meta { color: rgba(245, 242, 237, 0.5); transition: color var(--ease); }
 .related-grid .movie-card:hover .movie-meta { color: rgba(245, 242, 237, 0.78); }
+
+/* Skeleton, Retry, End & Sentinel trong cuộn phim 35mm */
+.filmstrip-sentinel { flex: 0 0 1px; width: 1px; height: 1px; pointer-events: none; }
+.filmstrip-skeleton-card {
+  flex: 0 0 152px; display: flex; flex-direction: column; gap: 7px;
+  scroll-snap-align: start; pointer-events: none;
+}
+.filmstrip-skel-poster {
+  width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-card);
+  background: #141418; animation: filmstripPulse 1.3s ease-in-out infinite;
+}
+.filmstrip-skel-line {
+  height: 11px; width: 82%; border-radius: 4px; background: #141418;
+  animation: filmstripPulse 1.3s ease-in-out infinite;
+}
+.filmstrip-skel-line.is-short { width: 46%; height: 9px; }
+@keyframes filmstripPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.92; }
+}
+.filmstrip-retry-card,
+.filmstrip-end-card {
+  flex: 0 0 152px; aspect-ratio: 2 / 3; align-self: flex-start;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 10px; text-align: center; scroll-snap-align: start;
+  background: #121216; border: 1px dashed rgba(255, 255, 255, 0.10); border-radius: var(--radius-card);
+}
+.filmstrip-status-label {
+  font-size: 0.76rem; font-weight: 600; line-height: 1.35;
+  color: rgba(245, 242, 237, 0.56);
+}
+.filmstrip-status-btn {
+  padding: 7px 12px; cursor: pointer; border-radius: 6px;
+  background: rgba(158, 17, 29, 0.18); color: #f5f2ed;
+  border: 1px solid rgba(201, 34, 48, 0.45); font-size: 0.78rem; font-weight: 700;
+  transition: background var(--ease), border-color var(--ease);
+}
+.filmstrip-status-btn:hover { background: #9e111d; border-color: #9e111d; }
 
 /* ---------- Modal phụ (giữ nguyên toàn bộ hook & style) ---------- */
 .disclaimer-modal { position: fixed; inset: 0; z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(12px); }
@@ -2289,7 +2328,10 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .filmstrip-section { margin-top: 30px; }
   .filmstrip-track-wrap { margin-inline: -14px; }
   .related-grid { padding: 4px 14px; gap: 10px; }
-  .related-grid .movie-card { flex: 0 0 126px; }
+  .related-grid .movie-card,
+  .filmstrip-skeleton-card,
+  .filmstrip-retry-card,
+  .filmstrip-end-card { flex: 0 0 126px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2300,7 +2342,9 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .admin-online-dot,
   .admin-avatar-online-dot,
   .comment-item.is-admin-comment > .comment-content-box::after,
-  .top-cmt-card.is-admin-comment::after { animation: none !important; }
+  .top-cmt-card.is-admin-comment::after,
+  .filmstrip-skel-poster,
+  .filmstrip-skel-line { animation: none !important; }
   .comment-item.is-admin-comment > .comment-content-box::after,
   .top-cmt-card.is-admin-comment::after { display: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

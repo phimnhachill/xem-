@@ -21,7 +21,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body class="theme-xmas">
 
@@ -679,10 +679,10 @@
             <h3 class="related-title">Có Thể Bạn Thích</h3>
           </div>
           <div class="filmstrip-nav">
-            <button type="button" class="filmstrip-arrow" onclick="scrollRelatedStrip(-1)" aria-label="Cuộn trái">
+            <button type="button" class="filmstrip-arrow" id="btnRelatedPrev" onclick="scrollRelatedStrip(-1)" aria-label="Cuộn trái" disabled>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
             </button>
-            <button type="button" class="filmstrip-arrow" onclick="scrollRelatedStrip(1)" aria-label="Cuộn phải">
+            <button type="button" class="filmstrip-arrow" id="btnRelatedNext" onclick="scrollRelatedStrip(1)" aria-label="Cuộn phải">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
             </button>
           </div>
@@ -910,7 +910,7 @@
   <script src="js/utils.js?v=3"></script>
   <script src="js/poke-fx.js?v=7"></script>
   <script src="js/firebase-sync.js?v=12"></script>
-  <script src="js/player.js?v=5"></script>
+  <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>
 </html>

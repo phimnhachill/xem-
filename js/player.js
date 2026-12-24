@@ -211,8 +211,7 @@
             showToast("Phim hiện chưa có nguồn phát!", true);
           }
           
-          const related = allMoviesCache.filter(x => x.slug !== m.slug).sort(() => 0.5 - Math.random()).slice(0, 8);
-          renderGrid('relatedMoviesGrid', related);
+          initRelatedFilmstrip(m);
           
           checkFavoriteStatus(); 
           saveToHistory(m); 
@@ -427,6 +426,7 @@
         video.load();
       }
       if (unsubscribeComments) unsubscribeComments();
+      teardownRelatedFilmstrip();
       currentPlayingMovie = null;
       updateOnlinePresence();
     }
@@ -462,11 +462,423 @@
       btn.textContent = expanded ? 'Thu gọn' : 'Xem thêm';
     }
 
+    // ========================================================
+    // DẢI PHIM 35MM VÔ HẠN (HORIZONTAL INFINITE PAGINATION)
+    // ========================================================
+    const RELATED_MAX_ITEMS = 120;
+    const RELATED_BATCH_LIMIT = 16;
+    const RELATED_MAX_EMPTY_STREAK = 3;
+    const RELATED_PREFETCH_PX = 360;
+
+    let currentWatchSessionId = 0;
+    let relatedFeedState = null;
+    let relatedObserver = null;
+    let isRelatedScrollBound = false;
+    let relatedScrollThrottleTimer = null;
+
+    function buildRelatedSourceQueue(movie) {
+      const queue = [];
+      const seenKeys = new Set();
+      const pushSource = (key, buildUrl) => {
+        if (!key || seenKeys.has(key)) return;
+        seenKeys.add(key);
+        queue.push({ key, buildUrl });
+      };
+
+      if (movie && Array.isArray(movie.category)) {
+        const primaryCat = movie.category.find(c => c && c.slug);
+        if (primaryCat) {
+          const slug = encodeURIComponent(primaryCat.slug);
+          pushSource(`cat:${primaryCat.slug}`, (page) => `https://phimapi.com/v1/api/the-loai/${slug}?page=${page}&limit=${RELATED_BATCH_LIMIT}`);
+        }
+      }
+
+      if (movie && Array.isArray(movie.country)) {
+        const primaryCountry = movie.country.find(c => c && c.slug);
+        if (primaryCountry) {
+          const slug = encodeURIComponent(primaryCountry.slug);
+          pushSource(`country:${primaryCountry.slug}`, (page) => `https://phimapi.com/v1/api/quoc-gia/${slug}?page=${page}&limit=${RELATED_BATCH_LIMIT}`);
+        }
+      }
+
+      const typeMap = { single: 'phim-le', series: 'phim-bo', hoathinh: 'hoat-hinh' };
+      const listSlug = movie && movie.type ? typeMap[movie.type] : '';
+      if (listSlug) {
+        pushSource(`type:${listSlug}`, (page) => `https://phimapi.com/v1/api/danh-sach/${listSlug}?page=${page}&limit=${RELATED_BATCH_LIMIT}`);
+      }
+
+      // Nguồn dự phòng ổn định: phim mới cập nhật (giống fetchMovies trong ui-home.js)
+      pushSource('fallback:latest', (page) => `https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=${page}`);
+      return queue;
+    }
+
+    function teardownRelatedFilmstrip() {
+      currentWatchSessionId++;
+      if (relatedFeedState && relatedFeedState.abortController) {
+        try { relatedFeedState.abortController.abort(); } catch (e) {}
+      }
+      if (relatedObserver) {
+        relatedObserver.disconnect();
+        relatedObserver = null;
+      }
+      if (relatedScrollThrottleTimer) {
+        clearTimeout(relatedScrollThrottleTimer);
+        relatedScrollThrottleTimer = null;
+      }
+      relatedFeedState = null;
+    }
+
+    function createRelatedCardElement(m) {
+      const safeSlug = String(m.slug || '');
+      const safeName = String(m.name || 'Không rõ tên');
+      const safeMeta = String(m.year || 2026);
+      const safeEp = String(m.episode_current || '');
+      const imgUrl = formatImageUrl(m.poster_url || m.thumb_url);
+
+      const article = document.createElement('article');
+      article.className = 'movie-card';
+      article.dataset.slug = safeSlug;
+
+      const posterWrap = document.createElement('div');
+      posterWrap.className = 'movie-poster-wrap';
+
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = safeName;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      posterWrap.appendChild(img);
+
+      if (safeEp) {
+        const badge = document.createElement('span');
+        badge.className = 'badge-episode';
+        badge.textContent = safeEp;
+        posterWrap.appendChild(badge);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'movie-info';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'movie-name';
+      nameEl.textContent = safeName;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'movie-meta';
+      metaEl.textContent = safeMeta;
+
+      info.appendChild(nameEl);
+      info.appendChild(metaEl);
+      article.appendChild(posterWrap);
+      article.appendChild(info);
+      return article;
+    }
+
+    function clearRelatedTransientNodes(track) {
+      if (!track) return;
+      track.querySelectorAll('.filmstrip-skeleton-card, .filmstrip-retry-card, .filmstrip-end-card').forEach(el => el.remove());
+    }
+
+    function appendRelatedSkeletons(track, count = 3) {
+      if (!track) return;
+      const sentinel = track.querySelector('.filmstrip-sentinel');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const skel = document.createElement('div');
+        skel.className = 'filmstrip-skeleton-card';
+        skel.setAttribute('aria-hidden', 'true');
+        skel.innerHTML = '<div class="filmstrip-skel-poster"></div><div class="filmstrip-skel-line"></div><div class="filmstrip-skel-line is-short"></div>';
+        frag.appendChild(skel);
+      }
+      if (sentinel) track.insertBefore(frag, sentinel);
+      else track.appendChild(frag);
+    }
+
+    function appendRelatedRetryTile(track) {
+      if (!track || track.querySelector('.filmstrip-retry-card')) return;
+      const sentinel = track.querySelector('.filmstrip-sentinel');
+      const card = document.createElement('div');
+      card.className = 'filmstrip-retry-card';
+      card.innerHTML = `
+        <span class="filmstrip-status-label">Mất kết nối tạm thời</span>
+        <button type="button" class="filmstrip-status-btn" onclick="retryRelatedBatch()">Thử tải thêm</button>
+      `;
+      if (sentinel) track.insertBefore(card, sentinel);
+      else track.appendChild(card);
+    }
+
+    function appendRelatedEndTile(track) {
+      if (!track || track.querySelector('.filmstrip-end-card')) return;
+      const sentinel = track.querySelector('.filmstrip-sentinel');
+      const card = document.createElement('div');
+      card.className = 'filmstrip-end-card';
+      card.innerHTML = `
+        <span class="filmstrip-status-label">Hết suất chiếu</span>
+        <button type="button" class="filmstrip-status-btn" onclick="openFullCatalogFromPlayer()">Xem kho phim</button>
+      `;
+      if (sentinel) track.insertBefore(card, sentinel);
+      else track.appendChild(card);
+    }
+
+    function openFullCatalogFromPlayer() {
+      closePlayerModal();
+      const sec = document.getElementById('moviesSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateRelatedNavButtons() {
+      const track = document.getElementById('relatedMoviesGrid');
+      const prevBtn = document.getElementById('btnRelatedPrev');
+      const nextBtn = document.getElementById('btnRelatedNext');
+      if (!track) return;
+
+      if (prevBtn) {
+        prevBtn.disabled = track.scrollLeft <= 2;
+      }
+      if (nextBtn) {
+        const canScrollRight = (track.scrollLeft + track.clientWidth) < (track.scrollWidth - 4);
+        const canLoadMore = Boolean(relatedFeedState && relatedFeedState.hasMore);
+        nextBtn.disabled = !(canScrollRight || canLoadMore);
+      }
+    }
+
+    function checkRelatedNearEndAndLoad() {
+      const track = document.getElementById('relatedMoviesGrid');
+      if (!track || !relatedFeedState) return;
+      if (relatedFeedState.isLoading || !relatedFeedState.hasMore || relatedFeedState.hadError) return;
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - RELATED_PREFETCH_PX) {
+        loadNextRelatedBatch();
+      }
+    }
+
+    function bindRelatedTrackScroll(track) {
+      if (!track || isRelatedScrollBound) return;
+      isRelatedScrollBound = true;
+      track.addEventListener('scroll', () => {
+        updateRelatedNavButtons();
+        if (relatedScrollThrottleTimer) return;
+        relatedScrollThrottleTimer = setTimeout(() => {
+          relatedScrollThrottleTimer = null;
+          checkRelatedNearEndAndLoad();
+        }, 120);
+      }, { passive: true });
+    }
+
+    function initRelatedFilmstrip(movie) {
+      teardownRelatedFilmstrip();
+      const track = document.getElementById('relatedMoviesGrid');
+      if (!track) return;
+
+      const sessionId = currentWatchSessionId;
+      relatedFeedState = {
+        sessionId,
+        seenSlugs: new Set(movie && movie.slug ? [movie.slug] : []),
+        sourceQueue: buildRelatedSourceQueue(movie),
+        sourceIndex: 0,
+        page: 1,
+        isLoading: false,
+        hasMore: true,
+        loadedCount: 0,
+        maxItems: RELATED_MAX_ITEMS,
+        emptyStreak: 0,
+        hadError: false,
+        abortController: null
+      };
+
+      track.innerHTML = '';
+      track.scrollLeft = 0;
+
+      const sentinel = document.createElement('div');
+      sentinel.className = 'filmstrip-sentinel';
+      sentinel.setAttribute('aria-hidden', 'true');
+      track.appendChild(sentinel);
+
+      bindRelatedTrackScroll(track);
+
+      if ('IntersectionObserver' in window) {
+        relatedObserver = new IntersectionObserver((entries) => {
+          if (!entries.some(e => e.isIntersecting)) return;
+          if (!relatedFeedState || relatedFeedState.sessionId !== currentWatchSessionId) return;
+          if (!relatedFeedState.isLoading && relatedFeedState.hasMore && !relatedFeedState.hadError) {
+            loadNextRelatedBatch();
+          }
+        }, {
+          root: track,
+          rootMargin: '0px 320px 0px 0px',
+          threshold: 0.01
+        });
+        relatedObserver.observe(sentinel);
+      }
+
+      updateRelatedNavButtons();
+      loadNextRelatedBatch();
+    }
+
+    function extractRelatedItemsFromPayload(data) {
+      if (typeof extractApiItems === 'function') return extractApiItems(data);
+      if (!data) return [];
+      if (data.data && Array.isArray(data.data.items)) return data.data.items;
+      if (Array.isArray(data.items)) return data.items;
+      return [];
+    }
+
+    function extractTotalPagesFromPayload(data) {
+      const pag = (data && data.data && data.data.params && data.data.params.pagination)
+        || (data && data.pagination)
+        || null;
+      if (!pag) return 0;
+      if (pag.totalPages) return Number(pag.totalPages) || 0;
+      if (pag.totalItems && pag.totalItemsPerPage) {
+        return Math.ceil(Number(pag.totalItems) / Number(pag.totalItemsPerPage)) || 0;
+      }
+      return 0;
+    }
+
+    async function loadNextRelatedBatch() {
+      const state = relatedFeedState;
+      const track = document.getElementById('relatedMoviesGrid');
+      if (!state || !track) return;
+      if (state.isLoading || !state.hasMore || state.hadError) return;
+      if (state.loadedCount >= state.maxItems || state.sourceIndex >= state.sourceQueue.length) {
+        state.hasMore = false;
+        clearRelatedTransientNodes(track);
+        appendRelatedEndTile(track);
+        updateRelatedNavButtons();
+        return;
+      }
+
+      state.isLoading = true;
+      clearRelatedTransientNodes(track);
+      appendRelatedSkeletons(track, state.loadedCount === 0 ? 4 : 3);
+      updateRelatedNavButtons();
+
+      const sessionId = state.sessionId;
+      let appendedNow = 0;
+
+      try {
+        while (
+          state.sessionId === currentWatchSessionId &&
+          state.sourceIndex < state.sourceQueue.length &&
+          state.loadedCount < state.maxItems &&
+          appendedNow === 0
+        ) {
+          const src = state.sourceQueue[state.sourceIndex];
+          const url = src.buildUrl(state.page);
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          state.abortController = controller;
+
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (state.sessionId !== currentWatchSessionId) return;
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const data = await res.json();
+          if (state.sessionId !== currentWatchSessionId) return;
+
+          const rawItems = extractRelatedItemsFromPayload(data);
+          const totalPages = extractTotalPagesFromPayload(data);
+
+          const uniqueNew = [];
+          for (const item of rawItems) {
+            if (!item || !item.slug || state.seenSlugs.has(item.slug)) continue;
+            if (state.loadedCount + uniqueNew.length >= state.maxItems) break;
+            state.seenSlugs.add(item.slug);
+            uniqueNew.push(item);
+          }
+
+          const reachedEndOfSource = rawItems.length === 0 || (totalPages > 0 && state.page >= totalPages);
+          if (reachedEndOfSource) {
+            state.sourceIndex++;
+            state.page = 1;
+          } else {
+            state.page++;
+          }
+
+          if (uniqueNew.length > 0) {
+            state.emptyStreak = 0;
+            const sentinel = track.querySelector('.filmstrip-sentinel');
+            clearRelatedTransientNodes(track);
+            const frag = document.createDocumentFragment();
+            uniqueNew.forEach(item => frag.appendChild(createRelatedCardElement(item)));
+            if (sentinel) track.insertBefore(frag, sentinel);
+            else track.appendChild(frag);
+            state.loadedCount += uniqueNew.length;
+            appendedNow = uniqueNew.length;
+          } else {
+            state.emptyStreak++;
+            if (state.emptyStreak >= 2 && !reachedEndOfSource) {
+              // Tránh lặp nhiều trang toàn phim trùng trên 1 nguồn -> chuyển sang nguồn kế tiếp
+              state.sourceIndex++;
+              state.page = 1;
+            }
+            if (state.emptyStreak >= RELATED_MAX_EMPTY_STREAK) {
+              state.hasMore = false;
+              break;
+            }
+          }
+        }
+
+        if (state.sessionId !== currentWatchSessionId) return;
+
+        if (state.loadedCount >= state.maxItems || state.sourceIndex >= state.sourceQueue.length) {
+          state.hasMore = false;
+        }
+        clearRelatedTransientNodes(track);
+        if (!state.hasMore) {
+          appendRelatedEndTile(track);
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (state.sessionId !== currentWatchSessionId) return;
+
+        clearRelatedTransientNodes(track);
+        // Nếu lô đầu lỗi mạng hoàn toàn, fallback nhẹ từ allMoviesCache sẵn có (không clone lặp) + nút thử lại
+        if (state.loadedCount === 0 && Array.isArray(allMoviesCache) && allMoviesCache.length > 0) {
+          const fallbackItems = [];
+          for (const item of allMoviesCache) {
+            if (!item || !item.slug || state.seenSlugs.has(item.slug)) continue;
+            state.seenSlugs.add(item.slug);
+            fallbackItems.push(item);
+            if (fallbackItems.length >= 12) break;
+          }
+          if (fallbackItems.length > 0) {
+            const sentinel = track.querySelector('.filmstrip-sentinel');
+            const frag = document.createDocumentFragment();
+            fallbackItems.forEach(item => frag.appendChild(createRelatedCardElement(item)));
+            if (sentinel) track.insertBefore(frag, sentinel);
+            else track.appendChild(frag);
+            state.loadedCount += fallbackItems.length;
+          }
+        }
+        state.hadError = true;
+        appendRelatedRetryTile(track);
+      } finally {
+        if (state && state.sessionId === currentWatchSessionId) {
+          state.isLoading = false;
+          state.abortController = null;
+          updateRelatedNavButtons();
+        }
+      }
+    }
+
+    function retryRelatedBatch() {
+      if (!relatedFeedState) return;
+      relatedFeedState.hadError = false;
+      relatedFeedState.emptyStreak = 0;
+      loadNextRelatedBatch();
+    }
+
     function scrollRelatedStrip(dir) {
       const track = document.getElementById('relatedMoviesGrid');
       if (!track) return;
       const step = Math.max(260, Math.floor(track.clientWidth * 0.72));
       track.scrollBy({ left: dir * step, behavior: 'smooth' });
+      if (dir > 0) {
+        const projectedRight = track.scrollLeft + step + track.clientWidth;
+        if (projectedRight >= track.scrollWidth - RELATED_PREFETCH_PX) {
+          loadNextRelatedBatch();
+        }
+      }
+      setTimeout(updateRelatedNavButtons, 260);
     }
 
     function triggerTrollQuality(val) {
