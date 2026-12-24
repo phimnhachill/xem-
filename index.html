@@ -12,7 +12,7 @@
   <!-- Google Fonts & FontAwesome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Serif:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- Firebase App, Auth & Firestore SDK -->
@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=27">
+  <link rel="stylesheet" href="css/style.css?v=28">
 </head>
 <body class="theme-xmas">
 
@@ -94,6 +94,7 @@
     <div class="profile-card is-profile-edit" id="profileEditCard" role="dialog" aria-modal="true" aria-label="Hồ Sơ Thành Viên">
       <div class="profile-ticket-top">
         <div class="profile-admin-top-fx" aria-hidden="true">
+          <div class="admin-edit-scene" id="adminEditScene"></div>
           <span class="profile-admin-top-glint"></span>
         </div>
         <div class="profile-sheet-handle" aria-hidden="true"></div>
@@ -259,6 +260,7 @@
         <!-- Lớp hiệu ứng nền độc quyền chỉ hiện khi .is-admin-dossier -->
         <div class="admin-dossier-fx" aria-hidden="true">
           <div class="admin-dossier-mist"></div>
+          <div class="admin-dossier-scene" id="adminDossierScene"></div>
           <div class="admin-dossier-sheen"></div>
           <div class="admin-dossier-top-glint"></div>
           <div class="admin-dossier-watermark" id="adminDossierWatermark">CHỦ RẠP</div>
@@ -1111,7 +1113,7 @@
   <script src="js/config.js?v=5"></script>
   <script src="js/utils.js?v=6"></script>
   <script src="js/poke-fx.js?v=10"></script>
-  <script src="js/firebase-sync.js?v=20"></script>
+  <script src="js/firebase-sync.js?v=21"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

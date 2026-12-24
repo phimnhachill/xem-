@@ -3628,88 +3628,184 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 }
 
 /* ==========================================================================
-   HỆ THỐNG 10 DIỆN MẠO ADMIN ĐỘC QUYỀN (data-admin-theme)
-   Chỉ animate transform & opacity; tôn trọng prefers-reduced-motion
+   HỆ THỐNG 10 DIỆN MẠO ADMIN ĐỘC BẢN (data-admin-theme)
+   Tách biệt hoàn toàn hình dáng (silhouette), kiểu chữ, họa tiết SVG nhô viền,
+   cảnh nền SVG động trên dossier & ô xem trước live mini-card.
+   Chỉ animate transform & opacity; tôn trọng prefers-reduced-motion.
    ========================================================================== */
+:root {
+  --adm-font-serif: 'Noto Serif', Georgia, serif;
+  --adm-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
 
-/* 1. obsidian-gold — Cuống Vé Hoàng Gia (Mặc định) */
+/* Lớp họa tiết SVG nhô viền (luôn pointer-events: none; không che chấm online) */
+.admin-badge-ornament {
+  position: absolute; inset: 3px 4px 2px 0;
+  pointer-events: none; overflow: visible; z-index: 4;
+}
+.admin-badge-ornament .adm-orn {
+  position: absolute; pointer-events: none; display: block;
+}
+.admin-dossier-scene,
+.admin-edit-scene {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden; border-radius: inherit;
+}
+.admin-edit-scene { opacity: 0.58; }
+.adm-scene-svg { width: 100%; height: 100%; display: block; }
+
+/* Chuyển động SVG tinh tế (chỉ transform & opacity) */
+.adm-spin-slow {
+  transform-box: fill-box; transform-origin: center;
+  animation: admSvgSpin 14s linear infinite;
+}
+.adm-spin-reel {
+  transform-box: fill-box; transform-origin: center;
+  animation: admSvgSpin 9s linear infinite;
+}
+@keyframes admSvgSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.adm-tassel-sway {
+  transform-box: fill-box; transform-origin: top center;
+  animation: admTasselSway 3.8s ease-in-out infinite alternate;
+}
+@keyframes admTasselSway {
+  0% { transform: rotate(-7deg); }
+  100% { transform: rotate(7deg); }
+}
+.adm-star-twinkle {
+  transform-box: fill-box; transform-origin: center;
+  animation: admStarTwinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes admStarTwinkle {
+  0% { transform: scale(0.8); opacity: 0.45; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+
+/* --------------------------------------------------------------------------
+   1. obsidian-gold — Cuống Vé Hoàng Gia (Mặc định)
+   Cuống vé khuyết 2 bên + vạch đục lỗ phải + Vương miện 3 đỉnh nhô mép trái
+   -------------------------------------------------------------------------- */
 [data-admin-theme="obsidian-gold"] {
   --adm-bg: #120608;
-  --adm-bg-2: #1d070a;
+  --adm-bg-2: #1f080c;
   --adm-border: #e8c07d;
-  --adm-border-soft: rgba(232, 192, 125, 0.42);
+  --adm-border-soft: rgba(232, 192, 125, 0.46);
   --adm-inset: rgba(232, 192, 125, 0.28);
-  --adm-inset-on: rgba(232, 192, 125, 0.48);
+  --adm-inset-on: rgba(232, 192, 125, 0.5);
   --adm-accent: #9e111d;
   --adm-accent-soft: rgba(158, 17, 29, 0.34);
   --adm-accent-2: #e8c07d;
-  --adm-accent-2-soft: rgba(232, 192, 125, 0.12);
+  --adm-accent-2-soft: rgba(232, 192, 125, 0.14);
   --adm-label: #f7e6c4;
-  --adm-foil: rgba(245, 242, 237, 0.055);
-  --adm-foil-soft: rgba(232, 192, 125, 0.16);
-  --adm-foil-peak: rgba(255, 249, 232, 0.42);
+  --adm-foil: rgba(245, 242, 237, 0.06);
+  --adm-foil-soft: rgba(232, 192, 125, 0.18);
+  --adm-foil-peak: rgba(255, 249, 232, 0.46);
   --adm-mote-1: #e8c07d;
   --adm-mote-2: #e05864;
-  --adm-watermark: rgba(232, 192, 125, 0.055);
+  --adm-watermark: rgba(232, 192, 125, 0.06);
   --adm-ring-a: #c92230;
   --adm-ring-b: #e8c07d;
   --adm-ring-c: rgba(158, 17, 29, 0.32);
   --adm-toast-bg: #120608;
-  --adm-toast-border: rgba(232, 192, 125, 0.34);
-  --adm-pill-bg: rgba(232, 192, 125, 0.11);
-  --adm-pill-border: rgba(232, 192, 125, 0.36);
+  --adm-toast-border: rgba(232, 192, 125, 0.36);
+  --adm-pill-bg: rgba(232, 192, 125, 0.12);
+  --adm-pill-border: rgba(232, 192, 125, 0.38);
   --adm-pill-color: #e8c07d;
 }
+.role-badge-admin[data-admin-theme="obsidian-gold"] .admin-ticket-face {
+  padding: 2px 11px 2px 9px;
+}
+.role-badge-admin[data-admin-theme="obsidian-gold"] .admin-ticket-face::after {
+  content: ''; position: absolute; right: 4px; top: 2px; bottom: 2px; width: 0;
+  border-right: 1px dashed rgba(232, 192, 125, 0.48); z-index: 2; pointer-events: none;
+}
+.role-badge-admin[data-admin-theme="obsidian-gold"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 700; letter-spacing: 0.1em;
+}
+.role-badge-admin[data-admin-theme="obsidian-gold"] .adm-orn-crown {
+  top: -6px; left: -2px; width: 14px; height: 9px; transform: rotate(-10deg);
+}
+.profile-card.is-admin-dossier[data-admin-theme="obsidian-gold"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif);
+}
 
-/* 2. ink-mountain — Thủy Mặc Hắc Y */
+/* --------------------------------------------------------------------------
+   2. ink-mountain — Thủy Mặc Hắc Y
+   KHÔNG đóng hộp! Vệt bút lông mực đen SVG + Con dấu triện vuông chu sa lệch
+   -------------------------------------------------------------------------- */
 [data-admin-theme="ink-mountain"] {
   --adm-bg: #0c0d10;
   --adm-bg-2: #16181e;
   --adm-border: #c8cfd8;
   --adm-border-soft: rgba(200, 207, 216, 0.44);
-  --adm-inset: rgba(200, 207, 216, 0.24);
-  --adm-inset-on: rgba(200, 207, 216, 0.5);
+  --adm-inset: rgba(200, 207, 216, 0.22);
+  --adm-inset-on: rgba(200, 207, 216, 0.46);
   --adm-accent: #9e1b24;
   --adm-accent-soft: rgba(158, 27, 36, 0.24);
   --adm-accent-2: #c8cfd8;
   --adm-accent-2-soft: rgba(200, 207, 216, 0.11);
-  --adm-label: #eef1f5;
+  --adm-label: #e8ecf2;
   --adm-foil: rgba(200, 207, 216, 0.06);
-  --adm-foil-soft: rgba(200, 207, 216, 0.16);
-  --adm-foil-peak: rgba(244, 247, 252, 0.4);
+  --adm-foil-soft: rgba(200, 207, 216, 0.14);
+  --adm-foil-peak: rgba(244, 247, 252, 0.34);
   --adm-mote-1: #c8cfd8;
   --adm-mote-2: #9e1b24;
-  --adm-watermark: rgba(200, 207, 216, 0.05);
+  --adm-watermark: rgba(200, 207, 216, 0.055);
   --adm-ring-a: #c8cfd8;
   --adm-ring-b: #9e1b24;
   --adm-ring-c: rgba(200, 207, 216, 0.22);
   --adm-toast-bg: #0c0d10;
-  --adm-toast-border: rgba(200, 207, 216, 0.32);
-  --adm-pill-bg: rgba(158, 27, 36, 0.22);
-  --adm-pill-border: rgba(200, 207, 216, 0.38);
+  --adm-toast-border: rgba(200, 207, 216, 0.34);
+  --adm-pill-bg: rgba(158, 27, 36, 0.24);
+  --adm-pill-border: rgba(200, 207, 216, 0.4);
   --adm-pill-color: #e4e8ee;
 }
+.role-badge-admin[data-admin-theme="ink-mountain"] .admin-badge-ornament { z-index: 1; }
 .role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-face {
+  position: relative; z-index: 2;
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 1.5px;
-  padding: 2px 9px 2px 10px;
-  border-color: rgba(200, 207, 216, 0.62);
-  box-shadow: inset 0 0 0 1px rgba(200, 207, 216, 0.22);
+  background: transparent; border: none; box-shadow: none;
+  padding: 2px 10px 2px 15px;
 }
-.role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-face::before {
-  content: ''; position: absolute; left: 2.5px; top: 3px; bottom: 3px; width: 2px;
-  background: #9e1b24; border-radius: 1px; z-index: 2; pointer-events: none;
+.role-badge-admin[data-admin-theme="ink-mountain"].is-admin-online .admin-ticket-face {
+  border-color: transparent; box-shadow: none;
 }
-.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .admin-dossier-mist {
-  animation: adminInkMistDrift 14s ease-in-out infinite alternate;
+.role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-foil { display: none; }
+.role-badge-admin[data-admin-theme="ink-mountain"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 600; letter-spacing: 0.18em;
+  color: #e8ecf2;
 }
-@keyframes adminInkMistDrift {
-  0% { transform: translate3d(-8%, 0, 0); opacity: 0.72; }
-  100% { transform: translate3d(8%, 0, 0); opacity: 0.96; }
+.role-badge-admin[data-admin-theme="ink-mountain"] .adm-orn-ink-brush {
+  inset: -2px -4px -2px 2px; width: calc(100% + 2px); height: calc(100% + 4px);
+}
+.role-badge-admin[data-admin-theme="ink-mountain"] .adm-orn-seal {
+  left: -2px; top: 50%; width: 13px; height: 13px;
+  transform: translateY(-52%) rotate(-6deg);
+}
+.profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif); letter-spacing: 0.3em;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .adm-mtn-back,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="ink-mountain"] .adm-mtn-back {
+  animation: admMtnDriftA 16s ease-in-out infinite alternate;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .adm-mtn-mid,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="ink-mountain"] .adm-mtn-mid {
+  animation: admMtnDriftB 12s ease-in-out infinite alternate;
+}
+@keyframes admMtnDriftA {
+  0% { transform: translate3d(-10px, 0, 0); }
+  100% { transform: translate3d(10px, 0, 0); }
+}
+@keyframes admMtnDriftB {
+  0% { transform: translate3d(8px, 0, 0); }
+  100% { transform: translate3d(-8px, 0, 0); }
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="ink-mountain"] .admin-dust-mote {
-  width: 2px; height: 2px;
-  animation-name: adminAshDrift;
+  width: 2px; height: 2px; animation-name: adminAshDrift;
 }
 @keyframes adminAshDrift {
   0% { transform: translate3d(-12px, 0, 0); opacity: 0; }
@@ -3718,174 +3814,257 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   100% { transform: translate3d(26px, -170px, 0); opacity: 0; }
 }
 
-/* 3. crimson-eclipse — Nhật Thực Đỏ Máu */
+/* --------------------------------------------------------------------------
+   3. crimson-eclipse — Nhật Thực Đỏ Máu
+   KHÔNG khung hộp! Biểu tượng nhật thực tròn bên trái + lưỡi kiếm vát 2 đầu
+   -------------------------------------------------------------------------- */
 [data-admin-theme="crimson-eclipse"] {
   --adm-bg: #090405;
   --adm-bg-2: #160508;
-  --adm-border: #c92230;
-  --adm-border-soft: rgba(201, 34, 48, 0.58);
-  --adm-inset: rgba(201, 34, 48, 0.28);
-  --adm-inset-on: rgba(255, 77, 90, 0.5);
+  --adm-border: #e03242;
+  --adm-border-soft: rgba(224, 50, 66, 0.58);
+  --adm-inset: rgba(224, 50, 66, 0.28);
+  --adm-inset-on: rgba(255, 92, 106, 0.52);
   --adm-accent: #c92230;
   --adm-accent-soft: rgba(201, 34, 48, 0.36);
-  --adm-accent-2: #ff5c6a;
+  --adm-accent-2: #ff6b78;
   --adm-accent-2-soft: rgba(201, 34, 48, 0.16);
   --adm-label: #ffe4e6;
-  --adm-foil: rgba(201, 34, 48, 0.12);
-  --adm-foil-soft: rgba(201, 34, 48, 0.22);
+  --adm-foil: rgba(224, 50, 66, 0.14);
+  --adm-foil-soft: rgba(224, 50, 66, 0.22);
   --adm-foil-peak: rgba(255, 130, 140, 0.48);
   --adm-mote-1: #ff4d5a;
   --adm-mote-2: #c92230;
-  --adm-watermark: rgba(201, 34, 48, 0.085);
+  --adm-watermark: rgba(224, 50, 66, 0.085);
   --adm-ring-a: #c92230;
-  --adm-ring-b: #ff5c6a;
+  --adm-ring-b: #ff6b78;
   --adm-ring-c: rgba(120, 12, 22, 0.3);
   --adm-toast-bg: #090405;
-  --adm-toast-border: rgba(201, 34, 48, 0.48);
-  --adm-pill-bg: rgba(201, 34, 48, 0.18);
-  --adm-pill-border: rgba(201, 34, 48, 0.52);
+  --adm-toast-border: rgba(224, 50, 66, 0.48);
+  --adm-pill-bg: rgba(201, 34, 48, 0.2);
+  --adm-pill-border: rgba(224, 50, 66, 0.52);
   --adm-pill-color: #ff8a94;
 }
 .role-badge-admin[data-admin-theme="crimson-eclipse"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 999px;
-  padding: 2px 9px;
-  border-color: #c92230;
+  background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(9, 4, 5, 0.78), rgba(9, 4, 5, 0.2) 80%, transparent 100%);
+  border: none; box-shadow: none; border-radius: 0;
+  padding: 1px 7px 3px 18px;
+}
+.role-badge-admin[data-admin-theme="crimson-eclipse"].is-admin-online .admin-ticket-face {
+  border-color: transparent; box-shadow: none;
+}
+.role-badge-admin[data-admin-theme="crimson-eclipse"] .admin-ticket-foil { display: none; }
+.role-badge-admin[data-admin-theme="crimson-eclipse"] .admin-ticket-label {
+  font-weight: 700; letter-spacing: 0.18em; color: #ffe4e6;
+}
+.role-badge-admin[data-admin-theme="crimson-eclipse"] .adm-orn-eclipse {
+  left: -1px; top: 50%; width: 16px; height: 16px; transform: translateY(-52%);
+}
+.role-badge-admin[data-admin-theme="crimson-eclipse"] .adm-orn-blade {
+  left: 6px; right: 0; bottom: 0; height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, #e03242 22%, #ff9aa3 55%, #e03242 82%, transparent 100%);
 }
 .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-eclipse-outer {
-  border: 1.5px solid rgba(201, 34, 48, 0.65);
-  border-top-color: transparent;
-  border-bottom-color: rgba(255, 92, 106, 0.9);
+  border: 1.5px solid rgba(224, 50, 66, 0.65);
+  border-top-color: transparent; border-bottom-color: rgba(255, 107, 120, 0.9);
 }
 .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-dossier-sheen {
-  background: linear-gradient(90deg, transparent 36%, rgba(201, 34, 48, 0.16) 50%, transparent 64%);
+  background: linear-gradient(90deg, transparent 36%, rgba(224, 50, 66, 0.18) 50%, transparent 64%);
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .admin-dossier-sheen {
-  animation: adminSheenSweep 6.8s ease-in-out infinite;
+  animation: adminSheenSweep 6.5s ease-in-out infinite;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .adm-scene-rot-cw,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="crimson-eclipse"] .adm-scene-rot-cw {
+  transform-origin: 200px 88px; animation: admSvgSpin 28s linear infinite;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="crimson-eclipse"] .adm-scene-rot-ccw,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="crimson-eclipse"] .adm-scene-rot-ccw {
+  transform-origin: 200px 88px; animation: admSvgSpin 20s linear infinite reverse;
 }
 
-/* 4. cinema-35mm — Cuộn Phim 35mm */
+/* --------------------------------------------------------------------------
+   4. cinema-35mm — Cuộn Phim 35mm
+   Thước phim sepia nghiêng -2deg + lỗ răng cưa + bánh xe cuộn phim 5 lỗ xoay
+   -------------------------------------------------------------------------- */
 [data-admin-theme="cinema-35mm"] {
   --adm-bg: #14100b;
-  --adm-bg-2: #1f180f;
-  --adm-border: #d9a45b;
-  --adm-border-soft: rgba(217, 164, 91, 0.48);
-  --adm-inset: rgba(217, 164, 91, 0.22);
-  --adm-inset-on: rgba(217, 164, 91, 0.45);
+  --adm-bg-2: #20180f;
+  --adm-border: #f2c47d;
+  --adm-border-soft: rgba(242, 196, 125, 0.5);
+  --adm-inset: rgba(217, 164, 91, 0.24);
+  --adm-inset-on: rgba(242, 196, 125, 0.48);
   --adm-accent: #b87d32;
-  --adm-accent-soft: rgba(184, 125, 50, 0.26);
-  --adm-accent-2: #f0cb8c;
-  --adm-accent-2-soft: rgba(217, 164, 91, 0.14);
+  --adm-accent-soft: rgba(184, 125, 50, 0.28);
+  --adm-accent-2: #f2c47d;
+  --adm-accent-2-soft: rgba(242, 196, 125, 0.14);
   --adm-label: #f7deb3;
-  --adm-foil: rgba(240, 203, 140, 0.08);
-  --adm-foil-soft: rgba(217, 164, 91, 0.18);
-  --adm-foil-peak: rgba(255, 236, 198, 0.42);
+  --adm-foil: rgba(242, 196, 125, 0.09);
+  --adm-foil-soft: rgba(217, 164, 91, 0.2);
+  --adm-foil-peak: rgba(255, 238, 200, 0.44);
   --adm-mote-1: #d9a45b;
-  --adm-mote-2: #f0cb8c;
-  --adm-watermark: rgba(217, 164, 91, 0.065);
+  --adm-mote-2: #f2c47d;
+  --adm-watermark: rgba(242, 196, 125, 0.068);
   --adm-ring-a: #d9a45b;
-  --adm-ring-b: #f0cb8c;
+  --adm-ring-b: #f2c47d;
   --adm-ring-c: rgba(184, 125, 50, 0.28);
   --adm-toast-bg: #14100b;
-  --adm-toast-border: rgba(217, 164, 91, 0.38);
-  --adm-pill-bg: rgba(217, 164, 91, 0.14);
-  --adm-pill-border: rgba(217, 164, 91, 0.42);
-  --adm-pill-color: #f0cb8c;
+  --adm-toast-border: rgba(242, 196, 125, 0.4);
+  --adm-pill-bg: rgba(217, 164, 91, 0.15);
+  --adm-pill-border: rgba(242, 196, 125, 0.44);
+  --adm-pill-color: #f2c47d;
 }
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   border-radius: 2px;
-  padding: 4px 8px;
-  border-color: rgba(217, 164, 91, 0.65);
+  padding: 4px 8px 4px 13px;
+  background: #1a130c;
+  border-color: rgba(242, 196, 125, 0.65);
   box-shadow: none;
+  transform: rotate(-2deg);
 }
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::before,
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::after {
-  content: ''; position: absolute; left: 2px; right: 2px; height: 2px; z-index: 2; pointer-events: none;
-  background: repeating-linear-gradient(90deg, rgba(217, 164, 91, 0.78) 0 3px, transparent 3px 6px);
+  content: ''; position: absolute; left: 3px; right: 3px; height: 2px; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(242, 196, 125, 0.85) 0 3px, transparent 3px 6px);
 }
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::before { top: 1px; }
 .role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-face::after { bottom: 1px; }
+.role-badge-admin[data-admin-theme="cinema-35mm"] .admin-ticket-label {
+  font-family: var(--adm-font-mono); font-weight: 700; letter-spacing: 0.08em; color: #f2c47d;
+}
+.role-badge-admin[data-admin-theme="cinema-35mm"] .adm-orn-reel {
+  left: -5px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%);
+}
+.profile-card.is-admin-dossier[data-admin-theme="cinema-35mm"] .admin-dossier-watermark {
+  font-family: var(--adm-font-mono);
+}
 .profile-card.is-admin-dossier[data-admin-theme="cinema-35mm"] .admin-dossier-sheen {
-  background: linear-gradient(128deg, transparent 36%, rgba(217, 164, 91, 0.1) 50%, transparent 64%);
+  background: linear-gradient(128deg, transparent 36%, rgba(242, 196, 125, 0.11) 50%, transparent 64%);
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="cinema-35mm"] .adm-film-drift {
+  animation: admFilmDrift 14s ease-in-out infinite alternate;
+}
+@keyframes admFilmDrift {
+  0% { transform: rotate(-14deg) translate3d(0, -10px, 0); }
+  100% { transform: rotate(-14deg) translate3d(0, 12px, 0); }
 }
 
-/* 5. emerald-jade — Bích Ngọc Trầm */
+/* --------------------------------------------------------------------------
+   5. emerald-jade — Bích Ngọc Trầm
+   Lệnh bài bát giác vát sâu + mấu treo ngọc đỉnh + tua rua đỏ-vàng góc dưới phải
+   -------------------------------------------------------------------------- */
 [data-admin-theme="emerald-jade"] {
   --adm-bg: #07110e;
-  --adm-bg-2: #0c1d18;
+  --adm-bg-2: #0d211b;
   --adm-border: #4fd1a5;
-  --adm-border-soft: rgba(79, 209, 165, 0.45);
-  --adm-inset: rgba(217, 197, 152, 0.3);
-  --adm-inset-on: rgba(79, 209, 165, 0.52);
+  --adm-border-soft: rgba(79, 209, 165, 0.48);
+  --adm-inset: rgba(217, 197, 152, 0.34);
+  --adm-inset-on: rgba(79, 209, 165, 0.56);
   --adm-accent: #2ea880;
-  --adm-accent-soft: rgba(79, 209, 165, 0.22);
+  --adm-accent-soft: rgba(79, 209, 165, 0.24);
   --adm-accent-2: #d9c598;
-  --adm-accent-2-soft: rgba(217, 197, 152, 0.12);
-  --adm-label: #dffaf0;
-  --adm-foil: rgba(79, 209, 165, 0.08);
+  --adm-accent-2-soft: rgba(217, 197, 152, 0.14);
+  --adm-label: #e3fff4;
+  --adm-foil: rgba(79, 209, 165, 0.09);
   --adm-foil-soft: rgba(79, 209, 165, 0.18);
-  --adm-foil-peak: rgba(217, 250, 238, 0.44);
+  --adm-foil-peak: rgba(227, 255, 244, 0.46);
   --adm-mote-1: #4fd1a5;
   --adm-mote-2: #d9c598;
-  --adm-watermark: rgba(79, 209, 165, 0.06);
+  --adm-watermark: rgba(79, 209, 165, 0.065);
   --adm-ring-a: #4fd1a5;
   --adm-ring-b: #d9c598;
-  --adm-ring-c: rgba(46, 168, 128, 0.26);
+  --adm-ring-c: rgba(46, 168, 128, 0.28);
   --adm-toast-bg: #07110e;
-  --adm-toast-border: rgba(79, 209, 165, 0.38);
-  --adm-pill-bg: rgba(79, 209, 165, 0.13);
-  --adm-pill-border: rgba(79, 209, 165, 0.4);
+  --adm-toast-border: rgba(79, 209, 165, 0.4);
+  --adm-pill-bg: rgba(79, 209, 165, 0.14);
+  --adm-pill-border: rgba(79, 209, 165, 0.44);
   --adm-pill-color: #7ee3be;
 }
 .role-badge-admin[data-admin-theme="emerald-jade"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   border-radius: 0;
-  padding: 2px 9px;
-  border-color: rgba(79, 209, 165, 0.7);
-  clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  padding: 2.5px 10px;
+  border: 1px solid rgba(79, 209, 165, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(217, 197, 152, 0.42);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
 }
-.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="emerald-jade"] .admin-dossier-mist {
-  animation: adminJadeWave 10s ease-in-out infinite alternate;
+.role-badge-admin[data-admin-theme="emerald-jade"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 600; letter-spacing: 0.12em; color: #e3fff4;
 }
-@keyframes adminJadeWave {
-  0% { transform: translate3d(-4%, 2%, 0) scale(1); opacity: 0.72; }
-  100% { transform: translate3d(4%, -2%, 0) scale(1.06); opacity: 1; }
+.role-badge-admin[data-admin-theme="emerald-jade"] .adm-orn-jade-loop {
+  top: -5px; left: 50%; width: 12px; height: 6px; transform: translateX(-50%);
+}
+.role-badge-admin[data-admin-theme="emerald-jade"] .adm-orn-tassel {
+  right: -2px; bottom: -6px; width: 10px; height: 12px;
+}
+.profile-card.is-admin-dossier[data-admin-theme="emerald-jade"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif);
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="emerald-jade"] .adm-jade-ripple.r1,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="emerald-jade"] .adm-jade-ripple.r1 {
+  transform-origin: 200px 88px; animation: admJadeRipple 7s ease-out infinite;
+}
+.profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="emerald-jade"] .adm-jade-ripple.r2,
+.profile-sheet-modal.is-open .admin-theme-card[data-admin-theme="emerald-jade"] .adm-jade-ripple.r2 {
+  transform-origin: 200px 88px; animation: admJadeRipple 7s ease-out -3.5s infinite;
+}
+@keyframes admJadeRipple {
+  0% { transform: scale(0.75); opacity: 0; }
+  20% { opacity: 0.65; }
+  100% { transform: scale(1.9); opacity: 0; }
 }
 
-/* 6. frost-noel — Đêm Đông Tuyết Rơi */
+/* --------------------------------------------------------------------------
+   6. frost-noel — Đêm Đông Tuyết Rơi
+   Kính băng vát góc + mái tuyết uốn lượn tràn mép trên + bông tuyết 6 cánh xoay
+   -------------------------------------------------------------------------- */
 [data-admin-theme="frost-noel"] {
   --adm-bg: #0b1220;
-  --adm-bg-2: #121d32;
+  --adm-bg-2: #14223a;
   --adm-border: #dce8f5;
-  --adm-border-soft: rgba(220, 232, 245, 0.48);
-  --adm-inset: rgba(220, 232, 245, 0.26);
-  --adm-inset-on: rgba(220, 232, 245, 0.55);
+  --adm-border-soft: rgba(220, 232, 245, 0.5);
+  --adm-inset: rgba(220, 232, 245, 0.28);
+  --adm-inset-on: rgba(220, 232, 245, 0.58);
   --adm-accent: #b8202f;
-  --adm-accent-soft: rgba(140, 184, 232, 0.2);
+  --adm-accent-soft: rgba(140, 184, 232, 0.22);
   --adm-accent-2: #b8202f;
   --adm-accent-2-soft: rgba(184, 32, 47, 0.16);
-  --adm-label: #eef6ff;
-  --adm-foil: rgba(220, 232, 245, 0.08);
-  --adm-foil-soft: rgba(220, 232, 245, 0.18);
-  --adm-foil-peak: rgba(255, 255, 255, 0.48);
-  --adm-mote-1: #eef6ff;
+  --adm-label: #f0f7ff;
+  --adm-foil: rgba(220, 232, 245, 0.09);
+  --adm-foil-soft: rgba(220, 232, 245, 0.2);
+  --adm-foil-peak: rgba(255, 255, 255, 0.52);
+  --adm-mote-1: #f0f7ff;
   --adm-mote-2: #cfe2f7;
-  --adm-watermark: rgba(220, 232, 245, 0.06);
+  --adm-watermark: rgba(220, 232, 245, 0.065);
   --adm-ring-a: #dce8f5;
   --adm-ring-b: #b8202f;
-  --adm-ring-c: rgba(140, 184, 232, 0.26);
+  --adm-ring-c: rgba(140, 184, 232, 0.28);
   --adm-toast-bg: #0b1220;
-  --adm-toast-border: rgba(220, 232, 245, 0.36);
-  --adm-pill-bg: rgba(184, 32, 47, 0.22);
-  --adm-pill-border: rgba(220, 232, 245, 0.42);
-  --adm-pill-color: #eef6ff;
+  --adm-toast-border: rgba(220, 232, 245, 0.38);
+  --adm-pill-bg: rgba(184, 32, 47, 0.24);
+  --adm-pill-border: rgba(220, 232, 245, 0.44);
+  --adm-pill-color: #f0f7ff;
 }
 .role-badge-admin[data-admin-theme="frost-noel"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 4px;
-  border-color: rgba(220, 232, 245, 0.62);
-  box-shadow: inset 0 1.5px 0 rgba(220, 232, 245, 0.72), inset 0 -1px 0 rgba(184, 32, 47, 0.65);
+  border-radius: 3px;
+  padding: 3.5px 9px 2px 11px;
+  border-color: rgba(220, 232, 245, 0.65);
+  box-shadow: inset 0 -1.5px 0 rgba(184, 32, 47, 0.72);
+}
+.role-badge-admin[data-admin-theme="frost-noel"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 700; letter-spacing: 0.1em; color: #f0f7ff;
+}
+.role-badge-admin[data-admin-theme="frost-noel"] .adm-orn-snowcap {
+  top: -1px; left: 1px; right: 1px; width: calc(100% - 2px); height: 5px;
+}
+.role-badge-admin[data-admin-theme="frost-noel"] .adm-orn-flake {
+  top: -5px; left: -5px; width: 13px; height: 13px;
+}
+.profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif);
 }
 .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote {
   bottom: auto; top: -6px;
@@ -3897,88 +4076,123 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="frost-noel"] .admin-dust-mote.m5 { animation: adminSnowFall 15s linear -1s infinite; }
 @keyframes adminSnowFall {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  15% { opacity: 0.75; }
+  15% { opacity: 0.78; }
   85% { opacity: 0.45; }
   100% { transform: translate3d(12px, 240px, 0); opacity: 0; }
 }
 
-/* 7. silver-noir — Bạch Kim Noir */
+/* --------------------------------------------------------------------------
+   7. silver-noir — Bạch Kim Noir
+   KHÔNG nền hộp! 2 ngoặc góc máy quay (┌ ┘) tách rời + chấm lấy nét REC
+   -------------------------------------------------------------------------- */
 [data-admin-theme="silver-noir"] {
   --adm-bg: #0b0b0c;
   --adm-bg-2: #17171a;
   --adm-border: #d4d4d8;
-  --adm-border-soft: rgba(212, 212, 216, 0.45);
+  --adm-border-soft: rgba(212, 212, 216, 0.46);
   --adm-inset: rgba(244, 244, 245, 0.24);
-  --adm-inset-on: rgba(244, 244, 245, 0.52);
+  --adm-inset-on: rgba(244, 244, 245, 0.54);
   --adm-accent: #a1a1aa;
   --adm-accent-soft: rgba(212, 212, 216, 0.16);
   --adm-accent-2: #f4f4f5;
   --adm-accent-2-soft: rgba(244, 244, 245, 0.08);
   --adm-label: #f4f4f5;
-  --adm-foil: rgba(244, 244, 245, 0.085);
+  --adm-foil: rgba(244, 244, 245, 0.09);
   --adm-foil-soft: rgba(212, 212, 216, 0.18);
   --adm-foil-peak: rgba(255, 255, 255, 0.48);
   --adm-mote-1: #e4e4e7;
   --adm-mote-2: #a1a1aa;
-  --adm-watermark: rgba(244, 244, 245, 0.055);
+  --adm-watermark: rgba(244, 244, 245, 0.058);
   --adm-ring-a: #f4f4f5;
   --adm-ring-b: #a1a1aa;
   --adm-ring-c: rgba(161, 161, 170, 0.22);
   --adm-toast-bg: #0b0b0c;
-  --adm-toast-border: rgba(212, 212, 216, 0.34);
+  --adm-toast-border: rgba(212, 212, 216, 0.36);
   --adm-pill-bg: rgba(212, 212, 216, 0.12);
-  --adm-pill-border: rgba(212, 212, 216, 0.38);
+  --adm-pill-border: rgba(212, 212, 216, 0.4);
   --adm-pill-color: #f4f4f5;
 }
 .role-badge-admin[data-admin-theme="silver-noir"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 2px;
-  background: linear-gradient(135deg, #1b1b1f 0%, #0b0b0c 55%, #161619 100%);
-  border-color: rgba(212, 212, 216, 0.65);
+  background: rgba(11, 11, 12, 0.72);
+  border: none; box-shadow: none; border-radius: 0;
+  padding: 2px 8px 2px 13px;
+}
+.role-badge-admin[data-admin-theme="silver-noir"].is-admin-online .admin-ticket-face {
+  border-color: transparent; box-shadow: none;
+}
+.role-badge-admin[data-admin-theme="silver-noir"] .admin-ticket-label {
+  font-family: var(--adm-font-mono); font-weight: 700; letter-spacing: 0.16em; color: #f4f4f5;
+}
+.role-badge-admin[data-admin-theme="silver-noir"] .adm-orn-noir-frame {
+  inset: -1px -1px -1px -1px; width: calc(100% + 2px); height: calc(100% + 2px);
+}
+.role-badge-admin[data-admin-theme="silver-noir"] .adm-orn-rec-dot {
+  left: 5px; top: 50%; width: 3.5px; height: 3.5px; border-radius: 50%;
+  background: #f4f4f5; transform: translateY(-50%);
+  animation: admNoirBlink 2.2s ease-in-out infinite;
+}
+@keyframes admNoirBlink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.profile-card.is-admin-dossier[data-admin-theme="silver-noir"] .admin-dossier-watermark {
+  font-family: var(--adm-font-mono); letter-spacing: 0.34em;
 }
 .profile-card.is-admin-dossier[data-admin-theme="silver-noir"] .admin-dossier-sheen {
-  background: linear-gradient(132deg, transparent 38%, rgba(244, 244, 245, 0.11) 50%, transparent 62%);
+  background: linear-gradient(132deg, transparent 38%, rgba(244, 244, 245, 0.12) 50%, transparent 62%);
 }
 
-/* 8. imperial-tet — Sơn Mài Cành Đào */
+/* --------------------------------------------------------------------------
+   8. imperial-tet — Sơn Mài Cành Đào
+   Thẻ gỗ sơn mài đỏ thẫm viền vàng lá + nhánh hoa đào hồng nhô góc trên trái
+   -------------------------------------------------------------------------- */
 [data-admin-theme="imperial-tet"] {
   --adm-bg: #140709;
-  --adm-bg-2: #220a0e;
+  --adm-bg-2: #240a0f;
   --adm-border: #f0c96d;
   --adm-border-soft: rgba(240, 201, 109, 0.52);
   --adm-inset: rgba(240, 201, 109, 0.28);
-  --adm-inset-on: rgba(240, 201, 109, 0.54);
+  --adm-inset-on: rgba(240, 201, 109, 0.56);
   --adm-accent: #b31b26;
-  --adm-accent-soft: rgba(179, 27, 38, 0.32);
+  --adm-accent-soft: rgba(179, 27, 38, 0.34);
   --adm-accent-2: #f29db5;
-  --adm-accent-2-soft: rgba(242, 157, 181, 0.12);
+  --adm-accent-2-soft: rgba(242, 157, 181, 0.13);
   --adm-label: #fff1cc;
-  --adm-foil: rgba(240, 201, 109, 0.08);
+  --adm-foil: rgba(240, 201, 109, 0.085);
   --adm-foil-soft: rgba(240, 201, 109, 0.2);
   --adm-foil-peak: rgba(255, 243, 204, 0.48);
   --adm-mote-1: #f29db5;
   --adm-mote-2: #f0c96d;
-  --adm-watermark: rgba(240, 201, 109, 0.065);
+  --adm-watermark: rgba(240, 201, 109, 0.068);
   --adm-ring-a: #b31b26;
   --adm-ring-b: #f0c96d;
   --adm-ring-c: rgba(179, 27, 38, 0.3);
   --adm-toast-bg: #140709;
-  --adm-toast-border: rgba(240, 201, 109, 0.42);
+  --adm-toast-border: rgba(240, 201, 109, 0.44);
   --adm-pill-bg: rgba(179, 27, 38, 0.24);
-  --adm-pill-border: rgba(240, 201, 109, 0.45);
+  --adm-pill-border: rgba(240, 201, 109, 0.46);
   --adm-pill-color: #f0c96d;
 }
 .role-badge-admin[data-admin-theme="imperial-tet"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 3px;
-  border-color: rgba(240, 201, 109, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(179, 27, 38, 0.65);
+  border-radius: 4px;
+  padding: 2px 9px 2px 13px;
+  border-color: rgba(240, 201, 109, 0.76);
+  box-shadow: inset 0 0 0 1px rgba(179, 27, 38, 0.72);
+}
+.role-badge-admin[data-admin-theme="imperial-tet"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 700; letter-spacing: 0.12em; color: #fff1cc;
+}
+.role-badge-admin[data-admin-theme="imperial-tet"] .adm-orn-peach {
+  top: -5px; left: -6px; width: 19px; height: 15px;
+}
+.profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif);
 }
 .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote {
-  bottom: auto; top: -8px;
-  width: 5px; height: 3.5px;
-  border-radius: 70% 30% 65% 35%;
-  background: #f29db5;
+  bottom: auto; top: -8px; width: 5px; height: 3.5px;
+  border-radius: 70% 30% 65% 35%; background: #f29db5;
 }
 .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m5 { display: none; }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m1 { animation: adminPetalDrift 12s linear -1s infinite; }
@@ -3987,45 +4201,57 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="imperial-tet"] .admin-dust-mote.m4 { animation: adminPetalDrift 15s linear -8s infinite; }
 @keyframes adminPetalDrift {
   0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
-  16% { opacity: 0.72; }
+  16% { opacity: 0.74; }
   84% { opacity: 0.45; }
   100% { transform: translate3d(24px, 235px, 0) rotate(140deg); opacity: 0; }
 }
 
-/* 9. amethyst-velvet — Nhung Tím Đêm Muộn */
+/* --------------------------------------------------------------------------
+   9. amethyst-velvet — Nhung Tím Đêm Muộn
+   Dải nhung thoi vát nhọn 2 đầu + trăng lưỡi liềm bạc & sao 4 cánh nhô mép trái
+   -------------------------------------------------------------------------- */
 [data-admin-theme="amethyst-velvet"] {
   --adm-bg: #0d0914;
-  --adm-bg-2: #171026;
+  --adm-bg-2: #19112b;
   --adm-border: #b794f4;
-  --adm-border-soft: rgba(183, 148, 244, 0.48);
+  --adm-border-soft: rgba(183, 148, 244, 0.5);
   --adm-inset: rgba(226, 218, 245, 0.25);
-  --adm-inset-on: rgba(183, 148, 244, 0.55);
+  --adm-inset-on: rgba(183, 148, 244, 0.56);
   --adm-accent: #8b5cf6;
-  --adm-accent-soft: rgba(139, 92, 246, 0.26);
+  --adm-accent-soft: rgba(139, 92, 246, 0.28);
   --adm-accent-2: #e2daf5;
-  --adm-accent-2-soft: rgba(226, 218, 245, 0.11);
-  --adm-label: #f1eaff;
-  --adm-foil: rgba(226, 218, 245, 0.08);
+  --adm-accent-2-soft: rgba(226, 218, 245, 0.12);
+  --adm-label: #f3ecff;
+  --adm-foil: rgba(226, 218, 245, 0.085);
   --adm-foil-soft: rgba(183, 148, 244, 0.2);
-  --adm-foil-peak: rgba(241, 234, 255, 0.48);
+  --adm-foil-peak: rgba(243, 236, 255, 0.5);
   --adm-mote-1: #b794f4;
   --adm-mote-2: #e2daf5;
-  --adm-watermark: rgba(183, 148, 244, 0.06);
+  --adm-watermark: rgba(183, 148, 244, 0.065);
   --adm-ring-a: #b794f4;
   --adm-ring-b: #e2daf5;
   --adm-ring-c: rgba(139, 92, 246, 0.28);
   --adm-toast-bg: #0d0914;
-  --adm-toast-border: rgba(183, 148, 244, 0.38);
-  --adm-pill-bg: rgba(183, 148, 244, 0.15);
-  --adm-pill-border: rgba(183, 148, 244, 0.42);
+  --adm-toast-border: rgba(183, 148, 244, 0.4);
+  --adm-pill-bg: rgba(183, 148, 244, 0.16);
+  --adm-pill-border: rgba(183, 148, 244, 0.44);
   --adm-pill-color: #d6c2fa;
 }
 .role-badge-admin[data-admin-theme="amethyst-velvet"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
   border-radius: 0;
-  padding: 2px 9px;
-  border-color: rgba(183, 148, 244, 0.68);
-  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  padding: 2.5px 12px 2.5px 15px;
+  border-color: rgba(183, 148, 244, 0.72);
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0 50%);
+}
+.role-badge-admin[data-admin-theme="amethyst-velvet"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-style: italic; font-weight: 600; letter-spacing: 0.12em; color: #f3ecff;
+}
+.role-badge-admin[data-admin-theme="amethyst-velvet"] .adm-orn-moon {
+  left: -4px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%);
+}
+.profile-card.is-admin-dossier[data-admin-theme="amethyst-velvet"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif); font-style: italic;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="amethyst-velvet"] .admin-dossier-mist {
   animation: adminVelvetBreathe 11s ease-in-out infinite alternate;
@@ -4035,52 +4261,57 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   100% { transform: scale(1.06); opacity: 1; }
 }
 
-/* 10. bronze-deco — Đồng Thau Premiere */
+/* --------------------------------------------------------------------------
+   10. bronze-deco — Đồng Thau Premiere
+   Khung Art Deco 1920 bậc thang đối xứng + nan quạt mặt trời nhô đỉnh giữa
+   -------------------------------------------------------------------------- */
 [data-admin-theme="bronze-deco"] {
   --adm-bg: #0e0b08;
-  --adm-bg-2: #1a140e;
+  --adm-bg-2: #1c150e;
   --adm-border: #c9945a;
-  --adm-border-soft: rgba(201, 148, 90, 0.5);
-  --adm-inset: rgba(242, 229, 206, 0.3);
-  --adm-inset-on: rgba(242, 229, 206, 0.55);
+  --adm-border-soft: rgba(201, 148, 90, 0.52);
+  --adm-inset: rgba(242, 229, 206, 0.34);
+  --adm-inset-on: rgba(242, 229, 206, 0.58);
   --adm-accent: #c9945a;
-  --adm-accent-soft: rgba(201, 148, 90, 0.24);
+  --adm-accent-soft: rgba(201, 148, 90, 0.26);
   --adm-accent-2: #f2e5ce;
-  --adm-accent-2-soft: rgba(242, 229, 206, 0.12);
+  --adm-accent-2-soft: rgba(242, 229, 206, 0.13);
   --adm-label: #f7ebd6;
-  --adm-foil: rgba(242, 229, 206, 0.085);
-  --adm-foil-soft: rgba(201, 148, 90, 0.2);
-  --adm-foil-peak: rgba(247, 235, 214, 0.48);
+  --adm-foil: rgba(242, 229, 206, 0.09);
+  --adm-foil-soft: rgba(201, 148, 90, 0.22);
+  --adm-foil-peak: rgba(247, 235, 214, 0.5);
   --adm-mote-1: #c9945a;
   --adm-mote-2: #f2e5ce;
-  --adm-watermark: rgba(201, 148, 90, 0.065);
+  --adm-watermark: rgba(201, 148, 90, 0.068);
   --adm-ring-a: #c9945a;
   --adm-ring-b: #f2e5ce;
-  --adm-ring-c: rgba(201, 148, 90, 0.26);
+  --adm-ring-c: rgba(201, 148, 90, 0.28);
   --adm-toast-bg: #0e0b08;
-  --adm-toast-border: rgba(201, 148, 90, 0.42);
-  --adm-pill-bg: rgba(201, 148, 90, 0.15);
-  --adm-pill-border: rgba(201, 148, 90, 0.44);
+  --adm-toast-border: rgba(201, 148, 90, 0.44);
+  --adm-pill-bg: rgba(201, 148, 90, 0.16);
+  --adm-pill-border: rgba(201, 148, 90, 0.46);
   --adm-pill-color: #f2e5ce;
 }
 .role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face {
   -webkit-mask-image: none; mask-image: none;
-  border-radius: 1px;
-  padding: 2px 10px;
+  border-radius: 0;
+  padding: 2.5px 11px;
   border: 1px solid #c9945a;
-  box-shadow: inset 0 0 0 1px rgba(242, 229, 206, 0.36);
+  box-shadow: inset 0 0 0 1px rgba(242, 229, 206, 0.4);
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
 }
-.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::before,
-.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::after {
-  content: ''; position: absolute; top: 3px; bottom: 3px; width: 1.5px; z-index: 2; pointer-events: none;
-  background: rgba(242, 229, 206, 0.62);
+.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-label {
+  font-family: var(--adm-font-serif); font-weight: 700; letter-spacing: 0.16em; color: #f7ebd6;
 }
-.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::before { left: 3px; }
-.role-badge-admin[data-admin-theme="bronze-deco"] .admin-ticket-face::after { right: 3px; }
+.role-badge-admin[data-admin-theme="bronze-deco"] .adm-orn-deco-crest {
+  top: -5px; left: 50%; width: 22px; height: 7px; transform: translateX(-50%);
+}
+.profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .admin-dossier-watermark {
+  font-family: var(--adm-font-serif); letter-spacing: 0.28em;
+}
 .profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .admin-dossier-sheen {
-  background: linear-gradient(90deg, transparent 0%, rgba(201, 148, 90, 0.16) 46%, rgba(242, 229, 206, 0.22) 50%, rgba(201, 148, 90, 0.16) 54%, transparent 100%);
-  transform: scaleX(0.05);
-  opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 148, 90, 0.16) 46%, rgba(242, 229, 206, 0.24) 50%, rgba(201, 148, 90, 0.16) 54%, transparent 100%);
+  transform: scaleX(0.05); opacity: 0;
 }
 .profile-sheet-modal.is-open .profile-card.is-admin-dossier[data-admin-theme="bronze-deco"] .admin-dossier-sheen {
   animation: adminDecoRays 7.4s ease-in-out infinite;
@@ -4093,11 +4324,9 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 }
 
 /* ==========================================================================
-   BỘ CHỌN DIỆN MẠO ADMIN TRONG HỒ SƠ THÀNH VIÊN (CHỈ ADMIN)
+   BỘ CHỌN DIỆN MẠO ADMIN — LIVE MINI-CARDS TRONG HỒ SƠ THÀNH VIÊN (CHỈ ADMIN)
    ========================================================================== */
-.admin-theme-section {
-  margin-bottom: 12px;
-}
+.admin-theme-section { margin-bottom: 12px; }
 .admin-theme-toggle {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 9px 12px; border-radius: 10px; cursor: pointer;
@@ -4106,57 +4335,78 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   color: #f5f2ed; font-size: 0.8rem; font-weight: 600; text-align: left;
   transition: background var(--ease), border-color var(--ease);
 }
-.admin-theme-toggle-left {
-  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
-}
+.admin-theme-toggle-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .admin-theme-toggle-dot {
   width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-  background: var(--adm-border, #e8c07d);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--adm-border, #e8c07d); border: 1px solid rgba(255, 255, 255, 0.25);
 }
-.admin-theme-toggle-text {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.admin-theme-toggle-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .admin-theme-toggle-text strong { color: var(--adm-border, #e8c07d); font-weight: 700; }
 .admin-theme-toggle-chevron {
   flex-shrink: 0; font-size: 0.85rem; color: rgba(245, 242, 237, 0.6);
   transition: transform 0.2s ease;
 }
-.admin-theme-toggle.is-open .admin-theme-toggle-chevron {
-  transform: rotate(180deg);
-}
+.admin-theme-toggle.is-open .admin-theme-toggle-chevron { transform: rotate(180deg); }
 .admin-theme-drawer {
   margin-top: 8px; padding: 10px; border-radius: 10px;
-  background: #131318; border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #111116; border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .admin-theme-grid {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-  max-height: 224px; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+  max-height: 268px; overflow-y: auto; overscroll-behavior: contain;
   padding: 2px 3px 2px 1px;
   scrollbar-width: thin; scrollbar-color: #2c2c34 transparent;
 }
 .admin-theme-card {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  padding: 9px 6px; border-radius: 9px; cursor: pointer; min-width: 0;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(245, 242, 237, 0.82); text-align: center;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px;
+  min-height: 92px; padding: 12px 8px 8px; border-radius: 10px; cursor: pointer; min-width: 0;
+  background: var(--adm-bg, #120608);
+  border: 1px solid var(--adm-border-soft, rgba(255, 255, 255, 0.1));
+  color: rgba(245, 242, 237, 0.88); text-align: center;
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 .admin-theme-card.is-selected {
-  background: rgba(255, 255, 255, 0.06);
   border-color: var(--adm-border, #e8c07d);
-  color: #f5f2ed;
+  box-shadow: inset 0 0 0 1px var(--adm-border, #e8c07d);
+  color: #ffffff;
+}
+.admin-mini-mist {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 70% at 24% 18%, var(--adm-accent-soft, rgba(158, 17, 29, 0.28)), transparent 72%),
+    radial-gradient(ellipse 60% 55% at 82% 88%, var(--adm-accent-2-soft, rgba(232, 192, 125, 0.12)), transparent 68%);
+}
+.admin-mini-scene {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.72;
+}
+.admin-mini-wm {
+  position: absolute; top: 5px; right: -4px; z-index: 0; pointer-events: none;
+  font-size: 0.92rem; font-weight: 800; letter-spacing: 0.18em; line-height: 1;
+  color: var(--adm-watermark, rgba(232, 192, 125, 0.08));
+  transform: rotate(-10deg); white-space: nowrap;
+}
+.admin-mini-badge-stage {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 34px; margin-bottom: 3px;
 }
 .admin-theme-card .role-badge-admin.is-preview {
-  pointer-events: none; padding: 0;
+  pointer-events: none; padding: 3px 4px 2px 0;
 }
 .admin-theme-card .role-badge-admin.is-preview .admin-badge-embers,
 .admin-theme-card .role-badge-admin.is-preview .admin-online-dot {
   display: none !important;
 }
 .admin-theme-card-name {
-  font-size: 0.72rem; font-weight: 700; line-height: 1.25;
+  position: relative; z-index: 2;
+  font-size: 0.72rem; font-weight: 700; line-height: 1.2; color: #f5f2ed;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.admin-theme-card-tag {
+  position: relative; z-index: 2;
+  font-size: 0.62rem; font-weight: 500; line-height: 1.2;
+  color: var(--adm-pill-color, rgba(245, 242, 237, 0.6)); opacity: 0.85;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 .admin-theme-actions {
@@ -4181,16 +4431,14 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
     border-color: var(--adm-border, #e8c07d);
   }
   .admin-theme-card:hover {
-    border-color: rgba(255, 255, 255, 0.24);
-    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--adm-border, rgba(255, 255, 255, 0.35));
+    transform: translateY(-1px);
   }
   .btn-admin-theme-preview:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.24);
   }
-  .btn-admin-theme-save:hover {
-    background: #7a0b15;
-  }
+  .btn-admin-theme-save:hover { background: #7a0b15; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4200,6 +4448,17 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .admin-avatar-halo,
   .admin-online-dot,
   .admin-avatar-online-dot,
+  .adm-spin-slow,
+  .adm-spin-reel,
+  .adm-tassel-sway,
+  .adm-star-twinkle,
+  .adm-orn-rec-dot,
+  .adm-mtn-back,
+  .adm-mtn-mid,
+  .adm-scene-rot-cw,
+  .adm-scene-rot-ccw,
+  .adm-film-drift,
+  .adm-jade-ripple,
   .comment-item.is-admin-comment > .comment-content-box::after,
   .top-cmt-card.is-admin-comment::after,
   .filmstrip-skel-poster,

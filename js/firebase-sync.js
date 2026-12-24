@@ -74,17 +74,212 @@
     const ADMIN_THEME_STORAGE_KEY = 'phimnha_admin_theme_v1';
     const DEFAULT_ADMIN_THEME = 'obsidian-gold';
     const ADMIN_THEMES = [
-      { id: 'obsidian-gold',   name: 'Cuống Vé Hoàng Gia', watermark: 'CHỦ RẠP',     dot: '#e8c07d' },
-      { id: 'ink-mountain',    name: 'Thủy Mặc Hắc Y',     watermark: 'CHỦ NHÂN',    dot: '#c8cfd8' },
-      { id: 'crimson-eclipse', name: 'Nhật Thực Đỏ Máu',   watermark: 'NGUYỆT THỰC', dot: '#c92230' },
-      { id: 'cinema-35mm',     name: 'Cuộn Phim 35mm',     watermark: '35MM · VIP',  dot: '#d9a45b' },
-      { id: 'emerald-jade',    name: 'Bích Ngọc Trầm',     watermark: 'NGỌC ẤN',     dot: '#4fd1a5' },
-      { id: 'frost-noel',      name: 'Đêm Đông Tuyết Rơi', watermark: 'GIÁNG SINH',  dot: '#dce8f5' },
-      { id: 'silver-noir',     name: 'Bạch Kim Noir',      watermark: 'NOIR',        dot: '#d4d4d8' },
-      { id: 'imperial-tet',    name: 'Sơn Mài Cành Đào',   watermark: 'XUÂN',        dot: '#f0c96d' },
-      { id: 'amethyst-velvet', name: 'Nhung Tím Đêm Muộn', watermark: 'ĐÊM MUỘN',    dot: '#b794f4' },
-      { id: 'bronze-deco',     name: 'Đồng Thau Premiere', watermark: 'PREMIERE',    dot: '#c9945a' }
+      { id: 'obsidian-gold',   name: 'Cuống Vé Hoàng Gia', tag: 'Vương miện · Vé VIP',   watermark: 'CHỦ RẠP',     dot: '#e8c07d' },
+      { id: 'ink-mountain',    name: 'Thủy Mặc Hắc Y',     tag: 'Vệt mực · Ấn chu sa',   watermark: 'CHỦ NHÂN',    dot: '#c8cfd8' },
+      { id: 'crimson-eclipse', name: 'Nhật Thực Đỏ Máu',   tag: 'Vòng nhật thực · Kiếm', watermark: 'NGUYỆT THỰC', dot: '#e03242' },
+      { id: 'cinema-35mm',     name: 'Cuộn Phim 35mm',     tag: 'Thước phim · Bánh xe',  watermark: '35MM · VIP',  dot: '#f2c47d' },
+      { id: 'emerald-jade',    name: 'Bích Ngọc Trầm',     tag: 'Lệnh bài · Tua ngọc',   watermark: 'NGỌC ẤN',     dot: '#4fd1a5' },
+      { id: 'frost-noel',      name: 'Đêm Đông Tuyết Rơi', tag: 'Mái tuyết · Bông băng', watermark: 'GIÁNG SINH',  dot: '#dce8f5' },
+      { id: 'silver-noir',     name: 'Bạch Kim Noir',      tag: 'Ngoặc máy quay · 24fps',watermark: 'NOIR',        dot: '#d4d4d8' },
+      { id: 'imperial-tet',    name: 'Sơn Mài Cành Đào',   tag: 'Sơn mài · Nhánh đào',   watermark: 'XUÂN',        dot: '#f0c96d' },
+      { id: 'amethyst-velvet', name: 'Nhung Tím Đêm Muộn', tag: 'Trăng lưỡi liềm · Sao', watermark: 'ĐÊM MUỘN',    dot: '#b794f4' },
+      { id: 'bronze-deco',     name: 'Đồng Thau Premiere', tag: 'Art Deco 1920 · Quạt',  watermark: 'PREMIERE',    dot: '#c9945a' }
     ];
+
+    // Họa tiết SVG tĩnh độc bản cho từng badge (tuyệt đối không nối input người dùng)
+    const ADMIN_BADGE_ORNAMENTS = {
+      'obsidian-gold':
+        '<svg class="adm-orn adm-orn-crown" viewBox="0 0 18 11" fill="none">' +
+          '<path d="M2 9.5 1 3.2 5.4 6 9 1.4 12.6 6 17 3.2 16 9.5Z" fill="#e8c07d" stroke="#1a0709" stroke-width="0.9" stroke-linejoin="round"/>' +
+          '<circle cx="9" cy="1.4" r="1" fill="#fff3d1"/>' +
+          '<line x1="2.4" y1="8.6" x2="15.6" y2="8.6" stroke="#9e111d" stroke-width="1"/>' +
+        '</svg>',
+      'ink-mountain':
+        '<svg class="adm-orn adm-orn-ink-brush" viewBox="0 0 92 24" preserveAspectRatio="none" fill="none">' +
+          '<path d="M10 13.5C15 5 26 2.5 46 3.5C64 4.3 79 4.5 91 11.5C82 18.5 67 21 46 20.5C27 20 15 19.5 8 15.5Z" fill="#0d0e12" fill-opacity="0.92"/>' +
+          '<path d="M14 5.5C32 3.2 60 3.2 84 9.5" stroke="#c8cfd8" stroke-opacity="0.34" stroke-width="0.8" stroke-linecap="round"/>' +
+          '<path d="M18 19C38 20.2 62 19.5 82 14.8" stroke="#c8cfd8" stroke-opacity="0.24" stroke-width="0.7" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<svg class="adm-orn adm-orn-seal" viewBox="0 0 14 14" fill="none">' +
+          '<rect x="1" y="1" width="12" height="12" rx="1.6" fill="#9e1b24" stroke="#e4e8ee" stroke-opacity="0.55" stroke-width="0.8"/>' +
+          '<path d="M4.2 4.5H9.8M7 3.5V10.5M4.6 7.4H9.4M4.5 10.2H9.5" stroke="#fceef0" stroke-width="0.95" stroke-linecap="square"/>' +
+        '</svg>',
+      'crimson-eclipse':
+        '<svg class="adm-orn adm-orn-eclipse" viewBox="0 0 18 18" fill="none">' +
+          '<circle cx="9" cy="9" r="6.8" stroke="#e03242" stroke-opacity="0.45" stroke-width="1"/>' +
+          '<path class="adm-spin-slow" d="M9 2.2A6.8 6.8 0 0 1 15.6 7.5" stroke="#ff7a85" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<circle cx="9" cy="9" r="5" fill="#090405" stroke="#c92230" stroke-width="0.9"/>' +
+          '<path d="M11.6 4.9A5 5 0 0 1 13.6 10.8" stroke="#ffe4e6" stroke-width="0.9" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<span class="adm-orn adm-orn-blade"></span>',
+      'cinema-35mm':
+        '<svg class="adm-orn adm-orn-reel" viewBox="0 0 16 16" fill="none">' +
+          '<g class="adm-spin-reel">' +
+            '<circle cx="8" cy="8" r="6.8" fill="#1a130c" stroke="#f2c47d" stroke-width="1.1"/>' +
+            '<circle cx="8" cy="8" r="1.4" fill="#f2c47d"/>' +
+            '<circle cx="8" cy="4.2" r="1.15" fill="#d9a45b"/>' +
+            '<circle cx="11.6" cy="6.8" r="1.15" fill="#d9a45b"/>' +
+            '<circle cx="10.2" cy="11.1" r="1.15" fill="#d9a45b"/>' +
+            '<circle cx="5.8" cy="11.1" r="1.15" fill="#d9a45b"/>' +
+            '<circle cx="4.4" cy="6.8" r="1.15" fill="#d9a45b"/>' +
+          '</g>' +
+        '</svg>',
+      'emerald-jade':
+        '<svg class="adm-orn adm-orn-jade-loop" viewBox="0 0 14 7" fill="none">' +
+          '<path d="M3 6.5A4 4 0 0 1 11 6.5" stroke="#d9c598" stroke-width="1.2" stroke-linecap="round"/>' +
+          '<circle cx="7" cy="2.2" r="1.2" fill="#4fd1a5"/>' +
+        '</svg>' +
+        '<svg class="adm-orn adm-orn-tassel" viewBox="0 0 12 16" fill="none">' +
+          '<circle cx="6" cy="2.6" r="1.8" fill="#c92230" stroke="#d9c598" stroke-width="0.8"/>' +
+          '<path class="adm-tassel-sway" d="M6 4.4V13.8M4.3 5.2L3.5 13M7.7 5.2L8.5 13" stroke="#d9c598" stroke-width="0.95" stroke-linecap="round"/>' +
+        '</svg>',
+      'frost-noel':
+        '<svg class="adm-orn adm-orn-snowcap" viewBox="0 0 70 8" preserveAspectRatio="none" fill="none">' +
+          '<path d="M1 3.2C8 0.6 15 5.4 23 3C32 0.8 41 5.6 51 2.8C58 1 64 4.2 69 2.6V0.5H1Z" fill="#eef6ff" fill-opacity="0.92"/>' +
+        '</svg>' +
+        '<svg class="adm-orn adm-orn-flake" viewBox="0 0 14 14" fill="none">' +
+          '<g class="adm-spin-slow" stroke="#eef6ff" stroke-width="1.05" stroke-linecap="round">' +
+            '<line x1="7" y1="1.2" x2="7" y2="12.8"/>' +
+            '<line x1="2" y1="4.1" x2="12" y2="9.9"/>' +
+            '<line x1="12" y1="4.1" x2="2" y2="9.9"/>' +
+            '<circle cx="7" cy="7" r="1.3" fill="#b8202f" stroke="none"/>' +
+          '</g>' +
+        '</svg>',
+      'silver-noir':
+        '<svg class="adm-orn adm-orn-noir-frame" viewBox="0 0 80 24" preserveAspectRatio="none" fill="none">' +
+          '<path d="M2 8V2H10" stroke="#f4f4f5" stroke-width="1.5" stroke-linecap="square"/>' +
+          '<path d="M78 16V22H70" stroke="#f4f4f5" stroke-width="1.5" stroke-linecap="square"/>' +
+          '<path d="M78 6V2H74" stroke="#a1a1aa" stroke-opacity="0.55" stroke-width="1"/>' +
+          '<path d="M2 18V22H6" stroke="#a1a1aa" stroke-opacity="0.55" stroke-width="1"/>' +
+        '</svg>' +
+        '<span class="adm-orn adm-orn-rec-dot"></span>',
+      'imperial-tet':
+        '<svg class="adm-orn adm-orn-peach" viewBox="0 0 22 18" fill="none">' +
+          '<path d="M2 15.5C6.5 11.5 11.5 8 19.5 4.2" stroke="#f0c96d" stroke-width="1.15" stroke-linecap="round"/>' +
+          '<path d="M8.5 10.5C9.5 7.5 11 5.8 13 4.8" stroke="#f0c96d" stroke-width="0.9" stroke-linecap="round"/>' +
+          '<g fill="#f29db5">' +
+            '<circle cx="7.4" cy="7.4" r="1.7"/><circle cx="10.2" cy="7.4" r="1.7"/><circle cx="8.8" cy="5.5" r="1.7"/><circle cx="8" cy="9.2" r="1.6"/><circle cx="9.8" cy="9.2" r="1.6"/>' +
+          '</g>' +
+          '<circle cx="8.9" cy="7.7" r="1" fill="#f0c96d"/>' +
+          '<g fill="#f29db5">' +
+            '<circle cx="15.8" cy="4.2" r="1.35"/><circle cx="18" cy="4.2" r="1.35"/><circle cx="16.9" cy="2.7" r="1.35"/><circle cx="16.3" cy="5.5" r="1.3"/><circle cx="17.6" cy="5.5" r="1.3"/>' +
+          '</g>' +
+          '<circle cx="16.9" cy="4.3" r="0.8" fill="#f0c96d"/>' +
+        '</svg>',
+      'amethyst-velvet':
+        '<svg class="adm-orn adm-orn-moon" viewBox="0 0 18 18" fill="none">' +
+          '<path d="M11.6 2.8A6.2 6.2 0 1 0 15.2 12.6A5.1 5.1 0 1 1 11.6 2.8Z" fill="#e2daf5" stroke="#b794f4" stroke-width="0.7"/>' +
+          '<path class="adm-star-twinkle" d="M13.8 3.2 14.3 4.7 15.8 5.2 14.3 5.7 13.8 7.2 13.3 5.7 11.8 5.2 13.3 4.7Z" fill="#f1eaff"/>' +
+        '</svg>',
+      'bronze-deco':
+        '<svg class="adm-orn adm-orn-deco-crest" viewBox="0 0 28 9" fill="none">' +
+          '<path d="M2 8.5 7 4.2 14 1.2 21 4.2 26 8.5" stroke="#c9945a" stroke-width="1" fill="#110c07"/>' +
+          '<line x1="14" y1="1.6" x2="14" y2="8.5" stroke="#f2e5ce" stroke-width="1"/>' +
+          '<line x1="9.5" y1="3.4" x2="11.4" y2="8.5" stroke="#c9945a" stroke-width="0.85"/>' +
+          '<line x1="18.5" y1="3.4" x2="16.6" y2="8.5" stroke="#c9945a" stroke-width="0.85"/>' +
+        '</svg>'
+    };
+
+    // Cảnh nền SVG nghệ thuật cho thẻ hồ sơ .is-admin-dossier & live mini-card
+    const ADMIN_DOSSIER_SCENES = {
+      'obsidian-gold':
+        '<svg class="adm-scene-svg" viewBox="0 0 400 260" preserveAspectRatio="none" fill="none">' +
+          '<path d="M14 36V14H38M386 36V14H362M14 224V246H38M386 224V246H362" stroke="#e8c07d" stroke-opacity="0.28" stroke-width="1.2"/>' +
+          '<path d="M20 42V20H44M380 42V20H356" stroke="#9e111d" stroke-opacity="0.38" stroke-width="1"/>' +
+          '<path d="M185 18L192 10L200 16L208 10L215 18" stroke="#e8c07d" stroke-opacity="0.32" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '</svg>',
+      'ink-mountain':
+        '<svg class="adm-scene-svg adm-scene-mountains" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none">' +
+          '<path class="adm-mtn-back" d="M-30 260L45 178L112 206L188 152L272 198L344 162L430 212V260Z" fill="#c8cfd8" fill-opacity="0.06"/>' +
+          '<path class="adm-mtn-mid" d="M-20 260L78 192L152 222L232 174L316 218L420 182V260Z" fill="#c8cfd8" fill-opacity="0.09"/>' +
+          '<path class="adm-mtn-front" d="M-20 260L62 214L142 238L244 202L332 236L420 210V260Z" fill="#0c0d10" fill-opacity="0.62"/>' +
+          '<rect x="26" y="22" width="16" height="16" rx="2" fill="#9e1b24" fill-opacity="0.24" stroke="#9e1b24" stroke-opacity="0.45" stroke-width="1"/>' +
+        '</svg>',
+      'crimson-eclipse':
+        '<svg class="adm-scene-svg adm-scene-eclipse" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
+          '<g class="adm-scene-rot-cw">' +
+            '<circle cx="200" cy="88" r="64" stroke="#e03242" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="18 10 6 12"/>' +
+          '</g>' +
+          '<g class="adm-scene-rot-ccw">' +
+            '<circle cx="200" cy="88" r="52" stroke="#ff7a85" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="32 22"/>' +
+          '</g>' +
+          '<line x1="18" y1="88" x2="382" y2="88" stroke="#e03242" stroke-opacity="0.16" stroke-width="1"/>' +
+        '</svg>',
+      'cinema-35mm':
+        '<svg class="adm-scene-svg adm-scene-film" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
+          '<g class="adm-film-drift" transform="rotate(-14 310 140)">' +
+            '<rect x="258" y="-20" width="94" height="310" fill="#d9a45b" fill-opacity="0.05" stroke="#d9a45b" stroke-opacity="0.18" stroke-width="1"/>' +
+            '<line x1="274" y1="-20" x2="274" y2="290" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
+            '<line x1="336" y1="-20" x2="336" y2="290" stroke="#d9a45b" stroke-opacity="0.16" stroke-width="1"/>' +
+            '<rect x="262" y="10" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="262" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="10" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="42" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="74" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="106" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="138" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="170" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+            '<rect x="340" y="202" width="8" height="12" rx="1.5" fill="#d9a45b" fill-opacity="0.22"/>' +
+          '</g>' +
+        '</svg>',
+      'emerald-jade':
+        '<svg class="adm-scene-svg adm-scene-jade" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" fill="none">' +
+          '<circle class="adm-jade-ripple r1" cx="200" cy="88" r="46" stroke="#4fd1a5" stroke-opacity="0.26" stroke-width="1.2"/>' +
+          '<circle class="adm-jade-ripple r2" cx="200" cy="88" r="46" stroke="#d9c598" stroke-opacity="0.22" stroke-width="1"/>' +
+          '<path d="M16 34L34 16H64M384 34L366 16H336M16 226L34 244H64M384 226L366 244H336" stroke="#4fd1a5" stroke-opacity="0.26" stroke-width="1.1"/>' +
+        '</svg>',
+      'frost-noel':
+        '<svg class="adm-scene-svg adm-scene-frost" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" fill="none">' +
+          '<g stroke="#dce8f5" stroke-opacity="0.2" stroke-width="1" stroke-linecap="round">' +
+            '<line x1="42" y1="16" x2="42" y2="64"/><line x1="21" y1="28" x2="63" y2="52"/><line x1="63" y1="28" x2="21" y2="52"/>' +
+            '<line x1="352" y1="22" x2="352" y2="58"/><line x1="336" y1="31" x2="368" y2="49"/><line x1="368" y1="31" x2="336" y2="49"/>' +
+          '</g>' +
+          '<path d="M0 10C48 2 96 16 154 8C214 0 272 15 334 7C362 3 384 9 400 6V0H0Z" fill="#dce8f5" fill-opacity="0.1"/>' +
+        '</svg>',
+      'silver-noir':
+        '<svg class="adm-scene-svg adm-scene-noir" viewBox="0 0 400 260" preserveAspectRatio="none" fill="none">' +
+          '<path d="M16 40V16H42M384 40V16H358M16 220V244H42M384 220V244H358" stroke="#f4f4f5" stroke-opacity="0.24" stroke-width="1.3"/>' +
+          '<line x1="188" y1="130" x2="212" y2="130" stroke="#f4f4f5" stroke-opacity="0.14" stroke-width="1"/>' +
+          '<line x1="200" y1="118" x2="200" y2="142" stroke="#f4f4f5" stroke-opacity="0.14" stroke-width="1"/>' +
+          '<circle cx="32" cy="28" r="3" fill="#f4f4f5" fill-opacity="0.45"/>' +
+        '</svg>',
+      'imperial-tet':
+        '<svg class="adm-scene-svg adm-scene-tet" viewBox="0 0 400 260" preserveAspectRatio="xMinYMin slice" fill="none">' +
+          '<path d="M-8 66C36 46 78 36 132 22M46 46C68 58 88 72 112 86M76 34C96 20 116 12 142 8" stroke="#f0c96d" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<g fill="#f29db5" fill-opacity="0.38">' +
+            '<circle cx="48" cy="36" r="4.2"/><circle cx="56" cy="36" r="4.2"/><circle cx="52" cy="30" r="4.2"/><circle cx="49" cy="42" r="4"/><circle cx="55" cy="42" r="4"/>' +
+            '<circle cx="106" cy="78" r="3.4"/><circle cx="112" cy="78" r="3.4"/><circle cx="109" cy="73" r="3.4"/>' +
+            '<circle cx="128" cy="20" r="3.2"/><circle cx="134" cy="20" r="3.2"/><circle cx="131" cy="15" r="3.2"/>' +
+          '</g>' +
+          '<circle cx="52" cy="36" r="2" fill="#f0c96d" fill-opacity="0.72"/>' +
+          '<circle cx="109" cy="77" r="1.6" fill="#f0c96d" fill-opacity="0.7"/>' +
+        '</svg>',
+      'amethyst-velvet':
+        '<svg class="adm-scene-svg adm-scene-velvet" viewBox="0 0 400 260" preserveAspectRatio="xMaxYMin slice" fill="none">' +
+          '<path d="M338 22A28 28 0 1 0 364 62A22 22 0 1 1 338 22Z" fill="#e2daf5" fill-opacity="0.14" stroke="#b794f4" stroke-opacity="0.28" stroke-width="1"/>' +
+          '<path d="M292 34L322 50L302 82" stroke="#b794f4" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="3 4"/>' +
+          '<circle class="adm-star-twinkle" cx="292" cy="34" r="2" fill="#e2daf5" fill-opacity="0.55"/>' +
+          '<circle class="adm-star-twinkle" cx="322" cy="50" r="1.6" fill="#b794f4" fill-opacity="0.55"/>' +
+          '<circle class="adm-star-twinkle" cx="302" cy="82" r="2.2" fill="#e2daf5" fill-opacity="0.45"/>' +
+        '</svg>',
+      'bronze-deco':
+        '<svg class="adm-scene-svg adm-scene-deco" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" fill="none">' +
+          '<g stroke="#c9945a" stroke-opacity="0.22" stroke-width="1">' +
+            '<line x1="200" y1="90" x2="200" y2="0"/>' +
+            '<line x1="200" y1="90" x2="132" y2="0"/><line x1="200" y1="90" x2="268" y2="0"/>' +
+            '<line x1="200" y1="90" x2="62" y2="12"/><line x1="200" y1="90" x2="338" y2="12"/>' +
+            '<line x1="200" y1="90" x2="12" y2="54"/><line x1="200" y1="90" x2="388" y2="54"/>' +
+            '<path d="M124 90A76 76 0 0 1 276 90"/>' +
+            '<path d="M150 90A50 50 0 0 1 250 90" stroke="#f2e5ce" stroke-opacity="0.22"/>' +
+          '</g>' +
+          '<path d="M14 28H24V18H36M386 28H376V18H364" stroke="#f2e5ce" stroke-opacity="0.28" stroke-width="1.1"/>' +
+        '</svg>'
+    };
 
     function normalizeAdminThemeId(rawId) {
       const val = typeof rawId === 'string' ? rawId.trim() : '';
@@ -94,6 +289,16 @@
     function getAdminThemeMeta(themeId) {
       const validId = normalizeAdminThemeId(themeId);
       return ADMIN_THEMES.find(t => t.id === validId) || ADMIN_THEMES[0];
+    }
+
+    function getAdminBadgeOrnamentSvg(themeId) {
+      const validId = normalizeAdminThemeId(themeId);
+      return ADMIN_BADGE_ORNAMENTS[validId] || ADMIN_BADGE_ORNAMENTS[DEFAULT_ADMIN_THEME];
+    }
+
+    function getAdminDossierSceneSvg(themeId) {
+      const validId = normalizeAdminThemeId(themeId);
+      return ADMIN_DOSSIER_SCENES[validId] || ADMIN_DOSSIER_SCENES[DEFAULT_ADMIN_THEME];
     }
 
     let currentAdminTheme = (() => {
@@ -109,9 +314,21 @@
     function applyAdminThemeToDom(themeId = currentAdminTheme) {
       const validId = normalizeAdminThemeId(themeId);
       const meta = getAdminThemeMeta(validId);
+      const ornamentHtml = getAdminBadgeOrnamentSvg(validId);
+      const sceneHtml = getAdminDossierSceneSvg(validId);
+
+      document.querySelectorAll('.role-badge-admin:not(.is-preview)').forEach(el => {
+        el.setAttribute('data-admin-theme', validId);
+        const ornEl = el.querySelector('.admin-badge-ornament');
+        if (ornEl) {
+          ornEl.innerHTML = ornamentHtml;
+        } else {
+          el.innerHTML = getAdminBadgeInnerHtml(validId, false);
+        }
+      });
 
       document.querySelectorAll(
-        '.role-badge-admin:not(.is-preview), .admin-avatar-frame, .online-user-avatar.is-admin-ring, .rank-avatar.is-admin-ring, .share-user-avatar.is-admin-ring, .comment-item.is-admin-comment, .top-cmt-card.is-admin-comment'
+        '.admin-avatar-frame, .online-user-avatar.is-admin-ring, .rank-avatar.is-admin-ring, .share-user-avatar.is-admin-ring, .comment-item.is-admin-comment, .top-cmt-card.is-admin-comment'
       ).forEach(el => {
         el.setAttribute('data-admin-theme', validId);
       });
@@ -121,11 +338,19 @@
         if (editCard.classList.contains('is-admin-edit')) editCard.setAttribute('data-admin-theme', validId);
         else editCard.removeAttribute('data-admin-theme');
       }
+      const editScene = document.getElementById('adminEditScene');
+      if (editScene) {
+        editScene.innerHTML = (editCard && editCard.classList.contains('is-admin-edit')) ? sceneHtml : '';
+      }
 
       const publicCard = document.getElementById('publicUserCard');
       if (publicCard) {
         if (publicCard.classList.contains('is-admin-dossier')) publicCard.setAttribute('data-admin-theme', validId);
         else publicCard.removeAttribute('data-admin-theme');
+      }
+      const dossierScene = document.getElementById('adminDossierScene');
+      if (dossierScene) {
+        dossierScene.innerHTML = (publicCard && publicCard.classList.contains('is-admin-dossier')) ? sceneHtml : '';
       }
 
       const pokeToast = document.getElementById('pokeNotification');
@@ -179,14 +404,15 @@
       grid.innerHTML = ADMIN_THEMES.map(t => {
         const isSelected = t.id === currentAdminTheme;
         return `
-          <button type="button" class="admin-theme-card${isSelected ? ' is-selected' : ''}" data-theme-id="${escapeHtml(t.id)}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}">
-            <span class="role-badge role-badge-admin is-preview" data-admin-theme="${escapeHtml(t.id)}" aria-hidden="true">
-              <span class="admin-ticket-face">
-                <span class="admin-ticket-foil"></span>
-                <span class="admin-ticket-label">Admin</span>
-              </span>
+          <button type="button" class="admin-theme-card${isSelected ? ' is-selected' : ''}" data-theme-id="${escapeHtml(t.id)}" data-admin-theme="${escapeHtml(t.id)}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}">
+            <span class="admin-mini-mist" aria-hidden="true"></span>
+            <span class="admin-mini-scene" aria-hidden="true">${getAdminDossierSceneSvg(t.id)}</span>
+            <span class="admin-mini-wm" aria-hidden="true">${escapeHtml(t.watermark)}</span>
+            <span class="admin-mini-badge-stage">
+              <span class="role-badge role-badge-admin is-preview" data-admin-theme="${escapeHtml(t.id)}" aria-hidden="true">${getAdminBadgeInnerHtml(t.id, true)}</span>
             </span>
             <span class="admin-theme-card-name">${escapeHtml(t.name)}</span>
+            <span class="admin-theme-card-tag">${escapeHtml(t.tag)}</span>
           </button>
         `;
       }).join('');
@@ -285,6 +511,8 @@
       }
       const watermarkEl = document.getElementById('adminDossierWatermark');
       if (watermarkEl) watermarkEl.textContent = getAdminThemeMeta(currentAdminTheme).watermark;
+      const dossierScene = document.getElementById('adminDossierScene');
+      if (dossierScene) dossierScene.innerHTML = getAdminDossierSceneSvg(currentAdminTheme);
       if (modal) {
         modal.style.display = 'flex';
         modal.classList.add('is-open');
@@ -302,12 +530,20 @@
       return Array.isArray(window.currentOnlineList) && window.currentOnlineList.some(u => isAdminUid(u && u.uid));
     }
 
-    function getAdminBadgeInnerHtml() {
-      return (
+    function getAdminBadgeInnerHtml(themeId = currentAdminTheme, isPreview = false) {
+      const validId = normalizeAdminThemeId(themeId);
+      const ornamentHtml = '<span class="admin-badge-ornament" aria-hidden="true">' + getAdminBadgeOrnamentSvg(validId) + '</span>';
+      const faceHtml =
         '<span class="admin-ticket-face">' +
           '<span class="admin-ticket-foil" aria-hidden="true"></span>' +
           '<span class="admin-ticket-label">Admin</span>' +
-        '</span>' +
+        '</span>';
+      if (isPreview) {
+        return ornamentHtml + faceHtml;
+      }
+      return (
+        ornamentHtml +
+        faceHtml +
         '<span class="admin-badge-embers" aria-hidden="true">' +
           '<span class="admin-ember e1"></span>' +
           '<span class="admin-ember e2"></span>' +
@@ -319,7 +555,7 @@
 
     function renderAdminVipBadgeHtml() {
       const onlineCls = isAdminCurrentlyOnline() ? ' is-admin-online' : '';
-      return `<span class="role-badge role-badge-admin${onlineCls}" data-admin-badge="1" data-admin-theme="${escapeHtml(currentAdminTheme)}" role="button" tabindex="0" aria-label="Huy hiệu Admin">${getAdminBadgeInnerHtml()}</span>`;
+      return `<span class="role-badge role-badge-admin${onlineCls}" data-admin-badge="1" data-admin-theme="${escapeHtml(currentAdminTheme)}" role="button" tabindex="0" aria-label="Huy hiệu Admin">${getAdminBadgeInnerHtml(currentAdminTheme, false)}</span>`;
     }
 
     function renderIdentityBadgeHtml(uid, isMember = false) {
@@ -336,7 +572,7 @@
         el.setAttribute('role', 'button');
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', 'Huy hiệu Admin');
-        el.innerHTML = getAdminBadgeInnerHtml();
+        el.innerHTML = getAdminBadgeInnerHtml(currentAdminTheme, false);
       } else {
         el.removeAttribute('data-admin-badge');
         el.removeAttribute('data-admin-theme');
@@ -944,6 +1180,11 @@
           card.setAttribute('data-admin-theme', currentAdminTheme);
           const watermarkEl = document.getElementById('adminDossierWatermark');
           if (watermarkEl) watermarkEl.textContent = getAdminThemeMeta(currentAdminTheme).watermark;
+          const dossierScene = document.getElementById('adminDossierScene');
+          if (dossierScene) dossierScene.innerHTML = getAdminDossierSceneSvg(currentAdminTheme);
+        } else {
+          const dossierScene = document.getElementById('adminDossierScene');
+          if (dossierScene) dossierScene.innerHTML = '';
         }
       }
       if (modal) {
