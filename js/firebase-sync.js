@@ -1051,15 +1051,13 @@
 
       const isFromAdmin = isAdminUid(data.fromUid);
       const isAdminSpecialPoke = isFromAdmin && ADMIN_POKE_TYPES.includes(data.pokeType);
-      const isNormalNonAdmin = !isFromAdmin && (data.pokeType === 'normal' || !data.pokeType);
+      const isNormalPoke = !isAdminSpecialPoke && (data.pokeType === 'normal' || !data.pokeType);
 
-      if (isFromAdmin) {
+      if (isAdminSpecialPoke) {
         if (typeof playPokeFx === 'function') {
-          playPokeFx(isAdminSpecialPoke ? data.pokeType : 'normal', data.fromName || (isAdminSpecialPoke ? 'Admin' : 'Ai đó'));
-        } else if (!isAdminSpecialPoke) {
-          playSoftChime();
+          playPokeFx(data.pokeType, data.fromName || 'Admin');
         }
-      } else if (!isNormalNonAdmin) {
+      } else if (!isNormalPoke) {
         if (typeof playPokeFx === 'function') {
           playPokeFx('normal', data.fromName || 'Ai đó');
         } else {
@@ -1104,10 +1102,10 @@
       toast.style.display = 'block';
       void toast.offsetWidth;
       toast.classList.add('is-open');
-      if (isNormalNonAdmin) {
+      if (isNormalPoke) {
         toast.classList.add('is-cat-slapped');
         if (typeof playNormalCatSlapFx === 'function') {
-          playNormalCatSlapFx(toast);
+          playNormalCatSlapFx(toast, { isAdmin: isFromAdmin });
         } else {
           playSoftChime();
         }
