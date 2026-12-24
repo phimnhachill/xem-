@@ -163,6 +163,27 @@
       return `Khách #${getMyUid().slice(-4)}`;
     }
     
+    let sessionGuestCatAvatar = '';
+    function getGuestRandomCatAvatar() {
+      const pool = (typeof presetAvatarsList !== 'undefined' && Array.isArray(presetAvatarsList) && presetAvatarsList.length > 0)
+        ? presetAvatarsList
+        : [defaultAvatar];
+      try {
+        const saved = localStorage.getItem('phimnha_guest_avatar');
+        if (saved && pool.includes(saved)) {
+          sessionGuestCatAvatar = saved;
+          return saved;
+        }
+      } catch (e) {}
+      if (sessionGuestCatAvatar && pool.includes(sessionGuestCatAvatar)) {
+        return sessionGuestCatAvatar;
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)] || defaultAvatar;
+      sessionGuestCatAvatar = picked;
+      try { localStorage.setItem('phimnha_guest_avatar', picked); } catch (e) {}
+      return picked;
+    }
+
     function getMyAvatar() { 
       if (isSignedInMember(currentUser)) {
         try {
@@ -174,8 +195,9 @@
           const safePhoto = sanitizeUrl(currentUser.photoURL, '');
           if (safePhoto) return safePhoto;
         }
+        return defaultAvatar;
       }
-      return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(getMyUid())}`; 
+      return getGuestRandomCatAvatar();
     }
 
     let globalAudioCtx = null;
