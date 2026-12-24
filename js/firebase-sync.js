@@ -958,35 +958,40 @@
           return;
         }
 
-        const medals = ['👑🥇', '🥈', '🥉'];
         let html = '';
         let rank = 1;
         snap.forEach(doc => {
           const u = doc.data();
           const targetUid = doc.id;
           const safeName = escapeHtml(u.name || 'Thành viên');
-          const safeBio = escapeHtml(u.bio || 'Mọt phim chân chính');
+          const cleanBio = typeof u.bio === 'string' ? u.bio.trim() : '';
+          const safeBio = escapeHtml(cleanBio || 'Mọt phim chân chính');
           const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
           const totalMin = Math.round(u.watchMinutes || 0);
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
           const timeText = hours > 0 ? `${hours}h ${mins}p` : `${mins} phút`;
-          const medal = rank <= 3 ? medals[rank - 1] : `#${rank}`;
-
-          const locHtml = (u.locationInfo && u.locationInfo.city)
-            ? `<div style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-location-dot" style="color:var(--accent);"></i> ${escapeHtml(u.locationInfo.city)}</div>`
+          const rankNum = String(rank).padStart(2, '0');
+          const tierCls = rank <= 3 ? ` is-top-${rank}` : '';
+          const isTargetAdmin = isAdminUid(targetUid);
+          const adminBadgeHtml = isTargetAdmin ? renderAdminVipBadgeHtml() : '';
+          const cleanCity = (u.locationInfo && u.locationInfo.city) ? normalizeLocationCity(u.locationInfo.city) : '';
+          const locHtml = cleanCity && cleanCity !== 'Trái Đất'
+            ? `<div class="rank-sub-loc">${escapeHtml(cleanCity)}</div>`
             : '';
 
           html += `
-            <div class="rank-item" data-uid="${escapeHtml(targetUid)}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem trang cá nhân">
-              <div class="rank-medal">${medal}</div>
-              <img src="${escapeHtml(safeAvatar)}" class="rank-avatar" alt="${safeName}">
-              <div style="flex:1; overflow:hidden;">
-                <div class="rank-name" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeBio}</div>
+            <div class="rank-item${tierCls}" data-uid="${escapeHtml(targetUid)}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem trang cá nhân">
+              <div class="rank-medal">${rankNum}</div>
+              <img src="${escapeHtml(safeAvatar)}" class="rank-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
+              <div class="rank-info-col">
+                <div class="rank-name-row">
+                  <span class="rank-name">${safeName}</span>${adminBadgeHtml}
+                </div>
+                <div class="rank-bio-line">${safeBio}</div>
                 ${locHtml}
               </div>
-              <div class="rank-hours"><i class="fa-regular fa-clock"></i> ${escapeHtml(timeText)}</div>
+              <div class="rank-hours">${escapeHtml(timeText)}</div>
             </div>
           `;
           rank++;
@@ -1205,16 +1210,17 @@
             const isWatching = rawStatus.startsWith('Đang xem:');
             const statusPrefix = isWatching ? SVG_FILM_ICON : '<span class="online-status-dot" aria-hidden="true"></span>';
             const roleBadgeHtml = renderIdentityBadgeHtml(u.uid, Boolean(u.isMember));
+            const isTargetAdmin = isAdminUid(u.uid);
 
             return `
               <div class="online-user-item" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem hồ sơ">
-                <img src="${escapeHtml(safeAvatar)}" class="online-user-avatar" alt="${safeName}">
+                <img src="${escapeHtml(safeAvatar)}" class="online-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
                 <div style="flex:1; min-width:0; overflow:hidden;">
                   <div style="font-weight:700; font-size:0.9rem; display:flex; align-items:center; gap:6px; min-width:0;">
                     <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</span>
                     ${roleBadgeHtml}
                   </div>
-                  <div style="font-size:0.75rem; color:#22c55e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;">
+                  <div class="online-status-line">
                     ${statusPrefix}<span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(rawStatus)}</span>
                   </div>
                 </div>
@@ -1492,7 +1498,7 @@
       }
 
       if (!currentInboxList || currentInboxList.length === 0) {
-        wrap.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted);"><i class="fa-regular fa-envelope-open" style="font-size:2rem; margin-bottom:8px; display:block;"></i>Hòm thư trống. Chưa có ai gửi tin cho bạn!</div>`;
+        wrap.innerHTML = `<div class="boutique-empty-state"><i class="fa-regular fa-envelope-open" aria-hidden="true"></i><span>Hòm thư đang trống</span><small>Thiệp chúc và phim bạn bè gửi sẽ xuất hiện tại đây.</small></div>`;
         return;
       }
 
@@ -1504,20 +1510,21 @@
         const safeSender = escapeHtml(item.fromName || 'Thành viên');
         const safeMovie = escapeHtml(item.movieName || '');
         const safeMsg = escapeHtml(item.message || '');
+        const senderBadge = isAdminUid(item.fromUid) ? renderAdminVipBadgeHtml() : '';
 
         return `
           <div class="inbox-item ${!item.read ? 'unread' : ''}" data-doc-id="${safeId}" data-slug="${safeSlug}">
-            ${safePoster ? `<img src="${escapeHtml(safePoster)}" class="inbox-item-poster" alt="${safeMovie}">` : `<div style="width:50px;height:50px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:var(--accent);flex-shrink:0;"><i class="fa-regular fa-comment-dots"></i></div>`}
+            ${safePoster ? `<img src="${escapeHtml(safePoster)}" class="inbox-item-poster" alt="${safeMovie}">` : `<div class="inbox-fallback-icon"><i class="fa-regular fa-comment-dots" aria-hidden="true"></i></div>`}
             <div class="inbox-item-info">
               <div>
                 <div class="inbox-item-sender">
-                  <img src="${escapeHtml(safeAvatar)}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;" alt="${safeSender}">
-                  <span>${safeSender}:</span>
+                  <img src="${escapeHtml(safeAvatar)}" class="inbox-sender-avt" alt="${safeSender}">
+                  <span class="inbox-sender-name">${safeSender}</span>${senderBadge}
                 </div>
                 ${safeMovie ? `<div class="inbox-item-movie">${SVG_FILM_ICON} ${safeMovie}</div>` : ''}
                 ${safeMsg ? `<div class="inbox-admin-msg">"${safeMsg}"</div>` : ''}
               </div>
-              <div class="inbox-item-time">${escapeHtml(formatTimeAgo(item.timestamp))} • ${safeSlug ? 'Chạm để xem từ đầu' : 'Chạm để đánh dấu đã đọc'}</div>
+              <div class="inbox-item-time">${escapeHtml(formatTimeAgo(item.timestamp))} · ${safeSlug ? 'Chạm để xem phim' : 'Chạm để đánh dấu đã đọc'}</div>
             </div>
           </div>
         `;
@@ -2412,9 +2419,10 @@
 
         if (snap.empty) {
           grid.innerHTML = `
-            <div style="grid-column:1/-1; text-align:center; padding:40px 20px; color:var(--text-muted);">
-              <i class="${currentLibTab === 'history' ? 'fa-solid fa-clock-rotate-left' : 'fa-solid fa-heart-crack'}" style="font-size:2.5rem; margin-bottom:12px; display:block; opacity:0.6;"></i>
-              ${currentLibTab === 'history' ? 'Bạn chưa xem phim nào!' : 'Chưa có phim nào trong mục Yêu thích!'}
+            <div class="boutique-empty-state" style="grid-column:1/-1;">
+              <i class="${currentLibTab === 'history' ? 'fa-solid fa-clock-rotate-left' : 'fa-regular fa-heart'}" aria-hidden="true"></i>
+              <span>${currentLibTab === 'history' ? 'Chưa có lịch sử xem' : 'Tủ Yêu thích đang trống'}</span>
+              <small>${currentLibTab === 'history' ? 'Phim bạn đang xem dở sẽ được lưu tự động tại đây.' : 'Bấm Yêu Thích trong phòng chiếu để lưu phim hay.'}</small>
             </div>`;
           return;
         }

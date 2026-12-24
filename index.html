@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body class="theme-xmas">
 
@@ -73,6 +73,9 @@
   <div class="auth-modal profile-sheet-modal" id="profileModal" onclick="if(event.target === this) closeProfileModal()">
     <div class="profile-card is-profile-edit" id="profileEditCard" role="dialog" aria-modal="true" aria-label="Hồ Sơ Thành Viên">
       <div class="profile-ticket-top">
+        <div class="profile-admin-top-fx" aria-hidden="true">
+          <span class="profile-admin-top-glint"></span>
+        </div>
         <div class="profile-sheet-handle" aria-hidden="true"></div>
         <div class="profile-modal-head">
           <span class="profile-modal-kicker">HỒ SƠ THÀNH VIÊN</span>
@@ -158,14 +161,16 @@
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:0;">
+          <div class="form-group profile-avatar-group">
             <div class="profile-avatar-label-row">
               <label for="inputCustomAvatarUrl" style="margin-bottom:0;">Ảnh Đại Diện</label>
               <button type="button" class="btn-profile-upload" onclick="document.getElementById('avatarFileInput').click()">
                 <i class="fa-solid fa-upload" aria-hidden="true"></i> Chọn file ảnh
               </button>
             </div>
-            <div class="avatar-presets" id="avatarPresetsWrap"></div>
+            <div class="avatar-preset-picker">
+              <div class="avatar-presets" id="avatarPresetsWrap"></div>
+            </div>
             <div class="profile-inline-row">
               <input type="text" id="inputCustomAvatarUrl" placeholder="Hoặc dán URL ảnh bất kỳ...">
               <button type="button" class="btn-profile-save" onclick="updateProfileAvatar()">Lưu</button>
@@ -262,32 +267,52 @@
     </div>
   </div>
 
-  <!-- MODAL BẢNG XẾP HẠNG CÀY PHIM -->
-  <div class="auth-modal" id="leaderboardModal">
-    <div class="auth-card" style="max-width: 480px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 style="font-weight:800; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
-          <i class="fa-solid fa-trophy" style="color:#eab308;"></i> Bảng Xếp Hạng Cày Phim
-        </h3>
-        <button class="btn-tool" onclick="document.getElementById('leaderboardModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+  <!-- MODAL BẢNG XẾP HẠNG CÀY PHIM — CUỐNG VÉ BOUTIQUE -->
+  <div class="auth-modal boutique-sheet-modal" id="leaderboardModal" onclick="if(event.target === this) this.style.display='none'">
+    <div class="boutique-ticket-card" style="max-width: 460px;" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">BẢNG XẾP HẠNG · PHIM NHÀ</span>
+            <h3 class="boutique-title">Top Cày Phim</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('leaderboardModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
       </div>
-      <div id="leaderboardList" style="max-height:360px; overflow-y:auto;">
-        <p style="text-align:center; padding:20px; color:var(--text-muted);">Đang tải bảng xếp hạng...</p>
+      <div class="profile-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom is-flush">
+        <div id="leaderboardList" class="boutique-scroll-body">
+          <div class="boutique-empty-state">Đang tải bảng xếp hạng...</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DANH SÁCH AI ĐANG ONLINE -->
-  <div class="auth-modal" id="onlineUsersModal">
-    <div class="auth-card online-users-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0;">
-        <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
-          <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></span>
-          Người Dùng Đang Online (<span id="modalOnlineCount">0</span>)
-        </h3>
-        <button type="button" class="btn-tool" onclick="closeAdminPokePopover(); document.getElementById('onlineUsersModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+  <!-- MODAL DANH SÁCH AI ĐANG ONLINE — CUỐNG VÉ BOUTIQUE -->
+  <div class="auth-modal boutique-sheet-modal" id="onlineUsersModal" onclick="if(event.target === this) { closeAdminPokePopover(); this.style.display='none'; }">
+    <div class="boutique-ticket-card online-users-card" style="max-width: 460px;" role="dialog" aria-modal="true" aria-label="Người dùng đang online">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">ĐANG TRỰC RẠP</span>
+            <h3 class="boutique-title boutique-online-title">
+              <span class="boutique-live-dot" aria-hidden="true"></span>
+              Người Dùng Đang Online (<span id="modalOnlineCount">0</span>)
+            </h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="closeAdminPokePopover(); document.getElementById('onlineUsersModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
       </div>
-      <div id="onlineUsersListContent" class="online-users-scroll"></div>
+      <div class="profile-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom is-flush">
+        <div id="onlineUsersListContent" class="online-users-scroll boutique-scroll-body"></div>
+      </div>
     </div>
   </div>
 
@@ -786,36 +811,54 @@
     </div>
   </div>
 
-  <!-- MODAL 2: HÒM THƯ -->
-  <div class="auth-modal" id="inboxModal">
-    <div class="auth-card" style="max-width: 480px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.15rem;">
-          <i class="fa-solid fa-envelope" style="color:var(--primary);"></i> Hòm Thư Của Bạn
-        </h3>
-        <button class="btn-tool" onclick="document.getElementById('inboxModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+  <!-- MODAL 2: HÒM THƯ — CUỐNG VÉ BOUTIQUE -->
+  <div class="auth-modal boutique-sheet-modal" id="inboxModal" onclick="if(event.target === this) this.style.display='none'">
+    <div class="boutique-ticket-card" style="max-width: 480px;" role="dialog" aria-modal="true" aria-label="Hòm thư">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">HÒM THƯ · PHIM NHÀ</span>
+            <h3 class="boutique-title">Hòm Thư Của Bạn</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('inboxModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
       </div>
-      <div id="inboxListContent" style="max-height: 380px; overflow-y: auto; display: flex; flex-direction: column;">
-        <p style="text-align:center; padding:20px; color:var(--text-muted);">Đang tải hòm thư...</p>
+      <div class="profile-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom is-flush">
+        <div id="inboxListContent" class="boutique-scroll-body">
+          <div class="boutique-empty-state">Đang tải hòm thư...</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: HÒM THƯ ĐIỀU ƯỚC NOEL (CHỈ ADMIN) -->
-  <div class="auth-modal" id="santaWishesModal" style="z-index: 4350;">
-    <div class="auth-card online-users-card" style="max-width: 520px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-shrink: 0;">
-        <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
-          <i class="fa-solid fa-envelope-open-text" style="color:var(--accent);"></i> Hòm Thư Điều Ước Noel
-        </h3>
-        <button type="button" class="btn-tool" onclick="document.getElementById('santaWishesModal').style.display='none'" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+  <!-- MODAL 3: HÒM THƯ ĐIỀU ƯỚC NOEL (CHỈ ADMIN) — CUỐNG VÉ ADMIN -->
+  <div class="auth-modal boutique-sheet-modal" id="santaWishesModal" style="z-index: 4350;" onclick="if(event.target === this) this.style.display='none'">
+    <div class="boutique-ticket-card is-admin-ticket online-users-card" style="max-width: 520px;" role="dialog" aria-modal="true" aria-label="Hòm thư điều ước Noel">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker is-gold">HÒM THƯ NOEL · CHỦ RẠP</span>
+            <h3 class="boutique-title">Phiếu Điều Ước Noel</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('santaWishesModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="boutique-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="wishTabAll" role="tab" onclick="setSantaWishFilter('all')">Tất cả</button>
+          <button type="button" class="auth-tab" id="wishTabUnread" role="tab" onclick="setSantaWishFilter('unread')">Chưa đọc</button>
+        </div>
       </div>
-      <div class="auth-tabs" style="margin-bottom: 12px; flex-shrink: 0;" role="tablist">
-        <button type="button" class="auth-tab active" id="wishTabAll" role="tab" onclick="setSantaWishFilter('all')">Tất cả</button>
-        <button type="button" class="auth-tab" id="wishTabUnread" role="tab" onclick="setSantaWishFilter('unread')">Chưa đọc</button>
-      </div>
-      <div id="santaWishesListContent" class="online-users-scroll">
-        <p style="text-align:center; padding:20px; color:var(--text-muted);">Đang tải điều ước...</p>
+      <div class="profile-ticket-tear is-admin-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom is-admin-bottom">
+        <div id="santaWishesListContent" class="online-users-scroll boutique-scroll-body">
+          <div class="boutique-empty-state">Đang tải điều ước...</div>
+        </div>
       </div>
     </div>
   </div>
@@ -845,31 +888,57 @@
     </div>
   </div>
 
-  <!-- MODAL TỦ PHIM & ĐĂNG NHẬP -->
-  <div class="library-modal" id="libraryModal">
-    <div class="library-card">
-      <div class="lib-header">
-        <div class="lib-tabs">
-          <button class="lib-tab active" id="tabHistory" onclick="switchLibTab('history')">Lịch Sử</button>
-          <button class="lib-tab" id="tabFavorites" onclick="switchLibTab('favorites')">Yêu Thích</button>
+  <!-- MODAL TỦ PHIM & ĐĂNG NHẬP — CUỐNG VÉ BOUTIQUE -->
+  <div class="library-modal boutique-sheet-modal" id="libraryModal" onclick="if(event.target === this) this.style.display='none'">
+    <div class="library-card boutique-ticket-card" role="dialog" aria-modal="true" aria-label="Tủ phim">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">TỦ PHIM · PHIM NHÀ</span>
+            <h3 class="boutique-title">Kho Lưu Trữ Của Bạn</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('libraryModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
         </div>
-        <button class="btn-tool" onclick="document.getElementById('libraryModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+        <div class="lib-tabs boutique-tabs" role="tablist">
+          <button type="button" class="lib-tab active" id="tabHistory" role="tab" onclick="switchLibTab('history')">Lịch Sử</button>
+          <button type="button" class="lib-tab" id="tabFavorites" role="tab" onclick="switchLibTab('favorites')">Yêu Thích</button>
+        </div>
       </div>
-      <div class="lib-content" id="libContentGrid"></div>
+      <div class="profile-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom lib-bottom-wrap">
+        <div class="lib-content" id="libContentGrid"></div>
+      </div>
     </div>
   </div>
 
-  <div class="auth-modal" id="authModal">
-    <div class="auth-card">
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" id="authTabLogin" role="tab" onclick="setAuthMode('login')">Đăng nhập</button>
-        <button type="button" class="auth-tab" id="authTabRegister" role="tab" onclick="setAuthMode('register')">Đăng ký</button>
+  <div class="auth-modal boutique-sheet-modal" id="authModal" onclick="if(event.target === this) this.style.display='none'">
+    <div class="boutique-ticket-card auth-ticket-card" role="dialog" aria-modal="true" aria-label="Đăng nhập hoặc đăng ký">
+      <div class="boutique-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">VÉ THÀNH VIÊN · PHIM NHÀ</span>
+            <h3 class="boutique-title">Cấp Thẻ Rạp Phim</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('authModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="boutique-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="authTabLogin" role="tab" onclick="setAuthMode('login')">Đăng nhập</button>
+          <button type="button" class="auth-tab" id="authTabRegister" role="tab" onclick="setAuthMode('register')">Đăng ký</button>
+        </div>
       </div>
-      <div class="form-group"><input type="text" id="authUsername" placeholder="Tên tài khoản" autocomplete="username"></div>
-      <div class="form-group"><input type="password" id="authPassword" placeholder="Mật khẩu (>=6 ký tự)" autocomplete="current-password"></div>
-      <button type="button" class="btn-hero-play" id="authSubmitBtn" style="width: 100%; justify-content: center;" onclick="handleAuthSubmit()">ĐĂNG NHẬP</button>
-      <p id="authErrorMsg" style="color: #ef4444; font-size: 0.85rem; margin-top: 10px; display: none;"></p>
-      <button type="button" onclick="document.getElementById('authModal').style.display='none'" style="margin-top: 10px; background:none; border:none; color:var(--text-muted); cursor:pointer; width:100%;">Đóng</button>
+      <div class="profile-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
+      <div class="boutique-ticket-bottom">
+        <div class="form-group"><input type="text" id="authUsername" class="boutique-input" placeholder="Tên tài khoản" autocomplete="username"></div>
+        <div class="form-group"><input type="password" id="authPassword" class="boutique-input" placeholder="Mật khẩu (>= 6 ký tự)" autocomplete="current-password"></div>
+        <button type="button" class="btn-boutique-submit" id="authSubmitBtn" onclick="handleAuthSubmit()">ĐĂNG NHẬP</button>
+        <p id="authErrorMsg" class="boutique-error-msg" style="display: none;"></p>
+      </div>
     </div>
   </div>
 
@@ -966,7 +1035,7 @@
   <script src="js/config.js?v=3"></script>
   <script src="js/utils.js?v=3"></script>
   <script src="js/poke-fx.js?v=7"></script>
-  <script src="js/firebase-sync.js?v=13"></script>
+  <script src="js/firebase-sync.js?v=14"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>
