@@ -990,7 +990,10 @@
         }
 
         lastSyncedPresenceAvatar = null;
+        updateLocalUserProfileCache(currentUser.uid, { avatar: safeUrl });
         updateOnlinePresence(true);
+        updateCommentInputUI();
+        refreshOpenCommentLists();
         showToast("Đã cập nhật ảnh đại diện mới!");
       } catch (e) {
         showToast("Lỗi thay đổi avatar!", true);
@@ -1012,9 +1015,11 @@
         await currentUser.updateProfile({ displayName: newName });
         db.collection('users').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(() => {});
         db.collection('user_stats').doc(currentUser.uid).set({ name: newName }, { merge: true }).catch(() => {});
+        updateLocalUserProfileCache(currentUser.uid, { name: newName });
         updateOnlinePresence(false);
         document.getElementById('profileModalName').innerText = newName;
         renderAuthUI(currentUser);
+        refreshOpenCommentLists();
         showToast("Đã cập nhật biệt danh!");
       } catch (e) {
         showToast("Lỗi cập nhật tên!", true);
@@ -1064,6 +1069,7 @@
         const doc = await db.collection('user_stats').doc(currentUser.uid).get();
         if (doc.exists) {
           const data = doc.data();
+          updateLocalUserProfileCache(targetUid, { name: data.name, avatar: data.avatar });
           const totalMin = Math.round(data.watchMinutes || 0);
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
@@ -1218,6 +1224,7 @@
         const doc = await db.collection('user_stats').doc(targetUid).get();
         if (doc.exists) {
           const data = doc.data();
+          updateLocalUserProfileCache(targetUid, { name: data.name, avatar: data.avatar });
           const totalMin = Math.round(data.watchMinutes || 0);
           const hours = Math.floor(totalMin / 60);
           const mins = totalMin % 60;
@@ -1898,6 +1905,7 @@
         });
 
         window.currentOnlineList = activeUsers;
+        syncOnlinePresenceProfileMap(activeUsers);
         syncAdminOnlineState();
         const count = Math.max(activeUsers.length, 1);
         const countEl = document.getElementById('onlineCountText');
@@ -2787,9 +2795,268 @@
     }
 
     // ========================================================
+    // ĐỒNG BỘ HỒ SƠ LIVE (TÊN & AVATAR) THEO UID KHI RENDER
+    // ========================================================
+    const userProfileCache = new Map();
+    const userProfileInflight = new Set();
+    const onlinePresenceProfileMap = new Map();
+    const pendingHydrateCallbacks = new Set();
+    let profileHydrateDebounceTimer = null;
+    const PROFILE_HYDRATE_DEBOUNCE_MS = 60;
+
+    function scheduleProfileHydrateCallbacks(cb) {
+      if (typeof cb === 'function') pendingHydrateCallbacks.add(cb);
+      if (profileHydrateDebounceTimer) clearTimeout(profileHydrateDebounceTimer);
+      profileHydrateDebounceTimer = setTimeout(() => {
+        profileHydrateDebounceTimer = null;
+        const callbacks = Array.from(pendingHydrateCallbacks);
+        pendingHydrateCallbacks.clear();
+        callbacks.forEach(fn => {
+          try { fn(); } catch (e) {}
+        });
+      }, PROFILE_HYDRATE_DEBOUNCE_MS);
+    }
+
+    function updateLocalUserProfileCache(uid, partial = {}) {
+      if (!uid || typeof uid !== 'string') return;
+      const prev = userProfileCache.get(uid) || { name: '', avatar: '', exists: true };
+      const nextName = (typeof partial.name === 'string' && partial.name.trim()) ? partial.name.trim() : prev.name;
+      const nextAvatar = (typeof partial.avatar === 'string' && partial.avatar.trim())
+        ? sanitizeUrl(partial.avatar, prev.avatar || '')
+        : prev.avatar;
+      userProfileCache.set(uid, { name: nextName, avatar: nextAvatar, exists: true });
+    }
+
+    function syncOnlinePresenceProfileMap(activeUsers) {
+      let changed = false;
+      const nextUids = new Set();
+      (Array.isArray(activeUsers) ? activeUsers : []).forEach(u => {
+        if (!u || !u.uid) return;
+        const uid = String(u.uid);
+        const name = typeof u.name === 'string' ? u.name.trim() : '';
+        const avatar = u.avatar ? sanitizeUrl(u.avatar, '') : '';
+        nextUids.add(uid);
+        const prev = onlinePresenceProfileMap.get(uid);
+        if (!prev || prev.name !== name || prev.avatar !== avatar) {
+          onlinePresenceProfileMap.set(uid, { name, avatar });
+          changed = true;
+        }
+      });
+      onlinePresenceProfileMap.forEach((_, uid) => {
+        if (!nextUids.has(uid)) {
+          onlinePresenceProfileMap.delete(uid);
+        }
+      });
+      if (changed) {
+        scheduleProfileHydrateCallbacks(refreshOpenCommentLists);
+      }
+    }
+
+    function resolveLiveProfile(uid, fallbackName = 'Thành viên', fallbackAvatar = defaultAvatar) {
+      const uidStr = (typeof uid === 'string' && uid.trim()) ? uid.trim() : '';
+      let resolvedName = '';
+      let resolvedAvatar = '';
+
+      if (uidStr && isSignedInMember(currentUser) && uidStr === currentUser.uid) {
+        const myName = getMyName();
+        const myAvt = sanitizeUrl(getMyAvatar(), '');
+        if (myName && myName.trim()) resolvedName = myName.trim();
+        if (myAvt) resolvedAvatar = myAvt;
+      }
+
+      if (uidStr && (!resolvedName || !resolvedAvatar)) {
+        const liveOnline = onlinePresenceProfileMap.get(uidStr);
+        if (liveOnline) {
+          if (!resolvedName && liveOnline.name) resolvedName = liveOnline.name;
+          if (!resolvedAvatar && liveOnline.avatar) resolvedAvatar = liveOnline.avatar;
+        }
+      }
+
+      if (uidStr && (!resolvedName || !resolvedAvatar)) {
+        const cached = userProfileCache.get(uidStr);
+        if (cached) {
+          if (!resolvedName && cached.name) resolvedName = cached.name;
+          if (!resolvedAvatar && cached.avatar) resolvedAvatar = cached.avatar;
+        }
+      }
+
+      if (!resolvedName) {
+        resolvedName = (typeof fallbackName === 'string' && fallbackName.trim()) ? fallbackName.trim() : 'Thành viên';
+      }
+      if (!resolvedAvatar) {
+        resolvedAvatar = sanitizeUrl(fallbackAvatar, defaultAvatar);
+      } else {
+        resolvedAvatar = sanitizeUrl(resolvedAvatar, defaultAvatar);
+      }
+
+      return { name: resolvedName, avatar: resolvedAvatar };
+    }
+
+    function hydrateProfilesForUids(uids, onHydrated) {
+      if (!Array.isArray(uids) || uids.length === 0) return;
+      const selfUid = isSignedInMember(currentUser) ? currentUser.uid : '';
+      const uniqueUids = [];
+      const seen = new Set();
+
+      uids.forEach(rawUid => {
+        if (typeof rawUid !== 'string') return;
+        const uid = rawUid.trim();
+        if (!uid || uid.startsWith('guest_') || uid === selfUid) return;
+        if (seen.has(uid) || userProfileCache.has(uid) || userProfileInflight.has(uid)) return;
+        seen.add(uid);
+        uniqueUids.push(uid);
+      });
+
+      if (uniqueUids.length === 0) return;
+
+      uniqueUids.forEach(uid => {
+        userProfileInflight.add(uid);
+        db.collection('user_stats').doc(uid).get()
+          .then(snap => {
+            if (snap.exists) {
+              const data = snap.data() || {};
+              const cleanName = typeof data.name === 'string' ? data.name.trim() : '';
+              const cleanAvatar = data.avatar ? sanitizeUrl(data.avatar, '') : '';
+              userProfileCache.set(uid, { name: cleanName, avatar: cleanAvatar, exists: true });
+
+              if (isAdminUid(uid) && typeof data.adminTheme === 'string') {
+                const trimmedTheme = data.adminTheme.trim();
+                if (ADMIN_THEMES.some(t => t.id === trimmedTheme)) {
+                  setCachedAdminTheme(trimmedTheme, { persist: true, apply: true });
+                }
+              }
+
+              if (cleanName || cleanAvatar) {
+                scheduleProfileHydrateCallbacks(onHydrated);
+              }
+            } else {
+              userProfileCache.set(uid, { name: '', avatar: '', exists: false });
+            }
+          })
+          .catch(() => {
+            userProfileCache.set(uid, { name: '', avatar: '', exists: false, error: true });
+          })
+          .finally(() => {
+            userProfileInflight.delete(uid);
+          });
+      });
+    }
+
+    // ========================================================
     // BÌNH LUẬN CỘNG ĐỒNG REALTIME
     // ========================================================
     let isCommunityCommentsDelegationBound = false;
+    let latestCommunityCommentsData = [];
+    let hasLoadedCommunityComments = false;
+    let latestMovieCommentsData = [];
+    let latestMovieCommentsSlug = '';
+    let hasLoadedMovieComments = false;
+
+    function refreshOpenCommentLists() {
+      if (hasLoadedCommunityComments) renderCommunityCommentsSection();
+      if (hasLoadedMovieComments) renderMovieCommentsList();
+    }
+
+    function renderCommunityCommentsSection() {
+      const topRow = document.getElementById('topCommentsRow');
+      const recentWrap = document.getElementById('recentCommunityComments');
+      const allComments = latestCommunityCommentsData;
+
+      if (!allComments || allComments.length === 0) {
+        if (topRow) {
+          topRow.classList.remove('is-count-4');
+          topRow.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 22px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border);">
+              <i class="fa-regular fa-comment-dots" style="font-size: 1.5rem; margin-bottom: 8px; display: block; color: var(--primary);"></i>
+              Chưa có bình luận nào! Hãy vào xem phim và để lại bình luận đầu tiên nhé.
+            </div>`;
+        }
+        if (recentWrap) recentWrap.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); padding:8px;">Chưa có bình luận mới.</p>`;
+        return;
+      }
+
+      const topLiked = [...allComments].sort((a, b) => {
+        const diffLikes = (b.likes || []).length - (a.likes || []).length;
+        if (diffLikes !== 0) return diffLikes;
+        const diffTime = (b.timestamp || 0) - (a.timestamp || 0);
+        if (diffTime !== 0) return diffTime;
+        return b.id.localeCompare(a.id);
+      }).slice(0, 4);
+
+      const latest = allComments.slice(0, 5);
+      const adminOnlineNow = isAdminCurrentlyOnline();
+
+      if (topRow) {
+        topRow.classList.toggle('is-count-4', topLiked.length === 4);
+        topRow.innerHTML = topLiked.map(c => {
+          const liveProfile = resolveLiveProfile(c.uid, c.name, c.avatar);
+          const safeName = escapeHtml(liveProfile.name);
+          const safeAvatar = liveProfile.avatar;
+          const likeCount = (c.likes || []).length;
+          const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
+          const safeSlug = escapeHtml(c.movieSlug || '');
+          const isAdminCmt = isAdminUid(c.uid);
+          const adminCls = isAdminCmt ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+          const adminThemeAttr = isAdminCmt ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
+          const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${safeName}">`;
+          const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-comm') : avatarImg;
+          const movieBadge = c.movieName
+            ? `<div style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
+            : '';
+
+          return `
+            <div class="top-cmt-card${adminCls}"${adminThemeAttr} data-slug="${safeSlug}" title="Bấm để xem phim này">
+              ${avatarHtml}
+              <div class="top-cmt-body">
+                ${movieBadge}
+                <div class="top-cmt-user"><span class="top-cmt-user-name">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}</div>
+                <div class="top-cmt-text">${escapeHtml(c.content || '')}</div>
+                <div class="top-cmt-footer">
+                  <span>${timeAgo}</span>
+                  <span class="top-cmt-likes">${SVG_THUMB_ICON} ${likeCount}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (recentWrap) {
+        recentWrap.innerHTML = latest.map(c => {
+          const liveProfile = resolveLiveProfile(c.uid, c.name, c.avatar);
+          const safeName = escapeHtml(liveProfile.name);
+          const safeAvatar = liveProfile.avatar;
+          const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
+          const safeSlug = escapeHtml(c.movieSlug || '');
+          const isAdminCmt = isAdminUid(c.uid);
+          const adminCls = isAdminCmt ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+          const adminThemeAttr = isAdminCmt ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
+          const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="recent-cmt-avatar" alt="${safeName}">`;
+          const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-xs') : avatarImg;
+
+          return `
+            <div class="comm-list-item${adminCls}"${adminThemeAttr} data-slug="${safeSlug}" style="gap:10px;" title="Bấm để xem phim">
+              ${avatarHtml}
+              <div style="min-width:0;flex:1;">
+                <div class="recent-cmt-head">
+                  <span class="recent-cmt-name">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}
+                  <span class="recent-cmt-time">• ${timeAgo}</span>
+                </div>
+                <div style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  ${escapeHtml(c.content || '')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const displayedUids = [
+        ...topLiked.map(c => c.uid),
+        ...latest.map(c => c.uid)
+      ];
+      hydrateProfilesForUids(displayedUids, renderCommunityCommentsSection);
+    }
 
     function loadRealCommunityComments() {
       const topRow = document.getElementById('topCommentsRow');
@@ -2812,87 +3079,13 @@
         .orderBy('timestamp', 'desc')
         .limit(20)
         .onSnapshot(snap => {
-          if (snap.empty) {
-            if (topRow) topRow.innerHTML = `
-              <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 22px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px dashed var(--border);">
-                <i class="fa-regular fa-comment-dots" style="font-size: 1.5rem; margin-bottom: 8px; display: block; color: var(--primary);"></i>
-                Chưa có bình luận nào! Hãy vào xem phim và để lại bình luận đầu tiên nhé.
-              </div>`;
-            if (recentWrap) recentWrap.innerHTML = `<p style="font-size:0.8rem; color:var(--text-muted); padding:8px;">Chưa có bình luận mới.</p>`;
-            return;
-          }
-
-          let allComments = [];
+          const allComments = [];
           snap.forEach(doc => {
             allComments.push({ id: doc.id, ...doc.data() });
           });
-
-          const topLiked = [...allComments].sort((a, b) => {
-            const diffLikes = (b.likes || []).length - (a.likes || []).length;
-            if (diffLikes !== 0) return diffLikes;
-            const diffTime = (b.timestamp || 0) - (a.timestamp || 0);
-            if (diffTime !== 0) return diffTime;
-            return b.id.localeCompare(a.id);
-          }).slice(0, 4);
-
-          const adminOnlineNow = isAdminCurrentlyOnline();
-
-          if (topRow) {
-            topRow.innerHTML = topLiked.map(c => {
-              const likeCount = (c.likes || []).length;
-              const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
-              const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
-              const safeSlug = escapeHtml(c.movieSlug || '');
-              const isAdminCmt = isAdminUid(c.uid);
-              const adminCls = isAdminCmt ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
-              const adminThemeAttr = isAdminCmt ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
-              const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${escapeHtml(c.name || 'Thành viên')}">`;
-              const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-comm') : avatarImg;
-              const movieBadge = c.movieName
-                ? `<div style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
-                : '';
-
-              return `
-                <div class="top-cmt-card${adminCls}"${adminThemeAttr} data-slug="${safeSlug}" title="Bấm để xem phim này">
-                  ${avatarHtml}
-                  <div class="top-cmt-body">
-                    ${movieBadge}
-                    <div class="top-cmt-user" style="display:flex;align-items:center;gap:5px;"><span>${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}</div>
-                    <div class="top-cmt-text">${escapeHtml(c.content || '')}</div>
-                    <div class="top-cmt-footer">
-                      <span>${timeAgo}</span>
-                      <span class="top-cmt-likes">${SVG_THUMB_ICON} ${likeCount}</span>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('');
-          }
-
-          const latest = allComments.slice(0, 5);
-          if (recentWrap) {
-            recentWrap.innerHTML = latest.map(c => {
-              const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
-              const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
-              const safeSlug = escapeHtml(c.movieSlug || '');
-
-              return `
-                <div class="comm-list-item" data-slug="${safeSlug}" style="gap:10px;" title="Bấm để xem phim">
-                  <img src="${escapeHtml(safeAvatar)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="${escapeHtml(c.name || 'Thành viên')}">
-                  <div style="min-width:0;flex:1;">
-                    <div style="font-weight:700;font-size:0.8rem;display:flex;align-items:center;gap:5px;min-width:0;">
-                      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}
-                      <span style="font-size:0.68rem;color:var(--text-muted);font-weight:normal;flex-shrink:0;">• ${timeAgo}</span>
-                    </div>
-                    <div style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                      ${escapeHtml(c.content || '')}
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('');
-          }
-
+          latestCommunityCommentsData = allComments;
+          hasLoadedCommunityComments = true;
+          renderCommunityCommentsSection();
         }, err => {
           console.warn("Lỗi realtime comments:", err);
         });
@@ -2902,6 +3095,95 @@
     // BÌNH LUẬN & ĐÁNH GIÁ (LIKE / DISLIKE / PHẢN HỒI)
     // ========================================================
     let isCommentListDelegationBound = false;
+
+    function renderMovieCommentsList() {
+      const list = document.getElementById('commentList');
+      if (!list) return;
+      const comments = latestMovieCommentsData;
+      const countEl = document.getElementById('commentCount');
+      if (countEl) countEl.innerText = comments.length;
+
+      if (!comments || comments.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Chưa có bình luận nào!</p>';
+        return;
+      }
+
+      const safeSlug = escapeHtml(latestMovieCommentsSlug || '');
+      const memberUid = isSignedInMember() ? currentUser.uid : null;
+      const adminOnlineNow = isAdminCurrentlyOnline();
+      const uidsToHydrate = [];
+      let html = '';
+
+      comments.forEach(c => {
+        const cId = c.id;
+        const safeCid = escapeHtml(cId);
+        const safeUid = escapeHtml(c.uid || '');
+        const liveProfile = resolveLiveProfile(c.uid, c.name, c.avatar);
+        const safeName = escapeHtml(liveProfile.name);
+        const safeAvatar = liveProfile.avatar;
+        if (c.uid) uidsToHydrate.push(c.uid);
+
+        const timeStr = escapeHtml(new Date(c.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }));
+        const isLiked = Boolean(memberUid && (c.likes || []).includes(memberUid));
+        const isDisliked = Boolean(memberUid && (c.dislikes || []).includes(memberUid));
+        const safeContent = escapeHtml(c.content || '');
+        const cIsAdmin = isAdminUid(c.uid);
+        const cAdminCls = cIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+        const cAdminThemeAttr = cIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
+        const cAvatarImg = `<img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">`;
+        const cAvatarHtml = cIsAdmin ? renderAdminAvatarWrapHtml(cAvatarImg) : cAvatarImg;
+
+        let repliesHtml = '';
+        if (Array.isArray(c.replies) && c.replies.length > 0) {
+          repliesHtml = c.replies.map(r => {
+            const rUid = escapeHtml(r.uid || '');
+            const rLiveProfile = resolveLiveProfile(r.uid, r.name, r.avatar);
+            const rName = escapeHtml(rLiveProfile.name);
+            const rAvatar = rLiveProfile.avatar;
+            if (r.uid) uidsToHydrate.push(r.uid);
+
+            const rTime = escapeHtml(new Date(r.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+            const rIsAdmin = isAdminUid(r.uid);
+            const rAdminCls = rIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+            const rAdminThemeAttr = rIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
+            const rAvatarImg = `<img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">`;
+            const rAvatarHtml = rIsAdmin ? renderAdminAvatarWrapHtml(rAvatarImg, 'is-sm') : rAvatarImg;
+            return `
+              <div class="comment-item${rAdminCls}"${rAdminThemeAttr} style="margin-top:12px;">
+                ${rAvatarHtml}
+                <div class="comment-content-box" style="padding:10px;">
+                  <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span>${renderIdentityBadgeHtml(r.uid, false)}</span><span class="c-time">${rTime}</span></div>
+                  <div class="c-text" style="font-size:0.88rem; margin-bottom:0;">${escapeHtml(r.content || '')}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        html += `
+          <div class="comment-item${cAdminCls}"${cAdminThemeAttr}>
+            ${cAvatarHtml}
+            <div class="comment-content-box">
+              <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}</span><span class="c-time">${timeStr}</span></div>
+              <div class="c-text">${safeContent}</div>
+              <div class="c-actions">
+                <button type="button" class="btn-action ${isLiked ? 'liked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="like"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${(c.likes || []).length || ''}</button>
+                <button type="button" class="btn-action ${isDisliked ? 'disliked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="dislike"><i class="${isDisliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down"></i> ${(c.dislikes || []).length || ''}</button>
+                <button type="button" class="btn-action" data-action="toggle-reply" data-cid="${safeCid}"><i class="fa-solid fa-reply"></i> Phản hồi</button>
+              </div>
+              ${repliesHtml}
+              <div id="replyBox-${safeCid}" style="display:none; margin-top:12px; gap:8px;" class="comment-input-wrap">
+                <textarea id="txtReply-${safeCid}" placeholder="Viết phản hồi..." style="flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; resize:none; min-height:40px; font-family:inherit;"></textarea>
+                <button type="button" class="btn-send-cmt" style="padding:8px 12px; height:fit-content;" data-action="submit-reply" data-slug="${safeSlug}" data-cid="${safeCid}"><i class="fa-solid fa-paper-plane"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      list.innerHTML = html;
+      hydrateProfilesForUids(uidsToHydrate, renderMovieCommentsList);
+    }
 
     function loadComments(slug) {
       if (unsubscribeComments) unsubscribeComments();
@@ -2926,82 +3208,20 @@
         });
       }
 
+      latestMovieCommentsSlug = slug || '';
+      latestMovieCommentsData = [];
+      hasLoadedMovieComments = false;
       list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Đang tải...</p>';
-      const safeSlug = escapeHtml(slug || '');
 
       unsubscribeComments = db.collection('movie_comments').doc(slug).collection('comments').orderBy('timestamp', 'desc')
         .onSnapshot(snapshot => {
-          document.getElementById('commentCount').innerText = snapshot.size;
-          if (snapshot.empty) {
-            list.innerHTML = '<p style="color:var(--text-muted); text-align:center;">Chưa có bình luận nào!</p>';
-            return;
-          }
-          let html = '';
-          const memberUid = isSignedInMember() ? currentUser.uid : null;
-          const adminOnlineNow = isAdminCurrentlyOnline();
-
+          const items = [];
           snapshot.forEach(doc => {
-            const c = doc.data();
-            const cId = doc.id;
-            const safeCid = escapeHtml(cId);
-            const safeUid = escapeHtml(c.uid || '');
-            const safeName = escapeHtml(c.name || 'Thành viên');
-            const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
-            const timeStr = escapeHtml(new Date(c.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }));
-            const isLiked = Boolean(memberUid && (c.likes || []).includes(memberUid));
-            const isDisliked = Boolean(memberUid && (c.dislikes || []).includes(memberUid));
-            const safeContent = escapeHtml(c.content || '');
-            const cIsAdmin = isAdminUid(c.uid);
-            const cAdminCls = cIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
-            const cAdminThemeAttr = cIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
-            const cAvatarImg = `<img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">`;
-            const cAvatarHtml = cIsAdmin ? renderAdminAvatarWrapHtml(cAvatarImg) : cAvatarImg;
-
-            let repliesHtml = '';
-            if (Array.isArray(c.replies) && c.replies.length > 0) {
-              repliesHtml = c.replies.map(r => {
-                const rUid = escapeHtml(r.uid || '');
-                const rName = escapeHtml(r.name || 'Thành viên');
-                const rAvatar = sanitizeUrl(r.avatar, defaultAvatar);
-                const rTime = escapeHtml(new Date(r.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
-                const rIsAdmin = isAdminUid(r.uid);
-                const rAdminCls = rIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
-                const rAdminThemeAttr = rIsAdmin ? ` data-admin-theme="${escapeHtml(currentAdminTheme)}"` : '';
-                const rAvatarImg = `<img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">`;
-                const rAvatarHtml = rIsAdmin ? renderAdminAvatarWrapHtml(rAvatarImg, 'is-sm') : rAvatarImg;
-                return `
-                  <div class="comment-item${rAdminCls}"${rAdminThemeAttr} style="margin-top:12px;">
-                    ${rAvatarHtml}
-                    <div class="comment-content-box" style="padding:10px;">
-                      <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span>${renderIdentityBadgeHtml(r.uid, false)}</span><span class="c-time">${rTime}</span></div>
-                      <div class="c-text" style="font-size:0.88rem; margin-bottom:0;">${escapeHtml(r.content || '')}</div>
-                    </div>
-                  </div>
-                `;
-              }).join('');
-            }
-
-            html += `
-              <div class="comment-item${cAdminCls}"${cAdminThemeAttr}>
-                ${cAvatarHtml}
-                <div class="comment-content-box">
-                  <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}</span><span class="c-time">${timeStr}</span></div>
-                  <div class="c-text">${safeContent}</div>
-                  <div class="c-actions">
-                    <button type="button" class="btn-action ${isLiked ? 'liked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="like"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${(c.likes || []).length || ''}</button>
-                    <button type="button" class="btn-action ${isDisliked ? 'disliked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="dislike"><i class="${isDisliked ? 'fa-solid' : 'fa-regular'} fa-thumbs-down"></i> ${(c.dislikes || []).length || ''}</button>
-                    <button type="button" class="btn-action" data-action="toggle-reply" data-cid="${safeCid}"><i class="fa-solid fa-reply"></i> Phản hồi</button>
-                  </div>
-                  ${repliesHtml}
-                  <div id="replyBox-${safeCid}" style="display:none; margin-top:12px; gap:8px;" class="comment-input-wrap">
-                    <textarea id="txtReply-${safeCid}" placeholder="Viết phản hồi..." style="flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; color:#fff; outline:none; resize:none; min-height:40px; font-family:inherit;"></textarea>
-                    <button type="button" class="btn-send-cmt" style="padding:8px 12px; height:fit-content;" data-action="submit-reply" data-slug="${safeSlug}" data-cid="${safeCid}"><i class="fa-solid fa-paper-plane"></i></button>
-                  </div>
-                </div>
-              </div>
-            `;
+            items.push({ id: doc.id, ...doc.data() });
           });
-          list.innerHTML = html;
+          latestMovieCommentsData = items;
+          hasLoadedMovieComments = true;
+          renderMovieCommentsList();
         });
       updateCommentInputUI();
     }
