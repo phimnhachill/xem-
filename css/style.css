@@ -1196,6 +1196,13 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   100% { opacity: 0.9; transform: translate3d(8px, 4px, 0) scale(1.25); filter: brightness(2.2); }
 }
 
+/* 2 tầng Canvas 2D cho dải nước cuộn 3D & chữ uốn cong sau/trước thân Ngọc Hoàng */
+.jade-ribbon-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.jade-ribbon-back { z-index: 2; }
+.jade-ribbon-front { z-index: 4; }
+
 /* Layer chữ bay 3D trước/sau thân Ngọc Hoàng — CHỮ TRẦN (bare luminous calligraphy, không pill/hộp) */
 .jade-orbit-back, .jade-orbit-front {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;

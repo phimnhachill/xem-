@@ -1616,10 +1616,11 @@
 
         const { ctx } = createCanvasLayer(overlay, session);
 
-        // Layer chữ bay 3D PHÍA SAU thân Ngọc Hoàng
-        const orbitBackLayer = document.createElement('div');
-        orbitBackLayer.className = 'jade-orbit-back';
-        overlay.appendChild(orbitBackLayer);
+        // 2 tầng Canvas 2D riêng cho dải nước & chữ uốn cong 3D: sau lưng (z=2) & trước mặt (z=4)
+        const ribbonBackCanvas = document.createElement('canvas');
+        ribbonBackCanvas.className = 'jade-ribbon-canvas jade-ribbon-back';
+        overlay.appendChild(ribbonBackCanvas);
+        const ctxBack = ribbonBackCanvas.getContext('2d');
 
         // Bán thân Ngọc Hoàng Mèo Cam Đại Đế + 2 lớp ảnh chiếu (afterimage) khi nổ + Hạo Bàn 3D
         const emperorStage = document.createElement('div');
@@ -1669,10 +1670,39 @@
         emperorStage.appendChild(haoBan);
         overlay.appendChild(emperorStage);
 
-        // Layer chữ bay 3D PHÍA TRƯỚC thân Ngọc Hoàng
+        const ribbonFrontCanvas = document.createElement('canvas');
+        ribbonFrontCanvas.className = 'jade-ribbon-canvas jade-ribbon-front';
+        overlay.appendChild(ribbonFrontCanvas);
+        const ctxFront = ribbonFrontCanvas.getContext('2d');
+
+        // Layer front DOM cho Pháp Ấn Chữ Dọc Đối Xứng
         const orbitFrontLayer = document.createElement('div');
         orbitFrontLayer.className = 'jade-orbit-front';
         overlay.appendChild(orbitFrontLayer);
+
+        // Đồng bộ kích thước 2 canvas dải nước với DPR <= 2 (Safari iPhone 11)
+        const baseResize = session.onResize;
+        function syncRibbonCanvases() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          [ribbonBackCanvas, ribbonFrontCanvas].forEach((c, idx) => {
+            c.width = Math.max(1, Math.floor(w * dpr));
+            c.height = Math.max(1, Math.floor(h * dpr));
+            c.style.width = w + 'px';
+            c.style.height = h + 'px';
+            const c2d = idx === 0 ? ctxBack : ctxFront;
+            c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+          });
+        }
+        syncRibbonCanvases();
+        if (baseResize) window.removeEventListener('resize', baseResize);
+        const combinedResize = () => {
+          if (baseResize) baseResize();
+          syncRibbonCanvases();
+        };
+        session.onResize = combinedResize;
+        window.addEventListener('resize', combinedResize);
 
         // Phụ đề Thiên Đạo Pháp Ngôn (gán bằng textContent)
         const subtitleEl = document.createElement('div');
@@ -1729,34 +1759,258 @@
         let hitstopUntil = 0;
         let daoLevel = 0;
         let lightningTimer = 0;
+        let convergeStartTs = 0;
         const particles = [];
         const rings = [{ x: session.w / 2, y: session.h * 0.48, r: 16, maxR: Math.max(session.w, session.h) * 0.65, alpha: 0.9, color: '#ffd166', lw: 5 }];
         let shards = [];
-        const orbitNodes = [];
-        const glyphSparks = [];
 
-        // Tầng 1: 3 vòng quỹ đạo elip nghiêng khác góc hẳn nhau (-22°, +16°, -5°)
-        const ORBIT_BANDS = [
-          { yRatio: 0.25, rxDesktop: 0.30, ry: 48, tiltRad: -22 * Math.PI / 180, speed: 0.0145 },
-          { yRatio: 0.46, rxDesktop: 0.36, ry: 62, tiltRad: 16 * Math.PI / 180, speed: -0.0175 },
-          { yRatio: 0.64, rxDesktop: 0.38, ry: 44, tiltRad: -5 * Math.PI / 180, speed: 0.0155 }
+        // Tách cụm chữ tiếng Việt có dấu an toàn bằng Intl.Segmenter
+        function splitVietnameseGraphemes(str) {
+          if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+            try {
+              const seg = new Intl.Segmenter('vi', { granularity: 'grapheme' });
+              return Array.from(seg.segment(str), s => s.segment);
+            } catch (e) {}
+          }
+          return Array.from(str);
+        }
+
+        // 3 dải nước cuộn 3D nghiêng đan chéo hài hòa quanh thân Ngọc Hoàng
+        const LIQUID_BANDS = [
+          { yRatio: 0.30, rxFactor: 0.94, ryRatio: 0.36, tiltRad: -18 * Math.PI / 180, waveAmpMobile: 9, waveAmpDesk: 13, waveFreq: 2, waveSpeed: 2.3, flowSpeed: 0.82, headTheta: 2.35, active: false, chars: [], appearProg: 0 },
+          { yRatio: 0.47, rxFactor: 1.0, ryRatio: 0.40, tiltRad: 14 * Math.PI / 180, waveAmpMobile: 11, waveAmpDesk: 15, waveFreq: 2, waveSpeed: 2.6, flowSpeed: 0.95, headTheta: 2.55, active: false, chars: [], appearProg: 0 },
+          { yRatio: 0.63, rxFactor: 0.96, ryRatio: 0.34, tiltRad: -7 * Math.PI / 180, waveAmpMobile: 8, waveAmpDesk: 12, waveFreq: 3, waveSpeed: 2.1, flowSpeed: 0.78, headTheta: 2.25, active: false, chars: [], appearProg: 0 }
         ];
 
-        // Dấu ấn mảnh trôi kèm trên quỹ đạo Canvas (✦, ·, —)
-        const DECOR_GLYPHS = ['✦', '·', '—', '✦', '·', '—'];
-        for (let g = 0; g < 6; g++) {
-          glyphSparks.push({
-            bandIdx: g % ORBIT_BANDS.length,
-            angle: (g / 6) * Math.PI * 2 + 0.5,
-            glyph: DECOR_GLYPHS[g]
+        const RIBBON_FONT_FAMILY = '"Palatino Linotype", "Book Antiqua", "Times New Roman", Georgia, serif';
+
+        function setRibbonText(bandIdx, tokens) {
+          const band = LIQUID_BANDS[bandIdx % LIQUID_BANDS.length];
+          if (!band) return;
+          const textStr = tokens.join('  ✦  ') + '  ✦  ';
+          const graphemes = splitVietnameseGraphemes(textStr);
+          const isMobile = session.w <= 520;
+          const fontSize = isMobile ? 16 : 21;
+          ctxFront.save();
+          ctxFront.font = `900 ${fontSize}px ${RIBBON_FONT_FAMILY}`;
+          const chars = graphemes.map(ch => ({
+            ch: ch,
+            w: Math.max(5.5, ctxFront.measureText(ch).width)
+          }));
+          ctxFront.restore();
+
+          band.chars = chars;
+          band.fontSize = fontSize;
+          band.active = true;
+          band.appearProg = 0;
+          band.headTheta = 2.65;
+        }
+
+        function evalRibbonPoint(band, theta, timeSec, w, h, collapseProg) {
+          const isMobile = w <= 520;
+          const baseRx = isMobile ? Math.min(w * 0.42, 175) : Math.min(w * 0.34, 340);
+          const shrink = 1 - collapseProg * 0.94;
+          const rx = baseRx * band.rxFactor * shrink;
+          const ry = rx * band.ryRatio;
+          const waveAmp = (isMobile ? band.waveAmpMobile : band.waveAmpDesk) * shrink;
+
+          const cosT = Math.cos(band.tiltRad);
+          const sinT = Math.sin(band.tiltRad);
+          const cx = w / 2;
+          const cy = h * band.yRatio + (h * 0.48 - h * band.yRatio) * collapseProg;
+
+          const xBase = rx * Math.cos(theta);
+          const z = Math.sin(theta); // z >= 0: TRƯỚC nhân vật, z < 0: SAU lưng
+          const wave = waveAmp * Math.sin(band.waveFreq * theta - timeSec * band.waveSpeed);
+          const yBase = ry * z + wave;
+
+          return {
+            x: cx + xBase * cosT - yBase * sinT,
+            y: cy + xBase * sinT + yBase * cosT,
+            z: z,
+            rx: rx
+          };
+        }
+
+        function drawLiquidRibbonLayer(targetCtx, band, isFrontLayer, timeSec, w, h, collapseProg, jitterPx) {
+          const samples = 88;
+          const step = (Math.PI * 2) / samples;
+          const alphaBoost = band.appearProg * (1 - collapseProg * 0.65);
+          if (alphaBoost <= 0.02) return;
+
+          // Thu thập các đoạn liền mạch thuộc mặt trước (z >= 0) hoặc mặt sau (z < 0)
+          const segments = [];
+          let currentSeg = [];
+          for (let i = 0; i <= samples; i++) {
+            const th = i * step;
+            const pt = evalRibbonPoint(band, th, timeSec, w, h, collapseProg);
+            const belongs = isFrontLayer ? (pt.z >= 0) : (pt.z < 0);
+            if (belongs) {
+              currentSeg.push({
+                x: pt.x + (jitterPx ? (Math.random() - 0.5) * jitterPx : 0),
+                y: pt.y + (jitterPx ? (Math.random() - 0.5) * jitterPx : 0),
+                z: pt.z,
+                th: th
+              });
+            } else if (currentSeg.length > 1) {
+              segments.push(currentSeg);
+              currentSeg = [];
+            } else {
+              currentSeg = [];
+            }
+          }
+          if (currentSeg.length > 1) segments.push(currentSeg);
+
+          const isMobile = w <= 520;
+          const baseWidth = isMobile ? 20 : 28;
+          const layerAlphaScale = isFrontLayer ? 1 : 0.42;
+
+          targetCtx.save();
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+
+          segments.forEach(seg => {
+            if (seg.length < 2) return;
+
+            // Vẽ 3 lớp stroke bán trong suốt không dùng shadowBlur
+            const passes = [
+              { widthMult: 1.55, color: `rgba(255, 200, 90, ${(0.14 * alphaBoost * layerAlphaScale).toFixed(3)})` },
+              { widthMult: 0.92, color: `rgba(255, 224, 140, ${(0.30 * alphaBoost * layerAlphaScale).toFixed(3)})` }
+            ];
+
+            passes.forEach(pass => {
+              for (let j = 1; j < seg.length; j++) {
+                const p0 = seg[j - 1];
+                const p1 = seg[j];
+                const midZ = Math.abs((p0.z + p1.z) * 0.5);
+                const taper = 0.25 + 0.75 * Math.pow(midZ, 0.6);
+                targetCtx.strokeStyle = pass.color;
+                targetCtx.lineWidth = Math.max(1.2, baseWidth * pass.widthMult * taper);
+                targetCtx.beginPath();
+                targetCtx.moveTo(p0.x, p0.y);
+                targetCtx.lineTo(p1.x, p1.y);
+                targetCtx.stroke();
+              }
+            });
+
+            // 2 sợi gợn nước sáng mảnh lệch pha sóng chạy dọc thân ribbon
+            [
+              { offsetAmp: 4.2, phaseShift: 0.0, lw: 1.5, color: `rgba(255, 248, 220, ${(0.72 * alphaBoost * layerAlphaScale).toFixed(3)})` },
+              { offsetAmp: -3.6, phaseShift: 1.7, lw: 1.1, color: `rgba(255, 209, 102, ${(0.48 * alphaBoost * layerAlphaScale).toFixed(3)})` }
+            ].forEach(strand => {
+              targetCtx.strokeStyle = strand.color;
+              targetCtx.lineWidth = strand.lw;
+              targetCtx.beginPath();
+              for (let j = 0; j < seg.length; j++) {
+                const p = seg[j];
+                const ripple = strand.offsetAmp * Math.sin(p.th * 4 - timeSec * 4.2 + strand.phaseShift) * Math.abs(p.z);
+                if (j === 0) targetCtx.moveTo(p.x, p.y + ripple);
+                else targetCtx.lineTo(p.x, p.y + ripple);
+              }
+              targetCtx.stroke();
+            });
           });
+
+          targetCtx.restore();
         }
 
-        function isStrongKeyword(txt) {
-          return JADE_DAO_KEYWORDS.some(kw => txt.toLowerCase().includes(kw.toLowerCase()));
+        function drawCurvedRibbonText(targetCtx, band, isFrontLayer, timeSec, w, h, collapseProg, jitterPx, isBurning) {
+          if (!band.active || !band.chars || band.chars.length === 0) return;
+          const alphaBoost = band.appearProg * (1 - collapseProg * 0.72);
+          if (alphaBoost <= 0.02) return;
+
+          const isMobile = w <= 520;
+          const fontSize = band.fontSize || (isMobile ? 16 : 21);
+          const extraGap = isMobile ? 2.6 : 3.4;
+          const eps = 0.015;
+
+          targetCtx.save();
+          targetCtx.font = `900 ${fontSize}px ${RIBBON_FONT_FAMILY}`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+
+          const basePt = evalRibbonPoint(band, Math.PI / 2, timeSec, w, h, collapseProg);
+          const effRx = Math.max(70, basePt.rx);
+
+          let accTheta = 0;
+          for (let i = 0; i < band.chars.length; i++) {
+            const item = band.chars[i];
+            const charStep = (item.w + extraGap) / effRx;
+            const theta = band.headTheta - (accTheta + charStep * 0.5);
+            accTheta += charStep;
+            if (accTheta > Math.PI * 1.92) break;
+
+            const pt = evalRibbonPoint(band, theta, timeSec, w, h, collapseProg);
+            const belongs = isFrontLayer ? (pt.z >= 0) : (pt.z < 0);
+            if (!belongs || item.ch === ' ') continue;
+
+            // Fade êm tại điểm ngoặt |z| < 0.14 để chuyển cảnh mượt giữa trước & sau
+            const absZ = Math.abs(pt.z);
+            const edgeFade = absZ < 0.14 ? Math.max(0, absZ / 0.14) : 1;
+            if (edgeFade <= 0.03) continue;
+
+            // Tính góc tiếp tuyến bám đúng độ cong sóng nước
+            const p1 = evalRibbonPoint(band, theta + eps, timeSec, w, h, collapseProg);
+            const p2 = evalRibbonPoint(band, theta - eps, timeSec, w, h, collapseProg);
+            let tangentAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            if (!isFrontLayer) {
+              // Mặt sau lật chiều tiếp tuyến để chữ không bị chổng ngược
+              tangentAngle = Math.atan2(p1.y - p2.y, p1.x - p2.x);
+            }
+
+            // Bóp phối cảnh ngang quanh khúc cua (ép mỏng khi dạt sang 2 mép trái-phải)
+            const foreshorten = 0.22 + 0.78 * Math.pow(Math.max(0, absZ), 0.55);
+            const depthScale = isFrontLayer
+              ? (0.95 + absZ * 0.19) * (1 - collapseProg * 0.5)
+              : (0.68 + absZ * 0.14) * (1 - collapseProg * 0.5);
+
+            const charAlpha = (isFrontLayer ? (0.78 + absZ * 0.22) : (0.20 + absZ * 0.18)) * edgeFade * alphaBoost;
+            const drawX = pt.x + (jitterPx ? (Math.random() - 0.5) * jitterPx : 0);
+            const drawY = pt.y + (jitterPx ? (Math.random() - 0.5) * jitterPx : 0);
+
+            targetCtx.save();
+            targetCtx.globalAlpha = Math.max(0, Math.min(1, charAlpha));
+            targetCtx.translate(drawX, drawY);
+            targetCtx.rotate(tangentAngle);
+            targetCtx.scale(foreshorten * depthScale, depthScale);
+
+            // Không dùng shadowBlur: nét chữ sắc gọn + viền sáng mỏng
+            if (isBurning) {
+              targetCtx.lineWidth = 2.6;
+              targetCtx.strokeStyle = 'rgba(229, 72, 77, 0.85)';
+              targetCtx.strokeText(item.ch, 0, 0);
+              targetCtx.fillStyle = '#ffffff';
+              targetCtx.fillText(item.ch, 0, 0);
+            } else if (isFrontLayer) {
+              targetCtx.lineWidth = 2.4;
+              targetCtx.strokeStyle = 'rgba(180, 50, 52, 0.68)';
+              targetCtx.strokeText(item.ch, 0, 0);
+              targetCtx.fillStyle = item.ch === '✦' ? '#ffd166' : '#fffdf5';
+              targetCtx.fillText(item.ch, 0, 0);
+            } else {
+              targetCtx.fillStyle = '#d4b475';
+              targetCtx.fillText(item.ch, 0, 0);
+            }
+            targetCtx.restore();
+
+            // Tia kim quang nối vào ngực khi đang hút ngược ở pha 31
+            if (phase === 31 && isFrontLayer && i % 4 === 0) {
+              targetCtx.save();
+              targetCtx.globalAlpha = (1 - collapseProg * 0.5) * 0.45;
+              targetCtx.strokeStyle = '#ffd166';
+              targetCtx.lineWidth = 1.4;
+              targetCtx.beginPath();
+              targetCtx.moveTo(drawX, drawY);
+              targetCtx.lineTo(w / 2, h * 0.48);
+              targetCtx.stroke();
+              targetCtx.restore();
+            }
+          }
+
+          targetCtx.restore();
         }
 
-        // Tầng 3: Pháp Ấn Chữ Dọc Đối Xứng (display:flex; flex-direction:column, không dùng writing-mode)
+        // Pháp Ấn Chữ Dọc Đối Xứng (display:flex; flex-direction:column, không dùng writing-mode)
         function spawnVerticalStamp(stampText, lineIdx) {
           if (!stampText) return;
           const wrap = document.createElement('div');
@@ -1780,57 +2034,12 @@
           });
         }
 
-        function spawnOrbitTokens(tokens, lineIdx) {
-          const maxNodes = session.w <= 640 ? 14 : 22;
-          tokens.forEach((tokText, tIdx) => {
-            scheduleFx(session, tIdx * 135, () => {
-              if (phase > 2) return;
-              if (orbitNodes.length >= maxNodes) {
-                const oldest = orbitNodes.shift();
-                if (oldest && oldest.el && oldest.el.parentNode) oldest.el.remove();
-              }
-
-              const el = document.createElement('span');
-              el.className = 'jade-orbit-token is-launching' + (isStrongKeyword(tokText) ? ' is-keyword' : '');
-              el.textContent = tokText;
-              orbitFrontLayer.appendChild(el);
-
-              const bandIdx = (lineIdx + tIdx) % ORBIT_BANDS.length;
-              const startAngle = (tIdx * 1.9 + lineIdx * 1.15) % (Math.PI * 2);
-              const originX = session.w / 2;
-              const originY = session.h * 0.48;
-
-              orbitNodes.push({
-                el: el,
-                bandIdx: bandIdx,
-                angle: startAngle,
-                spawnTs: performance.now(),
-                originX: originX,
-                originY: originY,
-                x: originX,
-                y: originY,
-                prevX: originX,
-                prevY: originY,
-                freezeX: originX,
-                freezeY: originY,
-                convergeStartTs: 0,
-                layer: 'front',
-                trail: []
-              });
-
-              scheduleFx(session, 420, () => {
-                el.classList.remove('is-launching');
-              });
-            });
-          });
-        }
-
         // HỒI 1 (0.0-1.4s): Ngọc Hoàng Mèo Cam trồi lên ngay từ đầu
         scheduleFx(session, 180, () => {
           emperorStage.classList.add('is-descended');
         });
 
-        // HỒI 2 (1.4-9.9s): 5 câu Thiên Đạo Pháp Ngôn × 1.7s
+        // HỒI 2 (1.4-9.9s): 5 câu Thiên Đạo Pháp Ngôn × 1.7s -> bơm vào 3 dải nước cuộn 3D
         JADE_DAO_LINES.forEach((item, idx) => {
           scheduleFx(session, 1400 + idx * 1700, () => {
             phase = 2;
@@ -1840,10 +2049,9 @@
             subtitleEl.textContent = item.text;
             subtitleEl.classList.add('is-show');
 
-            spawnOrbitTokens(item.orbitTokens, idx);
+            setRibbonText(idx % LIQUID_BANDS.length, item.orbitTokens);
             spawnVerticalStamp(item.stamp, idx);
 
-            // Tia sáng nhỏ bắn ra từ ngực Ngọc Hoàng mỗi khi thốt câu
             const cx = session.w / 2;
             const cy = session.h * 0.46;
             for (let k = 0; k < 10; k++) {
@@ -1861,7 +2069,6 @@
               });
             }
 
-            // Câu 5: mở bừng đôi mắt đỏ–kim với lens flare ngang
             if (idx === 4) {
               emperorStage.classList.add('is-eyes-open');
               haoBan.classList.add('is-overdrive');
@@ -1870,40 +2077,31 @@
         });
 
         // HỒI 3 (9.9-11.5s):
-        // 9.90s -> 10.05s: KHỰNG PHẮT ~150ms giữa không trung + rung vi mô ±1.5px tích tụ áp lực
+        // 9.90s -> 10.05s: KHỰNG PHẮT ~150ms giữa không trung + rung vi mô tích tụ áp lực
         scheduleFx(session, 9900, () => {
           phase = 30;
           subtitleEl.classList.remove('is-show');
           void subtitleEl.offsetWidth;
           subtitleEl.textContent = 'Mộng cảnh tàn rồi — KIẾM KHAI THIÊN MÔN!';
           subtitleEl.classList.add('is-show', 'is-climax');
-
-          orbitNodes.forEach(n => {
-            n.freezeX = n.x;
-            n.freezeY = n.y;
-            n.el.classList.add('is-burning');
-          });
           emperorStage.classList.add('is-splitting');
         });
 
-        // 10.05s -> 10.72s: Tia kim quang nối thẳng về ngực/Hạo Bàn + lao xoáy ease-in cubic vào tâm
+        // 10.05s -> 10.72s: Hút xoáy 3 dải nước & chữ về đúng tâm ngực/Hạo Bàn
         scheduleFx(session, 10050, () => {
           phase = 31;
-          const nowTs = performance.now();
-          orbitNodes.forEach(n => {
-            n.convergeStartTs = nowTs;
-          });
+          convergeStartTs = performance.now();
         });
 
-        // 10.72s: PHÁT NỔ ảnh chiếu Ngọc Hoàng Mèo thành vòng xung kích + tàn chữ ánh sáng
+        // 10.72s: PHÁT NỔ ảnh chiếu Ngọc Hoàng Mèo
         scheduleFx(session, 10720, () => {
           phase = 4;
           emperorStage.classList.add('is-exploded');
           subtitleEl.classList.remove('is-show');
           triggerContentShake(session, 'fx-shake-med', 420);
-
-          orbitNodes.forEach(n => { if (n.el.parentNode) n.el.remove(); });
-          orbitNodes.length = 0;
+          LIQUID_BANDS.forEach(b => { b.active = false; b.chars = []; });
+          ctxBack.clearRect(0, 0, session.w, session.h);
+          ctxFront.clearRect(0, 0, session.w, session.h);
 
           const cx = session.w / 2;
           const cy = session.h * 0.48;
@@ -1924,7 +2122,7 @@
           }
         });
 
-        // HỒI 4 (11.5-12.1s): 1 thanh Kim Kiếm ngưng tụ từ tâm nổ chĩa thẳng camera -> lao xuyên (scale 0.18 -> 3.8)
+        // HỒI 4 (11.5-12.1s): 1 thanh Kim Kiếm ngưng tụ từ tâm nổ chĩa thẳng camera -> lao xuyên
         scheduleFx(session, 11500, () => {
           phase = 5;
           swordPoint.classList.add('is-fast-lunge');
@@ -1945,7 +2143,6 @@
           rings.push({ x: session.w / 2, y: session.h / 2, r: 22, maxR: Math.max(session.w, session.h) * 0.85, alpha: 0.95, color: '#ffffff', lw: 7 });
         });
 
-        // Sau 0.25s khựng căng -> Bung nổ mảnh kính!
         scheduleFx(session, 12460, () => {
           phase = 7;
           const cx = session.w / 2;
@@ -1965,7 +2162,6 @@
           }
         });
 
-        // 12.75s: Mở khóa không gian & thả 6 phim ngẫu nhiên vào khay Thánh Chỉ Ngọc Hoàng
         scheduleFx(session, 12750, () => {
           overlay.classList.remove('is-space-locked');
           freezeLayer.classList.add('is-clearing');
@@ -1974,8 +2170,11 @@
 
         scheduleFx(session, 13700, cleanupPokeFx);
 
+        let lastFrameTs = performance.now();
         function frame(now) {
           if (session.stopped) return;
+          const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameTs) / 1000));
+          lastFrameTs = now;
           if (now < hitstopUntil) {
             session.rafId = requestAnimationFrame(frame);
             return;
@@ -1984,12 +2183,12 @@
           const h = session.h;
           const cx = w / 2;
           const cy = h / 2;
-          const isMobile = w <= 640;
+          const timeSec = now * 0.001;
           ctx.clearRect(0, 0, w, h);
 
           const isDaoPhase = (phase === 1 || phase === 2 || phase === 30 || phase === 31);
 
-          // God rays sau lưng trong Hồi 1, 2, 3 (sáng dần theo daoLevel 1 -> 5)
+          // God rays sau lưng trong Hồi 1, 2, 3
           if (isDaoPhase) {
             const maxR = Math.hypot(cx, cy) * 1.15;
             const rayCount = 18;
@@ -2013,7 +2212,6 @@
             }
             ctx.restore();
 
-            // Sét chớp quanh vai ở Hồi 2 & 3
             lightningTimer++;
             if (phase >= 2 && lightningTimer % (phase >= 30 ? 6 : 14) === 0) {
               ctx.save();
@@ -2031,188 +2229,56 @@
               ctx.stroke();
               ctx.restore();
             }
-
-            // Dấu ấn mảnh (✦, ·, —) trôi dọc quỹ đạo tạo độ dày không gian
-            if (phase === 2) {
-              ctx.save();
-              ctx.font = '700 13px Georgia, serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              for (let g = 0; g < glyphSparks.length; g++) {
-                const gs = glyphSparks[g];
-                const b = ORBIT_BANDS[gs.bandIdx];
-                gs.angle += b.speed * (1 + daoLevel * 0.12);
-                const rx = isMobile ? Math.min(w * 0.42, 180) : w * b.rxDesktop;
-                const ux = Math.cos(gs.angle) * rx;
-                const uy = Math.sin(gs.angle) * b.ry;
-                const gx = cx + ux * Math.cos(b.tiltRad) - uy * Math.sin(b.tiltRad);
-                const gy = h * b.yRatio + ux * Math.sin(b.tiltRad) + uy * Math.cos(b.tiltRad);
-                ctx.globalAlpha = Math.sin(gs.angle) >= 0 ? 0.72 : 0.25;
-                ctx.fillStyle = g % 2 === 0 ? '#ffd166' : '#e5484d';
-                ctx.fillText(gs.glyph, gx, gy);
-              }
-              ctx.restore();
-            }
           }
 
-          // Tầng 1 & Tầng 2: Chữ trần 3D phân lớp trước/sau + vệt khí lưu Canvas + pha Vạn Chữ Quy Tông
-          if (orbitNodes.length > 0 && (phase === 2 || phase === 30 || phase === 31)) {
-            const speedBoost = 1 + daoLevel * 0.14;
-            const targetChestX = cx;
-            const targetChestY = h * 0.48;
+          // Vẽ 3 dải nước cuộn 3D + chữ uốn cong mềm mại phân lớp sau (ctxBack) & trước (ctxFront)
+          if (phase === 2 || phase === 30 || phase === 31) {
+            ctxBack.clearRect(0, 0, w, h);
+            ctxFront.clearRect(0, 0, w, h);
 
-            for (let i = 0; i < orbitNodes.length; i++) {
-              const n = orbitNodes[i];
-              const band = ORBIT_BANDS[n.bandIdx];
-              const rx = isMobile ? Math.min(w * 0.42, 180) : w * band.rxDesktop;
-              const ry = band.ry;
-              const cosT = Math.cos(band.tiltRad);
-              const sinT = Math.sin(band.tiltRad);
+            let collapseProg = 0;
+            if (phase === 31) {
+              const t = Math.min(1, (now - convergeStartTs) / 640);
+              collapseProg = t * t * t; // ease-in cubic hút vào ngực
+            }
+            const jitterPx = phase === 30 ? 3 : 0;
+            const isBurning = phase === 30 || phase === 31;
 
-              n.prevX = n.x;
-              n.prevY = n.y;
-
-              let curX = n.x;
-              let curY = n.y;
-              let curScale = 1;
-              let curAlpha = 1;
-              let curRotDeg = 0;
-              let isFront = true;
-              let drawRibbon = false;
+            for (let bi = 0; bi < LIQUID_BANDS.length; bi++) {
+              const band = LIQUID_BANDS[bi];
+              if (!band.active) continue;
+              if (band.appearProg < 1) band.appearProg = Math.min(1, band.appearProg + dt * 2.8);
 
               if (phase === 2) {
-                n.angle += band.speed * speedBoost;
-                const ux = Math.cos(n.angle) * rx;
-                const uy = Math.sin(n.angle) * ry;
-                const orbitX = cx + ux * cosT - uy * sinT;
-                const orbitY = h * band.yRatio + ux * sinT + uy * cosT;
-
-                const ageMs = now - n.spawnTs;
-                const launchProg = Math.min(1, ageMs / 260);
-                // Ease-out hòa mượt từ tâm ngực vào vòng quỹ đạo
-                const easeOut = 1 - Math.pow(1 - launchProg, 3);
-                curX = n.originX + (orbitX - n.originX) * easeOut;
-                curY = n.originY + (orbitY - n.originY) * easeOut;
-
-                const sinA = Math.sin(n.angle);
-                const depth = (sinA + 1) / 2; // 0 = sau lưng, 1 = sát mặt người xem
-                isFront = sinA >= 0 || launchProg < 1;
-
-                // Phóng giật 0.35 -> 1.65 -> 1.0 trong 260ms đầu rồi vào scale theo depth
-                let launchScaleMult = 1;
-                if (launchProg < 0.5) {
-                  const p = launchProg / 0.5;
-                  launchScaleMult = 0.35 + (1.65 - 0.35) * p;
-                } else if (launchProg < 1) {
-                  const p = (launchProg - 0.5) / 0.5;
-                  launchScaleMult = 1.65 - (1.65 - 1.0) * p;
-                }
-
-                const baseScale = isFront ? (1.05 + sinA * 0.33) : (0.58 + depth * 0.4);
-                curScale = baseScale * launchScaleMult;
-                curAlpha = isFront ? (0.95 + sinA * 0.05) : (0.28 + depth * 0.36);
-
-                // Hơi nghiêng theo tiếp tuyến vận tốc (giới hạn ±10° để dễ đọc)
-                const dx = curX - n.prevX;
-                const dy = curY - n.prevY;
-                if (isFront && (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1)) {
-                  const rawDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-                  const clamped = Math.max(-10, Math.min(10, rawDeg * 0.25));
-                  curRotDeg = clamped;
-                }
-                drawRibbon = isFront || launchProg < 1;
-              } else if (phase === 30) {
-                // Khựng phắt ~150ms giữa không trung + rung vi mô ±1.5px tích tụ áp lực
-                curX = n.freezeX + (Math.random() - 0.5) * 3;
-                curY = n.freezeY + (Math.random() - 0.5) * 3;
-                curScale = 1.15;
-                curAlpha = 1;
-                isFront = true;
-                drawRibbon = false;
+                band.headTheta -= band.flowSpeed * (1 + daoLevel * 0.08) * dt;
+                if (band.headTheta < -Math.PI * 2) band.headTheta += Math.PI * 2;
               } else if (phase === 31) {
-                // Lao xoáy cực nhanh theo ease-in cubic về đúng tâm ngực/Hạo Bàn
-                const t = Math.min(1, (now - n.convergeStartTs) / 640);
-                const easeInCubic = t * t * t;
-                const swirlAngle = easeInCubic * 2.2;
-                const relX = n.freezeX - targetChestX;
-                const relY = n.freezeY - targetChestY;
-                const rotX = relX * Math.cos(swirlAngle) - relY * Math.sin(swirlAngle);
-                const rotY = relX * Math.sin(swirlAngle) + relY * Math.cos(swirlAngle);
-                curX = targetChestX + rotX * (1 - easeInCubic);
-                curY = targetChestY + rotY * (1 - easeInCubic);
-                curScale = Math.max(0.15, 1.12 * (1 - easeInCubic * 0.85));
-                curAlpha = Math.max(0.1, 1 - easeInCubic * 0.75);
-                isFront = true;
-                drawRibbon = true;
-
-                // Vẽ tia kim quang dài nối thẳng từ mỗi chữ về đúng tâm ngực/Hạo Bàn
-                ctx.save();
-                ctx.globalAlpha = (1 - easeInCubic * 0.4) * 0.72;
-                const beamGrad = ctx.createLinearGradient(curX, curY, targetChestX, targetChestY);
-                beamGrad.addColorStop(0, 'rgba(255, 253, 245, 0.9)');
-                beamGrad.addColorStop(0.5, 'rgba(255, 209, 102, 0.75)');
-                beamGrad.addColorStop(1, 'rgba(229, 72, 77, 0.4)');
-                ctx.strokeStyle = beamGrad;
-                ctx.lineWidth = 2.2 * (1 - easeInCubic * 0.5);
-                ctx.beginPath();
-                ctx.moveTo(curX, curY);
-                ctx.lineTo(targetChestX, targetChestY);
-                ctx.stroke();
-                ctx.restore();
+                band.headTheta -= band.flowSpeed * 3.2 * dt;
               }
 
-              n.x = curX;
-              n.y = curY;
+              // Dải nước + chữ mặt SAU lưng (ctxBack)
+              drawLiquidRibbonLayer(ctxBack, band, false, timeSec, w, h, collapseProg, jitterPx);
+              drawCurvedRibbonText(ctxBack, band, false, timeSec, w, h, collapseProg, jitterPx, isBurning);
 
-              if (isFront && n.layer !== 'front') {
-                orbitFrontLayer.appendChild(n.el);
-                n.layer = 'front';
-              } else if (!isFront && n.layer !== 'back') {
-                orbitBackLayer.appendChild(n.el);
-                n.layer = 'back';
+              // Dải nước + chữ mặt TRƯỚC nhân vật (ctxFront)
+              drawLiquidRibbonLayer(ctxFront, band, true, timeSec, w, h, collapseProg, jitterPx);
+              drawCurvedRibbonText(ctxFront, band, true, timeSec, w, h, collapseProg, jitterPx, isBurning);
+
+              // Thả nhẹ hạt sương / tia kim quang tí hon trôi lệch khỏi đường tiếp tuyến của ribbon
+              if (phase === 2 && particles.length < 85 && Math.random() < 0.25) {
+                const sampleTh = Math.random() * Math.PI; // chủ yếu phía trước
+                const spPt = evalRibbonPoint(band, sampleTh, timeSec, w, h, 0);
+                particles.push({
+                  x: spPt.x + (Math.random() - 0.5) * 10,
+                  y: spPt.y + (Math.random() - 0.5) * 8,
+                  vx: (Math.random() - 0.5) * 1.4,
+                  vy: -0.6 - Math.random() * 1.2,
+                  size: 1.8 + Math.random() * 2.4,
+                  color: Math.random() < 0.7 ? '#ffea94' : '#e5484d',
+                  life: 0.85,
+                  decay: 0.032
+                });
               }
-
-              // Lưu trail 7 điểm gần nhất cho Tầng 2 (Canvas 2D Motion Ribbon)
-              if (drawRibbon) {
-                n.trail.push({ x: curX, y: curY });
-                if (n.trail.length > 7) n.trail.shift();
-
-                if (n.trail.length >= 2) {
-                  ctx.save();
-                  ctx.lineCap = 'round';
-                  for (let ti = 1; ti < n.trail.length; ti++) {
-                    const ratio = ti / n.trail.length;
-                    ctx.globalAlpha = ratio * 0.42;
-                    ctx.strokeStyle = (i % 2 === 0) ? '#ffd166' : '#e5484d';
-                    ctx.lineWidth = 1.2 + ratio * 2.4;
-                    ctx.beginPath();
-                    ctx.moveTo(n.trail[ti - 1].x, n.trail[ti - 1].y);
-                    ctx.lineTo(n.trail[ti].x, n.trail[ti].y);
-                    ctx.stroke();
-                  }
-                  ctx.restore();
-                }
-
-                // Thỉnh thoảng rớt 1 hạt bụi kim sa/đỏ phía sau hướng chuyển động
-                if (particles.length < 85 && Math.random() < 0.14) {
-                  particles.push({
-                    x: curX + (Math.random() - 0.5) * 14,
-                    y: curY + (Math.random() - 0.5) * 8,
-                    vx: (n.prevX - curX) * 0.18 + (Math.random() - 0.5) * 0.8,
-                    vy: 0.4 + Math.random() * 1.1,
-                    size: 2 + Math.random() * 2.4,
-                    color: Math.random() < 0.65 ? '#ffd166' : '#e5484d',
-                    life: 0.9,
-                    decay: 0.045
-                  });
-                }
-              } else {
-                n.trail.length = 0;
-              }
-
-              n.el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${curRotDeg.toFixed(1)}deg) scale(${curScale.toFixed(3)})`;
-              n.el.style.opacity = curAlpha.toFixed(2);
-              n.el.classList.toggle('is-back', !isFront);
             }
           }
 
