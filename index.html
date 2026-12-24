@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body class="theme-xmas">
 
@@ -805,25 +805,33 @@
     </div>
   </div>
 
-  <!-- MODAL 1: CHỌN BẠN BÈ ĐỂ GỬI PHIM -->
-  <div class="auth-modal" id="shareModal">
-    <div class="auth-card" style="max-width: 460px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-        <h3 style="font-weight: 800; display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color:#38bdf8;">
-          <i class="fa-solid fa-paper-plane"></i> Chia Sẻ Tới Bạn Bè
-        </h3>
-        <button class="btn-tool" onclick="document.getElementById('shareModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+  <!-- MODAL 1: CHỌN BẠN BÈ ĐỂ GỬI PHIM — CUỐNG VÉ RẠP BOUTIQUE -->
+  <div class="auth-modal boutique-sheet-modal" id="shareModal" onclick="if(event.target === this) this.style.display='none'">
+    <div class="boutique-ticket-card share-ticket-card" role="dialog" aria-modal="true" aria-label="Chia Sẻ Tới Bạn Bè">
+      <div class="boutique-ticket-top share-ticket-top">
+        <div class="profile-sheet-handle" aria-hidden="true"></div>
+        <div class="boutique-head">
+          <div class="boutique-head-text">
+            <span class="boutique-kicker">SUẤT CHIẾU RIÊNG · GỬI BẠN</span>
+            <h3 class="boutique-title">Chia Sẻ Tới Bạn Bè</h3>
+          </div>
+          <button type="button" class="account-close-btn" onclick="document.getElementById('shareModal').style.display='none'" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div id="adminMsgBox" class="share-admin-msg-box" style="display:none;">
+          <label for="adminCustomMsg" class="share-admin-label">Lời nhắn từ Chủ Rạp (Tùy chọn)</label>
+          <input type="text" id="adminCustomMsg" class="boutique-input share-admin-input" placeholder="Ví dụ: Phim này cuốn lắm, cày ngay nha bạn hiền..." maxlength="100">
+        </div>
       </div>
 
-      <div id="adminMsgBox" style="display:none; margin-bottom:14px;">
-        <label style="font-size:0.82rem; font-weight:700; color:#f59e0b; display:block; margin-bottom:4px;">
-          👑 Lời nhắn từ Admin (Tùy chọn):
-        </label>
-        <input type="text" id="adminCustomMsg" placeholder="Ví dụ: Phim này cuốn lắm, cày ngay nha bạn hiền..." maxlength="100" style="width:100%; background:#090a0f; border:1px solid rgba(245,158,11,0.4); padding:9px 12px; border-radius:8px; color:#fff; outline:none;">
-      </div>
+      <div class="profile-ticket-tear share-ticket-tear" aria-hidden="true"><span class="profile-tear-line"></span></div>
 
-      <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Chọn người nhận đang online:</div>
-      <div id="shareUsersList" style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
+      <div class="boutique-ticket-bottom is-flush share-ticket-bottom">
+        <div class="share-list-caption">Chọn người nhận đang online</div>
+        <div id="shareUsersList" class="boutique-scroll-body share-users-list"></div>
+      </div>
     </div>
   </div>
 
@@ -1049,9 +1057,9 @@
   <div class="toast-msg" id="toastMsg"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span id="toastContent"></span></div>
 
   <script src="js/config.js?v=4"></script>
-  <script src="js/utils.js?v=5"></script>
+  <script src="js/utils.js?v=6"></script>
   <script src="js/poke-fx.js?v=8"></script>
-  <script src="js/firebase-sync.js?v=15"></script>
+  <script src="js/firebase-sync.js?v=16"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

@@ -912,8 +912,30 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   font-size: 0.75rem; color: #6ee7b7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   display: flex; align-items: center; gap: 5px; margin-top: 2px;
 }
-.btn-poke, .btn-share-target { padding: 5px 12px; cursor: pointer; white-space: nowrap; font-size: 0.78rem; font-weight: 700; color: #f5f2ed; background: rgba(158, 17, 29, 0.16); border: 1px solid rgba(201, 34, 48, 0.42); border-radius: 7px; transition: background var(--ease), border-color var(--ease); }
-.btn-poke:hover, .btn-share-target:hover { background: #9e111d; border-color: #9e111d; color: #ffffff; }
+.btn-poke { padding: 5px 12px; cursor: pointer; white-space: nowrap; font-size: 0.78rem; font-weight: 700; color: #f5f2ed; background: rgba(158, 17, 29, 0.16); border: 1px solid rgba(201, 34, 48, 0.42); border-radius: 7px; transition: background var(--ease), border-color var(--ease); }
+.btn-poke:hover { background: #9e111d; border-color: #9e111d; color: #ffffff; }
+.btn-share-target {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px; min-height: 34px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  font-size: 0.78rem; font-weight: 700; color: #f5f2ed;
+  background: rgba(158, 17, 29, 0.18); border: 1px solid rgba(201, 34, 48, 0.45); border-radius: 8px;
+  transition: background var(--ease), border-color var(--ease), color var(--ease), transform 0.18s ease;
+}
+.btn-share-target:active { background: #9e111d; border-color: #9e111d; color: #ffffff; transform: scale(0.97); }
+.btn-share-target.is-sent {
+  background: #9e111d; border-color: #c92230; color: #f5f2ed;
+  pointer-events: none;
+  animation: shareBtnPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes shareBtnPop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-share-target:hover { background: #9e111d; border-color: #9e111d; color: #ffffff; }
+  .btn-share-target:hover:not(.is-sent) { background: #9e111d; }
+}
 
 .poke-notification, .share-popup-notice {
   position: fixed; top: 72px; right: 20px; display: none; gap: 12px; max-width: 380px; padding: 14px 16px;
@@ -1467,7 +1489,58 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.85);
 }
 .boutique-ticket-card.library-card { max-width: 760px; height: 84vh; height: 84dvh; overflow: visible; }
-.boutique-ticket-card.auth-ticket-card { max-width: 400px; }
+.boutique-ticket-card.auth-ticket-card,
+.boutique-ticket-card.share-ticket-card { max-width: 400px; }
+.boutique-ticket-top.share-ticket-top {
+  background:
+    radial-gradient(ellipse 80% 95% at 12% 0%, rgba(158, 17, 29, 0.14), transparent 70%),
+    #10090b;
+}
+.profile-ticket-tear.share-ticket-tear .profile-tear-line { border-top-color: rgba(255, 255, 255, 0.10); }
+.share-admin-msg-box { margin-top: 12px; }
+.share-admin-label {
+  display: block; margin-bottom: 5px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #e8c07d;
+}
+.share-admin-input {
+  padding: 9px 12px; font-size: 0.84rem;
+  border-color: rgba(232, 192, 125, 0.28) !important;
+}
+.share-admin-input:focus { border-color: rgba(232, 192, 125, 0.62) !important; }
+.share-list-caption {
+  padding: 10px 20px 6px;
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.02em;
+  color: rgba(245, 242, 237, 0.56);
+}
+.share-users-list { max-height: 300px; overflow-x: hidden; overscroll-behavior: contain; }
+.share-user-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 20px; background: transparent; border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background var(--ease);
+}
+.share-user-row:last-child { border-bottom: none; }
+.share-user-info { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; overflow: hidden; }
+.share-user-avatar {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%;
+  aspect-ratio: 1 / 1; object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+.share-user-avatar.is-admin-ring {
+  border: 2px solid #c92230;
+  box-shadow: 0 0 0 1.5px rgba(232, 192, 125, 0.65);
+}
+.share-user-meta { min-width: 0; flex: 1; overflow: hidden; }
+.share-user-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.share-user-name {
+  font-weight: 700; font-size: 0.88rem; color: #f5f2ed;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.share-empty-state { padding: 30px 20px 34px; }
+@media (hover: hover) and (pointer: fine) {
+  .share-user-row:hover { background: rgba(158, 17, 29, 0.08); }
+}
 .boutique-ticket-top {
   flex-shrink: 0; padding: 16px 20px 14px;
   background: #101014; border: 1px solid rgba(255, 255, 255, 0.08); border-bottom: none;
@@ -2934,10 +3007,13 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .profile-card.is-profile-view,
   .boutique-ticket-card,
   .boutique-ticket-card.library-card,
-  .boutique-ticket-card.auth-ticket-card {
+  .boutique-ticket-card.auth-ticket-card,
+  .boutique-ticket-card.share-ticket-card {
     max-width: none; border-radius: 20px 20px 0 0;
     max-height: 90vh; max-height: 90dvh;
   }
+  .share-list-caption { padding: 8px 16px 6px; }
+  .share-user-row { padding: 11px 16px; }
   .boutique-ticket-card.library-card { height: 88vh; height: 88dvh; }
   .account-sheet-handle,
   .profile-sheet-handle { display: block; }
@@ -3032,7 +3108,8 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .profile-card.is-profile-view,
   .boutique-ticket-card,
   .boutique-ticket-card.library-card,
-  .boutique-ticket-card.auth-ticket-card {
+  .boutique-ticket-card.auth-ticket-card,
+  .boutique-ticket-card.share-ticket-card {
     max-height: calc(100vh - 16px);
     max-height: calc(100dvh - env(safe-area-inset-top) - 16px);
   }
@@ -3057,7 +3134,8 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .profile-card.is-profile-view,
   .boutique-ticket-card,
   .boutique-ticket-card.library-card,
-  .boutique-ticket-card.auth-ticket-card {
+  .boutique-ticket-card.auth-ticket-card,
+  .boutique-ticket-card.share-ticket-card {
     max-height: calc(100vh - 12px);
     max-height: calc(100dvh - 12px);
     overflow-y: auto;
@@ -3094,14 +3172,14 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .related-grid .movie-card:active,
   .lib-card-item:active { transform: scale(0.98); }
 
-  .btn-poke:hover, .btn-share-target:hover {
+  .btn-poke:hover {
     background: rgba(158, 17, 29, 0.16);
     border-color: rgba(201, 34, 48, 0.42);
     color: #f5f2ed;
   }
-  .btn-poke:active, .btn-share-target:active { background: #9e111d; border-color: #9e111d; color: #ffffff; }
+  .btn-poke:active { background: #9e111d; border-color: #9e111d; color: #ffffff; }
   .rank-item:hover, .online-user-item:hover, .inbox-item:hover { background: transparent; }
-  .rank-item:active, .online-user-item:active, .inbox-item:active { background: rgba(158, 17, 29, 0.1); }
+  .rank-item:active, .online-user-item:active, .inbox-item:active, .share-user-row:active { background: rgba(158, 17, 29, 0.1); }
 }
 
 /* ---------- Fallback khi WebView không hỗ trợ backdrop-filter ---------- */

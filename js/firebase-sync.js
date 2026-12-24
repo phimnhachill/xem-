@@ -1405,25 +1405,32 @@
         isShareListDelegationBound = true;
         wrap.addEventListener('click', (e) => {
           const btn = e.target.closest('.btn-share-target[data-uid]');
-          if (!btn) return;
-          sendMovieToTarget(btn.dataset.uid, btn.dataset.name);
+          if (!btn || btn.disabled) return;
+          sendMovieToTarget(btn.dataset.uid, btn.dataset.name, btn);
         });
       }
 
       const users = (window.currentOnlineList || []).filter(u => u.uid !== getMyUid() && u.isMember);
 
       if (users.length === 0) {
-        wrap.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">Hiện chưa có thành viên nào khác đang online để gửi!</p>`;
+        wrap.innerHTML = `<div class="boutique-empty-state share-empty-state"><span>Chưa có bạn bè nào đang online</span><small>Khi thành viên khác mở rạp, tên họ sẽ xuất hiện tại đây.</small></div>`;
       } else {
         wrap.innerHTML = users.map(u => {
           const safeUid = escapeHtml(u.uid || '');
           const safeName = escapeHtml(u.name || 'Thành viên');
           const safeAvatar = sanitizeUrl(u.avatar, defaultAvatar);
+          const isTargetAdmin = isAdminUid(u.uid);
+          const adminBadgeHtml = isTargetAdmin ? renderAdminVipBadgeHtml() : '';
           return `
-            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:10px; border:1px solid var(--border);">
-              <div style="display:flex; align-items:center; gap:10px; overflow:hidden;">
-                <img src="${escapeHtml(safeAvatar)}" style="width:34px; height:34px; border-radius:50%; object-fit:cover;" alt="${safeName}">
-                <div style="font-weight:700; font-size:0.86rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeName}</div>
+            <div class="share-user-row">
+              <div class="share-user-info">
+                <img src="${escapeHtml(safeAvatar)}" class="share-user-avatar${isTargetAdmin ? ' is-admin-ring' : ''}" alt="${safeName}">
+                <div class="share-user-meta">
+                  <div class="share-user-name-row">
+                    <span class="share-user-name">${safeName}</span>
+                    ${adminBadgeHtml}
+                  </div>
+                </div>
               </div>
               <button type="button" class="btn-share-target" data-uid="${safeUid}" data-name="${safeName}">Gửi ${SVG_FILM_ICON}</button>
             </div>
@@ -1434,8 +1441,12 @@
       document.getElementById('shareModal').style.display = 'flex';
     }
 
-    async function sendMovieToTarget(targetUid, targetName) {
+    let shareModalCloseTimer = null;
+
+    async function sendMovieToTarget(targetUid, targetName, triggerBtn) {
       if (!isSignedInMember() || !currentPlayingMovie) return;
+      if (triggerBtn && triggerBtn.disabled) return;
+      if (triggerBtn) triggerBtn.disabled = true;
 
       let adminMsg = '';
       if (isWebAdmin()) {
@@ -1461,12 +1472,26 @@
 
       try {
         await db.collection('inbox_messages').add(payload);
-        document.getElementById('shareModal').style.display = 'none';
+        if (typeof playShareSound === 'function') playShareSound('send');
         if (isWebAdmin() && document.getElementById('adminCustomMsg')) {
           document.getElementById('adminCustomMsg').value = '';
         }
         showToast(`Đã gửi phim "${currentPlayingMovie.name}" tới ${targetName}!`);
+
+        if (triggerBtn) {
+          triggerBtn.classList.add('is-sent');
+          triggerBtn.textContent = 'Đã gửi';
+          if (shareModalCloseTimer) clearTimeout(shareModalCloseTimer);
+          shareModalCloseTimer = setTimeout(() => {
+            const modal = document.getElementById('shareModal');
+            if (modal) modal.style.display = 'none';
+            shareModalCloseTimer = null;
+          }, 520);
+        } else {
+          document.getElementById('shareModal').style.display = 'none';
+        }
       } catch (e) {
+        if (triggerBtn) triggerBtn.disabled = false;
         console.error("Lỗi gửi phim:", e);
         showToast("Không thể gửi phim. Kiểm tra quyền truy cập!", true);
       }
@@ -1536,7 +1561,11 @@
       const muteUntil = localStorage.getItem('phimnha_share_mute_until');
       if (muteUntil && Date.now() < parseInt(muteUntil, 10)) return;
 
-      playSoftChime();
+      if (typeof playShareSound === 'function') {
+        playShareSound('receive');
+      } else {
+        playSoftChime();
+      }
       const toast = document.getElementById('shareNotification');
       document.getElementById('shareNoticeAvatar').src = sanitizeUrl(data.fromAvatar, defaultAvatar);
       document.getElementById('shareNoticeTitle').innerText = `${data.fromName || 'Thành viên'} vừa gửi tin!`;

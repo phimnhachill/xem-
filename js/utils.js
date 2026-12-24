@@ -202,19 +202,141 @@
 
     let globalAudioCtx = null;
     function getAudioContext() {
-      if (!globalAudioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) globalAudioCtx = new AudioContext();
+      try {
+        if (!globalAudioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) globalAudioCtx = new AudioContext();
+        }
+        if (globalAudioCtx && globalAudioCtx.state === 'suspended') {
+          globalAudioCtx.resume().catch(() => {});
+        }
+        return globalAudioCtx;
+      } catch (e) {
+        return null;
       }
-      if (globalAudioCtx && globalAudioCtx.state === 'suspended') {
-        globalAudioCtx.resume().catch(()=>{});
-      }
-      return globalAudioCtx;
     }
 
     ['click', 'touchstart'].forEach(evt => {
       document.addEventListener(evt, () => { getAudioContext(); }, { once: true });
     });
+
+    // Đổi mùa âm thanh chia sẻ phim tại 1 dòng duy nhất: 'noel' | 'tet' | 'default'
+    const SHARE_SOUND_SEASON = 'noel';
+
+    function _playShareTone(ctx, freq, startTime, duration, peakGain, type, harmonicRatio) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (e) {}
+      };
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+
+      if (harmonicRatio && harmonicRatio > 0) {
+        const over = ctx.createOscillator();
+        const overGain = ctx.createGain();
+        over.type = 'triangle';
+        over.frequency.setValueAtTime(freq * 2, startTime);
+        overGain.gain.setValueAtTime(0.0001, startTime);
+        overGain.gain.linearRampToValueAtTime(peakGain * harmonicRatio, startTime + 0.006);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.65);
+
+        over.connect(overGain);
+        overGain.connect(ctx.destination);
+        over.onended = () => {
+          try { over.disconnect(); overGain.disconnect(); } catch (e) {}
+        };
+        over.start(startTime);
+        over.stop(startTime + duration * 0.65 + 0.02);
+      }
+    }
+
+    function _playNoelShimmer(ctx, startTime, duration, peakGain) {
+      const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const channel = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        channel[i] = (Math.random() * 2 - 1);
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(6200, startTime);
+      filter.Q.setValueAtTime(4.5, startTime);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.onended = () => {
+        try { src.disconnect(); filter.disconnect(); gain.disconnect(); } catch (e) {}
+      };
+      src.start(startTime);
+      src.stop(startTime + duration + 0.02);
+    }
+
+    function playShareSound(mode) {
+      try {
+        const isReceive = mode === 'receive';
+        if (isReceive) {
+          const muteUntil = localStorage.getItem('phimnha_share_mute_until');
+          if (muteUntil && Date.now() < parseInt(muteUntil, 10)) return;
+        }
+
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        // Nếu phía người nhận chưa có user gesture và trình duyệt chặn autoplay -> bỏ qua im lặng
+        if (isReceive && ctx.state !== 'running') return;
+
+        const now = ctx.currentTime + 0.01;
+        const season = SHARE_SOUND_SEASON;
+
+        if (season === 'noel') {
+          // Hộp nhạc + chuông lắc nhỏ cực dịu (~0.55–0.62s)
+          const notes = isReceive ? [659.25, 830.61, 987.77] : [783.99, 987.77, 1174.66];
+          const step = 0.064;
+          const peak = isReceive ? 0.105 : 0.135;
+          notes.forEach((freq, idx) => {
+            const t = now + idx * step;
+            const dur = idx === notes.length - 1 ? 0.44 : 0.34;
+            _playShareTone(ctx, freq, t, dur, peak * (idx === 0 ? 0.92 : 1), 'sine', 0.16);
+          });
+          _playNoelShimmer(ctx, now + 0.08, 0.16, isReceive ? 0.014 : 0.02);
+        } else if (season === 'tet') {
+          // Khánh / ngũ cung sáng gọn (~0.42s)
+          const notes = isReceive ? [783.99, 880.0, 1174.66] : [1046.5, 1174.66, 1567.98];
+          const step = 0.06;
+          const peak = isReceive ? 0.10 : 0.13;
+          notes.forEach((freq, idx) => {
+            const t = now + idx * step;
+            const dur = idx === notes.length - 1 ? 0.28 : 0.2;
+            _playShareTone(ctx, freq, t, dur, peak, 'sine', 0.22);
+          });
+        } else {
+          // Default: chuông rạp / cuống vé trầm ấm ngắn (~0.25s)
+          const notes = isReceive ? [523.25, 783.99] : [587.33, 880.0];
+          const peak = isReceive ? 0.10 : 0.13;
+          _playShareTone(ctx, notes[0], now, 0.15, peak, 'sine', 0);
+          _playShareTone(ctx, notes[1], now + 0.065, 0.18, peak * 0.95, 'sine', 0);
+        }
+      } catch (e) {}
+    }
 
     function playSoftChime() {
       try {
