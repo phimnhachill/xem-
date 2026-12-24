@@ -201,6 +201,109 @@
     // HỒ SƠ CÁ NHÂN (CHỈ DÀNH CHO THÀNH VIÊN ĐÃ ĐĂNG NHẬP)
     // ========================================================
     let isPresetAvatarDelegationBound = false;
+    let isCatCabinetDelegationBound = false;
+    let activeCatAvatarFilter = 'all';
+    let selectedPresetAvatarUrl = '';
+
+    function getCatCatalogList() {
+      if (typeof CAT_AVATAR_CATALOG !== 'undefined' && Array.isArray(CAT_AVATAR_CATALOG)) {
+        return CAT_AVATAR_CATALOG;
+      }
+      return (presetAvatarsList || []).map((url, idx) => ({
+        url,
+        name: `Mèo #${idx + 1}`,
+        group: 'Rạp phim'
+      }));
+    }
+
+    function updateCatCabinetCaption(url) {
+      const cap = document.getElementById('catCabinetCaption');
+      if (!cap) return;
+      const found = getCatCatalogList().find(c => c.url === url);
+      cap.textContent = found ? `Đang chọn: ${found.name}` : 'Chọn chú mèo đại diện của bạn';
+    }
+
+    function renderCompactAvatarPresets(currentAvt) {
+      const wrap = document.getElementById('avatarPresetsWrap');
+      if (!wrap) return;
+      const catalog = getCatCatalogList();
+      const featured = catalog.slice(0, 5);
+      const currentEntry = catalog.find(c => c.url === currentAvt);
+      const displayList = (currentEntry && !featured.some(c => c.url === currentEntry.url))
+        ? [currentEntry, ...featured.slice(0, 4)]
+        : featured;
+      const remainCount = Math.max(0, catalog.length - displayList.length);
+
+      wrap.innerHTML = displayList.map(cat => {
+        const safeUrl = sanitizeUrl(cat.url, defaultAvatar);
+        const safeName = escapeHtml(cat.name);
+        return `<img src="${escapeHtml(safeUrl)}" class="preset-img ${currentAvt === safeUrl ? 'active' : ''}" data-avatar-url="${escapeHtml(safeUrl)}" title="${safeName}" alt="${safeName}" loading="lazy" decoding="async">`;
+      }).join('') + (remainCount > 0 ? `<button type="button" class="avatar-more-pill" onclick="toggleCatCabinet()" title="Mở Tủ 23 Mèo" aria-label="Xem thêm ${remainCount} avatar mèo">+${remainCount}</button>` : '');
+    }
+
+    function renderCatCabinetGrid() {
+      const grid = document.getElementById('catCabinetGrid');
+      if (!grid) return;
+      const catalog = getCatCatalogList();
+      const list = activeCatAvatarFilter === 'all'
+        ? catalog
+        : catalog.filter(c => c.group === activeCatAvatarFilter);
+
+      grid.innerHTML = list.map(cat => {
+        const safeUrl = sanitizeUrl(cat.url, defaultAvatar);
+        const safeName = escapeHtml(cat.name);
+        const isActive = selectedPresetAvatarUrl === safeUrl;
+        return `
+          <button type="button" class="cat-cabinet-item ${isActive ? 'active' : ''}" data-avatar-url="${escapeHtml(safeUrl)}" data-cat-name="${safeName}" title="${safeName}" aria-label="${safeName}">
+            <img src="${escapeHtml(safeUrl)}" alt="${safeName}" loading="lazy" decoding="async">
+          </button>
+        `;
+      }).join('');
+
+      if (!isCatCabinetDelegationBound) {
+        isCatCabinetDelegationBound = true;
+        grid.addEventListener('click', (e) => {
+          const btn = e.target.closest('.cat-cabinet-item[data-avatar-url]');
+          if (!btn) return;
+          selectPresetAvatar(btn.dataset.avatarUrl, btn);
+        });
+        grid.addEventListener('mouseover', (e) => {
+          const btn = e.target.closest('.cat-cabinet-item[data-cat-name]');
+          if (!btn) return;
+          const cap = document.getElementById('catCabinetCaption');
+          if (cap) cap.textContent = btn.dataset.catName;
+        });
+        grid.addEventListener('mouseleave', () => {
+          updateCatCabinetCaption(selectedPresetAvatarUrl);
+        });
+      }
+    }
+
+    function toggleCatCabinet(forceOpen = null) {
+      const drawer = document.getElementById('catCabinetDrawer');
+      const btn = document.getElementById('btnToggleCatCabinet');
+      if (!drawer) return;
+      const isCurrentlyOpen = drawer.style.display !== 'none';
+      const nextOpen = forceOpen !== null ? Boolean(forceOpen) : !isCurrentlyOpen;
+      drawer.style.display = nextOpen ? 'block' : 'none';
+      if (btn) {
+        btn.classList.toggle('is-open', nextOpen);
+        btn.setAttribute('aria-expanded', String(nextOpen));
+        btn.textContent = nextOpen ? 'Thu gọn' : 'Tất cả (23)';
+      }
+      if (nextOpen) {
+        renderCatCabinetGrid();
+        updateCatCabinetCaption(selectedPresetAvatarUrl);
+      }
+    }
+
+    function setCatAvatarFilter(group) {
+      activeCatAvatarFilter = group || 'all';
+      document.querySelectorAll('#catFilterRow .cat-filter-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.catGroup === activeCatAvatarFilter);
+      });
+      renderCatCabinetGrid();
+    }
 
     function switchProfileTab(tabName) {
       const isAccount = tabName === 'account';
@@ -277,14 +380,15 @@
       document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
       switchProfileTab('info');
 
-      const wrap = document.getElementById('avatarPresetsWrap');
-      wrap.innerHTML = presetAvatarsList.map(url => {
-        const safeUrl = sanitizeUrl(url, defaultAvatar);
-        return `
-          <img src="${escapeHtml(safeUrl)}" class="preset-img ${currentAvt === safeUrl ? 'active' : ''}" data-avatar-url="${escapeHtml(safeUrl)}" alt="Avatar mẫu">
-        `;
-      }).join('');
+      selectedPresetAvatarUrl = sanitizeUrl(currentAvt, defaultAvatar);
+      activeCatAvatarFilter = 'all';
+      document.querySelectorAll('#catFilterRow .cat-filter-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.catGroup === 'all');
+      });
+      toggleCatCabinet(false);
+      renderCompactAvatarPresets(selectedPresetAvatarUrl);
 
+      const wrap = document.getElementById('avatarPresetsWrap');
       if (!isPresetAvatarDelegationBound && wrap) {
         isPresetAvatarDelegationBound = true;
         wrap.addEventListener('click', (e) => {
@@ -303,9 +407,13 @@
     function selectPresetAvatar(url, el) {
       const safeUrl = sanitizeUrl(url, '');
       if (!safeUrl) return;
-      document.querySelectorAll('.preset-img').forEach(x => x.classList.remove('active'));
-      if (el) el.classList.add('active');
+      selectedPresetAvatarUrl = safeUrl;
+      document.querySelectorAll('.preset-img, .cat-cabinet-item').forEach(x => {
+        x.classList.toggle('active', x.dataset.avatarUrl === safeUrl);
+      });
       document.getElementById('inputCustomAvatarUrl').value = safeUrl;
+      updateCatCabinetCaption(safeUrl);
+      renderCompactAvatarPresets(safeUrl);
     }
 
     const ALLOWED_AVATAR_MIMES = ['image/jpeg', 'image/png', 'image/webp'];

@@ -1161,23 +1161,73 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 }
 .btn-profile-save:hover { background: #7a0b15; }
 .profile-avatar-label-row {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
 }
+.profile-avatar-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .btn-profile-upload {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer;
   background: rgba(255, 255, 255, 0.06); color: #f5f2ed;
   border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 7px;
-  font-size: 0.76rem; font-weight: 600; transition: border-color var(--ease), background var(--ease);
+  font-size: 0.75rem; font-weight: 600; transition: border-color var(--ease), background var(--ease);
 }
-.btn-profile-upload:hover { border-color: rgba(201, 34, 48, 0.45); background: rgba(158, 17, 29, 0.14); }
-.avatar-presets { display: flex; gap: 10px; margin-bottom: 10px; padding: 4px 0; overflow-x: auto; scrollbar-width: none; }
+.btn-profile-upload:hover,
+.btn-cat-cabinet-toggle.is-open { border-color: rgba(201, 34, 48, 0.55); background: rgba(158, 17, 29, 0.16); }
+.avatar-presets { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 4px 2px; overflow-x: auto; scrollbar-width: none; }
 .avatar-presets::-webkit-scrollbar { display: none; }
 .preset-img {
-  width: 42px; height: 42px; flex-shrink: 0; cursor: pointer; border-radius: 50%; object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, 0.08); transition: border-color var(--ease), transform var(--ease);
+  width: 44px; height: 44px; flex-shrink: 0; cursor: pointer; border-radius: 50%; object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.1); background: #16161c;
+  transition: border-color var(--ease), transform var(--ease);
 }
 .preset-img:hover { transform: scale(1.06); }
 .preset-img.active { border-color: #c92230; }
+.profile-card.is-admin-edit .preset-img.active { border-color: #e8c07d; }
+.avatar-more-pill {
+  width: 44px; height: 44px; flex-shrink: 0; cursor: pointer; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.05); color: rgba(245, 242, 237, 0.82);
+  border: 1px dashed rgba(255, 255, 255, 0.22); font-size: 0.76rem; font-weight: 800;
+  font-variant-numeric: tabular-nums; transition: background var(--ease), border-color var(--ease), color var(--ease);
+}
+.avatar-more-pill:hover { background: rgba(158, 17, 29, 0.18); border-color: rgba(201, 34, 48, 0.55); color: #f5f2ed; }
+
+/* Tủ 23 Mèo mở rộng gọn bên trong Hồ Sơ */
+.cat-cabinet-drawer {
+  margin-bottom: 10px; padding: 10px; border-radius: 10px;
+  background: #131318; border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cat-filter-row {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.cat-filter-row::-webkit-scrollbar { display: none; }
+.cat-filter-chip {
+  flex-shrink: 0; padding: 4px 10px; cursor: pointer; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05); color: rgba(245, 242, 237, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.72rem; font-weight: 700;
+  transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+.cat-filter-chip:hover { color: #f5f2ed; border-color: rgba(201, 34, 48, 0.4); }
+.cat-filter-chip.active { background: #9e111d; border-color: #9e111d; color: #f5f2ed; }
+.cat-cabinet-caption {
+  font-size: 0.74rem; font-weight: 600; color: rgba(245, 242, 237, 0.72);
+  margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cat-cabinet-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+  max-height: 210px; overflow-y: auto; padding: 2px 4px 2px 2px;
+  scrollbar-width: thin; scrollbar-color: #2c2c34 transparent;
+}
+.cat-cabinet-item {
+  width: 100%; aspect-ratio: 1 / 1; padding: 0; cursor: pointer;
+  border-radius: 50%; overflow: hidden; background: #16161c;
+  border: 2px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+.cat-cabinet-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cat-cabinet-item:hover { transform: scale(1.06); border-color: rgba(201, 34, 48, 0.55); }
+.cat-cabinet-item.active { border-color: #c92230; transform: scale(1.04); }
+.profile-card.is-admin-edit .cat-cabinet-item.active { border-color: #e8c07d; }
 
 .profile-account-footer {
   margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -2939,6 +2989,10 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .filmstrip-skeleton-card,
   .filmstrip-retry-card,
   .filmstrip-end-card { flex: 0 0 126px; }
+}
+
+@media (max-width: 480px) {
+  .cat-cabinet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

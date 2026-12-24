@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bg-12" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#2b1c45"/>
+      <stop offset="100%" stop-color="#100a1a"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg-12)"/>
+
+  <!-- Áo choàng cổ cao -->
+  <path d="M20 120 C22 92 38 86 60 86 C82 86 98 92 100 120 Z" fill="#1c152b" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M26 98 L40 82 L47 98 Z M94 98 L80 82 L73 98 Z" fill="#2e2147" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M31 54 L26 28 L49 39 Z" fill="#1c1a21" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48 L30.5 34.5 L43 41 Z" fill="#5a4269"/>
+  <path d="M89 54 L94 28 L71 39 Z" fill="#1c1a21" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M86.5 48 L89.5 34.5 L77 41 Z" fill="#5a4269"/>
+
+  <path d="M26 62 C26 42 40 34 60 34 C80 34 94 42 94 62 C94 80 79 90 60 90 C41 90 26 80 26 62 Z" fill="#1c1a21" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <ellipse cx="45.5" cy="61.5" rx="6.4" ry="5.6" fill="#f5c542" stroke="#1a1210" stroke-width="1.8"/>
+  <ellipse cx="45.5" cy="61.5" rx="2.4" ry="4.4" fill="#120c0a"/>
+  <circle cx="47.4" cy="59.4" r="1.8" fill="#ffffff"/>
+  <ellipse cx="74.5" cy="61.5" rx="6.4" ry="5.6" fill="#f5c542" stroke="#1a1210" stroke-width="1.8"/>
+  <ellipse cx="74.5" cy="61.5" rx="2.4" ry="4.4" fill="#120c0a"/>
+  <circle cx="76.4" cy="59.4" r="1.8" fill="#ffffff"/>
+
+  <path d="M55.8 70.5 H64.2 L60 75.2 Z" fill="#6e4b7d"/>
+  <path d="M55 78.5 Q60 80.5 66 77.2" fill="none" stroke="#1a1210" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Mũ chóp phù thủy tím than + ruy-băng vàng đồng -->
+  <ellipse cx="60" cy="40" rx="42" ry="8.5" fill="#251a3d" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M35 39 L56 8 L85 39 Z" fill="#2e214d" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M38 35 Q60 39 82 35" fill="none" stroke="#e8c07d" stroke-width="4.2"/>
+  <rect x="55" y="33" width="10" height="7" rx="1.5" fill="none" stroke="#e8c07d" stroke-width="2"/>
+</svg>

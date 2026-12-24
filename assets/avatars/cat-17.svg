@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bg-17" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#3d121f"/>
+      <stop offset="100%" stop-color="#14070b"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg-17)"/>
+
+  <!-- Cổ áo dài gấm đỏ đồng -->
+  <path d="M23 120 C25 94 40 87 60 87 C80 87 95 94 97 120 Z" fill="#9e111d" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46 86 H74 V96 Q60 100 46 96 Z" fill="#820d17" stroke="#e8c07d" stroke-width="1.8"/>
+  <circle cx="60" cy="105" r="2.2" fill="#e8c07d"/>
+  <path d="M31 54 L26 28 L49 39 Z" fill="#f7efe2" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48 L30.5 34.5 L43 41 Z" fill="#e096a0"/>
+  <path d="M89 54 L94 28 L71 39 Z" fill="#f7efe2" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M86.5 48 L89.5 34.5 L77 41 Z" fill="#e096a0"/>
+
+  <path d="M26 62 C26 42 40 34 60 34 C80 34 94 42 94 62 C94 80 79 90 60 90 C41 90 26 80 26 62 Z" fill="#f7efe2" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <circle cx="38" cy="70" r="4.5" fill="rgba(235,128,150,0.28)"/>
+  <circle cx="82" cy="70" r="4.5" fill="rgba(235,128,150,0.28)"/>
+  <path d="M39 61 C41.5 56 49.5 56.2 52 61.8 C49.5 66.5 41.5 66.5 39 61 Z" fill="#1d1416"/>
+  <circle cx="47.2" cy="60.4" r="2.2" fill="#ffffff"/>
+  <path d="M81 61 C78.5 56 70.5 56.2 68 61.8 C70.5 66.5 78.5 66.5 81 61 Z" fill="#1d1416"/>
+  <circle cx="72.8" cy="60.4" r="2.2" fill="#ffffff"/>
+
+  <path d="M55.8 70.5 H64.2 L60 75.2 Z" fill="#d15c6c"/>
+  <path d="M56 78.2 Q60 80.6 64 78.2" fill="none" stroke="#1a1210" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Cành hoa đào hồng nhỏ cài sau tai phải -->
+  <path d="M84 36 Q95 27 102 22" fill="none" stroke="#5e3a28" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="92" cy="31" r="4.6" fill="#ff9eb5" stroke="#b84a68" stroke-width="1.2"/>
+  <circle cx="92" cy="31" r="1.4" fill="#ffe082"/>
+  <circle cx="100" cy="24" r="3.6" fill="#ffb8c9" stroke="#b84a68" stroke-width="1.1"/>
+  <circle cx="100" cy="24" r="1.1" fill="#ffe082"/>
+</svg>

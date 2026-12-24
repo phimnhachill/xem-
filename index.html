@@ -23,7 +23,7 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=22">
 </head>
 <body class="theme-xmas">
 
@@ -164,12 +164,28 @@
           <div class="form-group profile-avatar-group">
             <div class="profile-avatar-label-row">
               <label for="inputCustomAvatarUrl" style="margin-bottom:0;">Ảnh Đại Diện</label>
-              <button type="button" class="btn-profile-upload" onclick="document.getElementById('avatarFileInput').click()">
-                <i class="fa-solid fa-upload" aria-hidden="true"></i> Chọn file ảnh
-              </button>
+              <div class="profile-avatar-tools">
+                <button type="button" class="btn-profile-upload btn-cat-cabinet-toggle" id="btnToggleCatCabinet" onclick="toggleCatCabinet()" aria-expanded="false">
+                  Tất cả (23)
+                </button>
+                <button type="button" class="btn-profile-upload" onclick="document.getElementById('avatarFileInput').click()">
+                  <i class="fa-solid fa-upload" aria-hidden="true"></i> Chọn file ảnh
+                </button>
+              </div>
             </div>
             <div class="avatar-preset-picker">
               <div class="avatar-presets" id="avatarPresetsWrap"></div>
+              <div class="cat-cabinet-drawer" id="catCabinetDrawer" style="display:none;">
+                <div class="cat-filter-row" id="catFilterRow" role="tablist" aria-label="Lọc nhóm mèo">
+                  <button type="button" class="cat-filter-chip active" data-cat-group="all" onclick="setCatAvatarFilter('all')">Tất cả (23)</button>
+                  <button type="button" class="cat-filter-chip" data-cat-group="Rạp phim" onclick="setCatAvatarFilter('Rạp phim')">Rạp phim</button>
+                  <button type="button" class="cat-filter-chip" data-cat-group="Ngầu" onclick="setCatAvatarFilter('Ngầu')">Ngầu</button>
+                  <button type="button" class="cat-filter-chip" data-cat-group="Lễ &amp; Tết" onclick="setCatAvatarFilter('Lễ &amp; Tết')">Lễ &amp; Tết</button>
+                  <button type="button" class="cat-filter-chip" data-cat-group="Dễ thương" onclick="setCatAvatarFilter('Dễ thương')">Dễ thương</button>
+                </div>
+                <div class="cat-cabinet-caption" id="catCabinetCaption">Chọn chú mèo đại diện của bạn</div>
+                <div class="cat-cabinet-grid" id="catCabinetGrid"></div>
+              </div>
             </div>
             <div class="profile-inline-row">
               <input type="text" id="inputCustomAvatarUrl" placeholder="Hoặc dán URL ảnh bất kỳ...">
@@ -1032,10 +1048,10 @@
 
   <div class="toast-msg" id="toastMsg"><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span id="toastContent"></span></div>
 
-  <script src="js/config.js?v=3"></script>
-  <script src="js/utils.js?v=3"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/utils.js?v=4"></script>
   <script src="js/poke-fx.js?v=7"></script>
-  <script src="js/firebase-sync.js?v=14"></script>
+  <script src="js/firebase-sync.js?v=15"></script>
   <script src="js/player.js?v=6"></script>
   <script src="js/ui-home.js?v=6"></script>
 </body>

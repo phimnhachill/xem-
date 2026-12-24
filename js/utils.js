@@ -95,6 +95,9 @@
       if (!path || typeof path !== 'string') return FALLBACK_MOVIE_IMG;
       const trimmed = path.trim();
       if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('\\\\')) return FALLBACK_MOVIE_IMG;
+      if (/^assets\/avatars\/cat-(0[1-9]|1[0-9]|2[0-3])\.svg$/.test(trimmed)) {
+        return trimmed;
+      }
       if (/^https?:\/\//i.test(trimmed)) {
         return sanitizeUrl(trimmed, FALLBACK_MOVIE_IMG);
       }

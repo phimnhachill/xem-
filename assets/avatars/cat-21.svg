@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bg-21" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#262930"/>
+      <stop offset="100%" stop-color="#0e1014"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg-21)"/>
+
+  <!-- Vest đen + sơ mi trắng + cà vạt đỏ rượu mảnh -->
+  <path d="M22 120 C24 94 40 88 60 88 C80 88 96 94 98 120 Z" fill="#14151a" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M47 89 L60 115 L73 89 Z" fill="#f5f2ed"/>
+  <path d="M57 90 H63 L62 114 L60 118 L58 114 Z" fill="#9e111d"/>
+  <path d="M31 54 L26 28 L49 39 Z" fill="#adb3bd" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48 L30.5 34.5 L43 41 Z" fill="#8f7882"/>
+  <path d="M89 54 L94 28 L71 39 Z" fill="#adb3bd" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M86.5 48 L89.5 34.5 L77 41 Z" fill="#8f7882"/>
+
+  <path d="M26 62 C26 42 40 34 60 34 C80 34 94 42 94 62 C94 80 79 90 60 90 C41 90 26 80 26 62 Z" fill="#adb3bd" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <ellipse cx="60" cy="75" rx="17" ry="10.5" fill="#e3e6eb"/>
+
+  <!-- Kính râm chữ nhật sắc gọn -->
+  <rect x="33" y="55" width="23" height="12" rx="2.5" fill="#111217" stroke="#c8cdd6" stroke-width="1.8"/>
+  <rect x="64" y="55" width="23" height="12" rx="2.5" fill="#111217" stroke="#c8cdd6" stroke-width="1.8"/>
+  <path d="M56 59 H64" stroke="#c8cdd6" stroke-width="2"/>
+  <path d="M37 58 L42 64 M68 58 L73 64" stroke="rgba(255,255,255,0.26)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M55.8 70.5 H64.2 L60 75.2 Z" fill="#525763"/>
+  <path d="M55 78.5 Q60 80.5 66 77.2" fill="none" stroke="#1a1210" stroke-width="2.4" stroke-linecap="round"/>
+
+</svg>

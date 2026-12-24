@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bg-13" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#202b3d"/>
+      <stop offset="100%" stop-color="#0d121a"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg-13)"/>
+
+  <!-- Áo kẻ sọc Breton trắng–đen -->
+  <path d="M23 120 C25 94 40 88 60 88 C80 88 95 94 97 120 Z" fill="#f0ece4" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M29 97 H91 M26 105 H94 M24 113 H96" stroke="#1e222b" stroke-width="3.6"/>
+  <path d="M31 54 L26 28 L49 39 Z" fill="#f5ead8" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48 L30.5 34.5 L43 41 Z" fill="#d98b90"/>
+  <path d="M89 54 L94 28 L71 39 Z" fill="#f5ead8" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M86.5 48 L89.5 34.5 L77 41 Z" fill="#d98b90"/>
+
+  <path d="M26 62 C26 42 40 34 60 34 C80 34 94 42 94 62 C94 80 79 90 60 90 C41 90 26 80 26 62 Z" fill="#f5ead8" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- Mảng tam thể pha kem -->
+  <path d="M28 57 C30 43 41 36 53 36 C51 47 41 55 28 57 Z" fill="#df823b"/>
+  <path d="M92 64 C90 50 82 41 72 38 C74 51 81 60 92 64 Z" fill="#3a3338"/>
+  <circle cx="45.5" cy="61.5" r="6.2" fill="#1d1514"/>
+  <circle cx="47.4" cy="59.4" r="2.3" fill="#ffffff"/>
+  <circle cx="74.5" cy="61.5" r="6.2" fill="#1d1514"/>
+  <circle cx="76.4" cy="59.4" r="2.3" fill="#ffffff"/>
+
+  <path d="M55.8 70.5 H64.2 L60 75.2 Z" fill="#cf636f"/>
+  <path d="M52.5 76.8 Q56.5 82 60 77 Q63.5 82 67.5 76.8" fill="none" stroke="#1a1210" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Mũ họa sĩ xanh navy nghiêng trái -->
+  <path d="M22 39 C20 22 46 16 74 24 C81 26 83 34 78 39 Q50 33 22 39 Z" fill="#1f355c" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M46 19 L43 13" stroke="#1f355c" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

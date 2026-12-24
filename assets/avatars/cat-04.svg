@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <radialGradient id="bg-04" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#381929"/>
+      <stop offset="100%" stop-color="#140a10"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg-04)"/>
+
+  <!-- Áo cổ thanh lịch + nơ lụa đỏ đô -->
+  <path d="M25 120 C27 95 42 88 60 88 C78 88 93 95 95 120 Z" fill="#262028" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M60 95 L44 88 L42 103 Z M60 95 L76 88 L78 103 Z" fill="#8f1424" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="60" cy="95" r="4.5" fill="#b81d31" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M31 54 L26 28 L49 39 Z" fill="#f5efe6" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M33.5 48 L30.5 34.5 L43 41 Z" fill="#d6858f"/>
+  <path d="M89 54 L94 28 L71 39 Z" fill="#f5efe6" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M86.5 48 L89.5 34.5 L77 41 Z" fill="#d6858f"/>
+
+  <path d="M26 62 C26 42 40 34 60 34 C80 34 94 42 94 62 C94 80 79 90 60 90 C41 90 26 80 26 62 Z" fill="#f5efe6" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- Mảng tam thể cam & đen -->
+  <path d="M27 58 C28 43 39 36 52 35 C51 48 41 56 27 58 Z" fill="#e88a3c"/>
+  <path d="M93 58 C92 43 81 36 68 35 C71 48 80 56 93 58 Z" fill="#2b262c"/>
+  <circle cx="37" cy="70" r="4.2" fill="rgba(228,116,136,0.34)"/>
+  <circle cx="83" cy="70" r="4.2" fill="rgba(228,116,136,0.34)"/>
+  <circle cx="45.5" cy="61.5" r="6.2" fill="#1c1416"/>
+  <circle cx="47.4" cy="59.4" r="2.3" fill="#ffffff"/>
+  <circle cx="74.5" cy="61.5" r="6.2" fill="#1c1416"/>
+  <circle cx="76.4" cy="59.4" r="2.3" fill="#ffffff"/>
+
+  <path d="M55.8 70.5 H64.2 L60 75.2 Z" fill="#d15c6c"/>
+  <path d="M56 78.2 Q60 80.6 64 78.2" fill="none" stroke="#1a1210" stroke-width="2.3" stroke-linecap="round"/>
+
+  <!-- Mũ beret đen nghiêng phải -->
+  <path d="M40 37 C46 21 76 16 92 28 C96 31 94 39 87 41 Q64 34 40 37 Z" fill="#1e1c22" stroke="#1a1210" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M69 20 L72 15" stroke="#1e1c22" stroke-width="3" stroke-linecap="round"/>
+</svg>
