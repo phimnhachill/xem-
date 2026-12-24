@@ -512,10 +512,11 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .comment-item { display: flex; gap: 12px; }
 .comment-item img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 1px solid var(--border); }
 .comment-content-box { flex: 1; padding: 12px 14px; background: rgba(245, 242, 237, 0.03); border: 1px solid var(--border); border-radius: 12px; }
-.c-name { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 700; font-size: 0.9rem; }
+.c-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 0.9rem; }
+.c-author-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
 .c-name span.clickable-name { cursor: pointer; }
 .c-name span.clickable-name:hover { color: var(--accent-text); text-decoration: underline; }
-.c-time { font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+.c-time { flex-shrink: 0; font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
 .c-text { margin-bottom: 10px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
 .c-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .btn-action { display: flex; align-items: center; gap: 6px; cursor: pointer; background: none; border: none; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
@@ -623,20 +624,236 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   background: var(--surface-elevated); border: 1px solid rgba(158, 17, 29, 0.55); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
 
-/* ---------- Huy hiệu vai trò (Admin / Thành viên / Khách) ---------- */
+/* ---------- Huy hiệu vai trò (Admin VIP Ticket / Thành viên / Khách) ---------- */
 .role-badge {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; line-height: 1.25; letter-spacing: 0.02em;
-}
-.role-badge-admin {
-  color: #ffffff; background: var(--accent); border: 1px solid rgba(201, 34, 48, 0.65);
-  box-shadow: 0 0 10px rgba(158, 17, 29, 0.42);
 }
 .role-badge-member {
   color: var(--text); background: rgba(245, 242, 237, 0.1); border: 1px solid var(--border);
 }
 .role-badge-guest {
   color: var(--text-muted); background: rgba(245, 242, 237, 0.05); border: 1px solid var(--border);
+}
+
+/* Tầng 1 & 2: Vé Công Chiếu VIP (cuống vé khuyết 2 bên + foil ép kim + tàn lửa) */
+.role-badge-admin {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: none; border-radius: 3px; background: transparent;
+  overflow: visible; vertical-align: middle; cursor: pointer;
+  user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.admin-ticket-face {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 8px; border-radius: 3px; overflow: hidden;
+  background: linear-gradient(135deg, #1d070a 0%, #160608 58%, #110406 100%);
+  border: 1px solid rgba(158, 17, 29, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 125, 0.28);
+  -webkit-mask-image:
+    radial-gradient(circle 2.6px at 0% 50%, transparent 95%, #000 100%),
+    radial-gradient(circle 2.6px at 100% 50%, transparent 95%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 2.6px at 0% 50%, transparent 95%, #000 100%),
+    radial-gradient(circle 2.6px at 100% 50%, transparent 95%, #000 100%);
+  mask-composite: intersect;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.admin-ticket-label {
+  position: relative; z-index: 2;
+  font-size: 0.63rem; font-weight: 700; line-height: 1.2;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: #f7e6c4; white-space: nowrap;
+}
+.admin-ticket-foil {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(232, 192, 125, 0.16) 45%,
+    rgba(255, 249, 232, 0.42) 50%,
+    rgba(232, 192, 125, 0.14) 55%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 120% 0;
+  animation: adminFoilSweep 4.6s ease-in-out infinite;
+}
+@keyframes adminFoilSweep {
+  0%, 66% { background-position: 120% 0; }
+  94%, 100% { background-position: -120% 0; }
+}
+
+.admin-badge-embers {
+  position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 3;
+}
+.admin-ember {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+}
+.admin-ember.e1 { left: 22%; top: 1px; background: #ff9f43; animation: adminEmberFloat1 3.1s ease-out -0.5s infinite; }
+.admin-ember.e2 { left: 56%; top: 0; background: #ffd166; animation: adminEmberFloat2 3.6s ease-out -1.9s infinite; }
+.admin-ember.e3 { left: 82%; top: 2px; background: #e5484d; animation: adminEmberFloat3 3.9s ease-out -3.1s infinite; }
+@keyframes adminEmberFloat1 {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  18% { opacity: 0.85; }
+  100% { transform: translate3d(5px, -13px, 0) scale(0.35); opacity: 0; }
+}
+@keyframes adminEmberFloat2 {
+  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate3d(-4px, -15px, 0) scale(0.3); opacity: 0; }
+}
+@keyframes adminEmberFloat3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+  22% { opacity: 0.8; }
+  100% { transform: translate3d(6px, -11px, 0) scale(0.3); opacity: 0; }
+}
+
+/* Tầng 4: Trạng thái online thật trên badge */
+.admin-online-dot {
+  display: none; position: absolute; top: -2px; right: -2px; z-index: 4;
+  width: 5px; height: 5px; border-radius: 50%; pointer-events: none;
+  background: #34d399; box-shadow: 0 0 0 1.5px var(--bg);
+  will-change: transform, opacity;
+}
+.role-badge-admin.is-admin-online .admin-ticket-face {
+  border-color: rgba(232, 192, 125, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(232, 192, 125, 0.44), 0 0 10px rgba(201, 34, 48, 0.34);
+}
+.role-badge-admin.is-admin-online .admin-online-dot {
+  display: block;
+  animation: adminOnlineBreathe 2.6s ease-in-out infinite;
+}
+@keyframes adminOnlineBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.24); opacity: 1; }
+}
+
+/* Tầng 4: Hiệu ứng nhấn đóng dấu không chữ */
+.role-badge-admin.is-stamping .admin-ticket-face {
+  animation: adminStampPress 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes adminStampPress {
+  0% { transform: scale(1); }
+  28% { transform: scale(0.92); }
+  68% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+.admin-stamp-fx {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  pointer-events: none; overflow: visible; z-index: 6;
+}
+.admin-stamp-ring {
+  position: absolute; left: -18px; top: -10px; width: 36px; height: 20px;
+  border-radius: 6px; border: 1.5px solid #e8c07d;
+  box-shadow: 0 0 0 1px rgba(201, 34, 48, 0.65);
+  opacity: 0; pointer-events: none; will-change: transform, opacity;
+  animation: adminStampRingOut 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes adminStampRingOut {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(2.05); opacity: 0; }
+}
+.admin-stamp-spark {
+  position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  will-change: transform, opacity;
+  animation: adminStampSparkFly 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes adminStampSparkFly {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.95; }
+  100% { transform: translate3d(var(--tx, 14px), var(--ty, -12px), 0) scale(0.2); opacity: 0; }
+}
+
+/* Tầng 3: Lãnh thổ bình luận Admin (avatar hào quang + sao 4 cánh + khung máy chiếu) */
+.admin-avatar-frame {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
+}
+.admin-avatar-frame.is-sm { width: 32px; height: 32px; }
+.admin-avatar-frame.is-comm { width: 34px; height: 34px; }
+.admin-avatar-frame > img {
+  position: relative; z-index: 1; width: 100% !important; height: 100% !important;
+  border-radius: 50%; object-fit: cover; border: 1.5px solid var(--bg) !important;
+  display: block;
+}
+.admin-avatar-halo {
+  position: absolute; inset: -2.5px; border-radius: 50%; pointer-events: none; z-index: 0;
+  opacity: 0.72;
+  background: conic-gradient(from 0deg, #c92230 0deg, #e8c07d 95deg, rgba(158, 17, 29, 0.35) 185deg, #e8c07d 275deg, #c92230 360deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.3px));
+  will-change: transform;
+  animation: adminHaloSpin 10s linear infinite;
+  transition: opacity 0.25s ease;
+}
+@keyframes adminHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.admin-avatar-star {
+  position: absolute; top: -3px; right: -3px; z-index: 3;
+  width: 11px; height: 11px; color: #e8c07d; pointer-events: none;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 0 2px rgba(232, 192, 125, 0.55));
+}
+.admin-avatar-frame.is-sm .admin-avatar-star,
+.admin-avatar-frame.is-comm .admin-avatar-star { width: 9px; height: 9px; top: -2px; right: -2px; }
+.admin-avatar-online-dot {
+  display: none; position: absolute; right: -1px; bottom: -1px; z-index: 3;
+  width: 7px; height: 7px; border-radius: 50%; pointer-events: none;
+  background: #34d399; box-shadow: 0 0 0 1.5px var(--bg);
+  will-change: transform, opacity;
+}
+.is-admin-comment.is-admin-online .admin-avatar-halo { opacity: 1; }
+.is-admin-comment.is-admin-online .admin-avatar-online-dot {
+  display: block;
+  animation: adminOnlineBreathe 2.6s ease-in-out infinite;
+}
+
+.comment-item.is-admin-comment > .comment-content-box {
+  position: relative; overflow: hidden;
+  border-color: rgba(158, 17, 29, 0.36);
+  background:
+    radial-gradient(ellipse 68% 92% at 0% 0%, rgba(158, 17, 29, 0.12), rgba(158, 17, 29, 0.03) 48%, transparent 76%),
+    rgba(245, 242, 237, 0.025);
+  transition: border-color 0.25s ease;
+}
+.comment-item.is-admin-comment.is-admin-online > .comment-content-box {
+  border-color: rgba(201, 34, 48, 0.5);
+}
+.comment-item.is-admin-comment > .comment-content-box::before,
+.top-cmt-card.is-admin-comment::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, #c92230 0%, #9e111d 60%, rgba(122, 11, 21, 0.65) 100%);
+  pointer-events: none;
+}
+.comment-item.is-admin-comment > .comment-content-box::after,
+.top-cmt-card.is-admin-comment::after {
+  content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 42%;
+  background: linear-gradient(180deg, transparent 0%, rgba(232, 192, 125, 0.85) 50%, transparent 100%);
+  pointer-events: none; will-change: transform;
+  transform: translate3d(0, -110%, 0);
+  animation: adminProjectorBeam 5.5s linear infinite;
+}
+@keyframes adminProjectorBeam {
+  0% { transform: translate3d(0, -110%, 0); }
+  100% { transform: translate3d(0, 260%, 0); }
+}
+
+.top-cmt-card.is-admin-comment {
+  position: relative; overflow: hidden;
+  border: 1px solid rgba(158, 17, 29, 0.34);
+  background:
+    radial-gradient(ellipse 68% 95% at 0% 0%, rgba(158, 17, 29, 0.12), transparent 72%),
+    rgba(245, 242, 237, 0.025);
+}
+.top-cmt-card.is-admin-comment.is-admin-online {
+  border-color: rgba(201, 34, 48, 0.48);
 }
 
 /* ---------- Modal Online cuộn mượt không cắt bớt trên Safari iOS ---------- */
@@ -1691,8 +1908,23 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .auth-card, .profile-card, .troll-card { padding: 18px; border-radius: 14px; }
 }
 
+@media (max-width: 640px) {
+  .admin-ticket-face { padding: 1.5px 7px; }
+  .admin-ticket-label { font-size: 0.6rem; letter-spacing: 0.07em; }
+  .c-name { align-items: flex-start; gap: 6px; }
+  .c-author-wrap { gap: 5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .xmas-snow, .cat-hearts { display: none !important; }
-  .brand-cat-btn.is-purring .cat-head-group { animation: none !important; }
+  .xmas-snow, .cat-hearts, .admin-badge-embers, .admin-stamp-fx { display: none !important; }
+  .brand-cat-btn.is-purring .cat-head-group,
+  .admin-ticket-foil,
+  .admin-avatar-halo,
+  .admin-online-dot,
+  .admin-avatar-online-dot,
+  .comment-item.is-admin-comment > .comment-content-box::after,
+  .top-cmt-card.is-admin-comment::after { animation: none !important; }
+  .comment-item.is-admin-comment > .comment-content-box::after,
+  .top-cmt-card.is-admin-comment::after { display: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

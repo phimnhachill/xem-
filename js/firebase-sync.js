@@ -18,6 +18,135 @@
     fetchMyLocationInfo();
 
     // ========================================================
+    // CỤM NHẬN DIỆN ADMIN 4 TẦNG (VÉ VIP + ONLINE + ĐÓNG DẤU)
+    // ========================================================
+    const ADMIN_STAR_SVG = '<svg class="admin-avatar-star" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0.6 7.45 4.55 11.4 6 7.45 7.45 6 11.4 4.55 7.45 0.6 6 4.55 4.55Z"/></svg>';
+    const ADMIN_STAMP_COLORS = ['#ffd166', '#ff9f43', '#e5484d', '#e8c07d', '#ff9f43'];
+    let isAdminBadgeStampBound = false;
+
+    function isAdminCurrentlyOnline() {
+      return Array.isArray(window.currentOnlineList) && window.currentOnlineList.some(u => isAdminUid(u && u.uid));
+    }
+
+    function getAdminBadgeInnerHtml() {
+      return (
+        '<span class="admin-ticket-face">' +
+          '<span class="admin-ticket-foil" aria-hidden="true"></span>' +
+          '<span class="admin-ticket-label">Admin</span>' +
+        '</span>' +
+        '<span class="admin-badge-embers" aria-hidden="true">' +
+          '<span class="admin-ember e1"></span>' +
+          '<span class="admin-ember e2"></span>' +
+          '<span class="admin-ember e3"></span>' +
+        '</span>' +
+        '<span class="admin-online-dot" aria-hidden="true"></span>'
+      );
+    }
+
+    function renderAdminVipBadgeHtml() {
+      const onlineCls = isAdminCurrentlyOnline() ? ' is-admin-online' : '';
+      return `<span class="role-badge role-badge-admin${onlineCls}" data-admin-badge="1" role="button" tabindex="0" aria-label="Huy hiệu Admin">${getAdminBadgeInnerHtml()}</span>`;
+    }
+
+    function renderIdentityBadgeHtml(uid, isMember = false) {
+      if (isAdminUid(uid)) return renderAdminVipBadgeHtml();
+      return renderRoleBadgeHtml(uid, isMember);
+    }
+
+    function applyRoleBadgeElement(el, role) {
+      if (!el) return;
+      if (role === 'admin') {
+        el.className = 'role-badge role-badge-admin' + (isAdminCurrentlyOnline() ? ' is-admin-online' : '');
+        el.setAttribute('data-admin-badge', '1');
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', 'Huy hiệu Admin');
+        el.innerHTML = getAdminBadgeInnerHtml();
+      } else {
+        el.removeAttribute('data-admin-badge');
+        el.removeAttribute('role');
+        el.removeAttribute('tabindex');
+        el.removeAttribute('aria-label');
+        el.className = role === 'guest' ? 'role-badge role-badge-guest' : 'role-badge role-badge-member';
+        el.textContent = role === 'guest' ? 'Khách' : 'Thành viên';
+      }
+    }
+
+    function renderAdminAvatarWrapHtml(imgHtml, sizeClass = '') {
+      const cls = sizeClass ? `admin-avatar-frame ${sizeClass}` : 'admin-avatar-frame';
+      return `<span class="${cls}"><span class="admin-avatar-halo" aria-hidden="true"></span>${imgHtml}${ADMIN_STAR_SVG}<span class="admin-avatar-online-dot" aria-hidden="true"></span></span>`;
+    }
+
+    function syncAdminOnlineState() {
+      const online = isAdminCurrentlyOnline();
+      document.querySelectorAll('.role-badge-admin, .is-admin-comment').forEach(el => {
+        el.classList.toggle('is-admin-online', online);
+      });
+    }
+
+    function triggerAdminBadgeStamp(badge) {
+      if (!badge) return;
+      const now = Date.now();
+      if (badge._adminStampAt && now - badge._adminStampAt < 450) return;
+      badge._adminStampAt = now;
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      badge.classList.remove('is-stamping');
+      void badge.offsetWidth;
+      badge.classList.add('is-stamping');
+      setTimeout(() => badge.classList.remove('is-stamping'), 360);
+
+      const fx = document.createElement('span');
+      fx.className = 'admin-stamp-fx';
+      fx.setAttribute('aria-hidden', 'true');
+
+      const ring = document.createElement('span');
+      ring.className = 'admin-stamp-ring';
+      fx.appendChild(ring);
+
+      const angles = [-145, -95, -45, 25, 155];
+      angles.forEach((deg, idx) => {
+        const spark = document.createElement('span');
+        spark.className = 'admin-stamp-spark';
+        const rad = (deg + (Math.random() * 18 - 9)) * (Math.PI / 180);
+        const dist = 15 + Math.random() * 9;
+        spark.style.setProperty('--tx', `${Math.round(Math.cos(rad) * dist)}px`);
+        spark.style.setProperty('--ty', `${Math.round(Math.sin(rad) * dist)}px`);
+        spark.style.background = ADMIN_STAMP_COLORS[idx % ADMIN_STAMP_COLORS.length];
+        fx.appendChild(spark);
+      });
+
+      badge.appendChild(fx);
+      setTimeout(() => {
+        if (fx.parentNode) fx.parentNode.removeChild(fx);
+      }, 580);
+    }
+
+    function bindAdminBadgeStampDelegation() {
+      if (isAdminBadgeStampBound) return;
+      isAdminBadgeStampBound = true;
+      document.addEventListener('click', (e) => {
+        const badge = e.target.closest('.role-badge-admin[data-admin-badge="1"]');
+        if (!badge) return;
+        e.preventDefault();
+        e.stopPropagation();
+        triggerAdminBadgeStamp(badge);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const badge = e.target.closest('.role-badge-admin[data-admin-badge="1"]');
+        if (!badge) return;
+        e.preventDefault();
+        e.stopPropagation();
+        triggerAdminBadgeStamp(badge);
+      });
+    }
+    bindAdminBadgeStampDelegation();
+
+    // ========================================================
     // HỒ SƠ CÁ NHÂN (CHỈ DÀNH CHO THÀNH VIÊN ĐÃ ĐĂNG NHẬP)
     // ========================================================
     let isPresetAvatarDelegationBound = false;
@@ -31,8 +160,7 @@
       const roleBadge = document.getElementById('profileModalRoleBadge');
       const adminFlag = isWebAdmin(currentUser);
       if (roleBadge) {
-        roleBadge.innerText = adminFlag ? 'Admin' : 'Thành viên';
-        roleBadge.className = adminFlag ? 'role-badge role-badge-admin' : 'role-badge role-badge-member';
+        applyRoleBadgeElement(roleBadge, adminFlag ? 'admin' : 'member');
       }
       const adminWishBox = document.getElementById('adminWishBox');
       if (adminWishBox) {
@@ -253,16 +381,13 @@
       if (pubBadge) {
         const onlineMatch = (window.currentOnlineList || []).find(u => u.uid === targetUid);
         if (isAdminUid(targetUid)) {
-          pubBadge.innerText = 'Admin';
-          pubBadge.className = 'role-badge role-badge-admin';
+          applyRoleBadgeElement(pubBadge, 'admin');
           pubBadge.style.display = 'inline-flex';
         } else if (onlineMatch && !onlineMatch.isMember) {
-          pubBadge.innerText = 'Khách';
-          pubBadge.className = 'role-badge role-badge-guest';
+          applyRoleBadgeElement(pubBadge, 'guest');
           pubBadge.style.display = 'inline-flex';
         } else {
-          pubBadge.innerText = 'Thành viên';
-          pubBadge.className = 'role-badge role-badge-member';
+          applyRoleBadgeElement(pubBadge, 'member');
           pubBadge.style.display = 'inline-flex';
         }
       }
@@ -829,6 +954,7 @@
         });
 
         window.currentOnlineList = activeUsers;
+        syncAdminOnlineState();
         const count = Math.max(activeUsers.length, 1);
         const countEl = document.getElementById('onlineCountText');
         if (countEl) countEl.innerText = count;
@@ -887,7 +1013,7 @@
             const rawStatus = String(u.status || 'Đang trực tuyến').replace(/^🎬\s*/, '').replace(/^🟢\s*/, '');
             const isWatching = rawStatus.startsWith('Đang xem:');
             const statusPrefix = isWatching ? SVG_FILM_ICON : '<span class="online-status-dot" aria-hidden="true"></span>';
-            const roleBadgeHtml = renderRoleBadgeHtml(u.uid, Boolean(u.isMember));
+            const roleBadgeHtml = renderIdentityBadgeHtml(u.uid, Boolean(u.isMember));
 
             return `
               <div class="online-user-item" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Bấm để xem hồ sơ">
@@ -1557,7 +1683,7 @@
       if (isSignedInMember(user)) {
         const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Thành viên');
         const photo = sanitizeUrl(getMyAvatar(), defaultAvatar);
-        const adminBadge = isWebAdmin(user) ? ' <span class="role-badge role-badge-admin">Admin</span>' : '';
+        const adminBadge = isWebAdmin(user) ? ' ' + renderAdminVipBadgeHtml() : '';
         const adminDot = isWebAdmin(user) ? '<span id="adminAvatarWishDot" class="admin-avatar-wish-dot" style="display:none;" aria-hidden="true"></span>' : '';
         authContainer.innerHTML = `
           <div class="user-profile-btn" onclick="openProfileModal()" title="Mở Hồ Sơ Cá Nhân" style="position:relative;">
@@ -1689,22 +1815,28 @@
             return b.id.localeCompare(a.id);
           }).slice(0, 4);
 
+          const adminOnlineNow = isAdminCurrentlyOnline();
+
           if (topRow) {
             topRow.innerHTML = topLiked.map(c => {
               const likeCount = (c.likes || []).length;
               const timeAgo = escapeHtml(formatTimeAgo(c.timestamp));
               const safeAvatar = sanitizeUrl(c.avatar, defaultAvatar);
               const safeSlug = escapeHtml(c.movieSlug || '');
+              const isAdminCmt = isAdminUid(c.uid);
+              const adminCls = isAdminCmt ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+              const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${escapeHtml(c.name || 'Thành viên')}">`;
+              const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-comm') : avatarImg;
               const movieBadge = c.movieName
                 ? `<div style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
                 : '';
 
               return `
-                <div class="top-cmt-card" data-slug="${safeSlug}" title="Bấm để xem phim này">
-                  <img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${escapeHtml(c.name || 'Thành viên')}">
+                <div class="top-cmt-card${adminCls}" data-slug="${safeSlug}" title="Bấm để xem phim này">
+                  ${avatarHtml}
                   <div class="top-cmt-body">
                     ${movieBadge}
-                    <div class="top-cmt-user" style="display:flex;align-items:center;gap:5px;"><span>${escapeHtml(c.name || 'Thành viên')}</span>${renderRoleBadgeHtml(c.uid, false)}</div>
+                    <div class="top-cmt-user" style="display:flex;align-items:center;gap:5px;"><span>${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}</div>
                     <div class="top-cmt-text">${escapeHtml(c.content || '')}</div>
                     <div class="top-cmt-footer">
                       <span>${timeAgo}</span>
@@ -1728,7 +1860,7 @@
                   <img src="${escapeHtml(safeAvatar)}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="${escapeHtml(c.name || 'Thành viên')}">
                   <div style="overflow:hidden;flex:1;">
                     <div style="font-weight:700;font-size:0.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px;">
-                      <span>${escapeHtml(c.name || 'Thành viên')}</span>${renderRoleBadgeHtml(c.uid, false)}
+                      <span>${escapeHtml(c.name || 'Thành viên')}</span>${renderIdentityBadgeHtml(c.uid, false)}
                       <span style="font-size:0.68rem;color:var(--text-muted);font-weight:normal;">• ${timeAgo}</span>
                     </div>
                     <div style="font-size:0.76rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -1785,6 +1917,7 @@
           }
           let html = '';
           const memberUid = isSignedInMember() ? currentUser.uid : null;
+          const adminOnlineNow = isAdminCurrentlyOnline();
 
           snapshot.forEach(doc => {
             const c = doc.data();
@@ -1797,6 +1930,10 @@
             const isLiked = Boolean(memberUid && (c.likes || []).includes(memberUid));
             const isDisliked = Boolean(memberUid && (c.dislikes || []).includes(memberUid));
             const safeContent = escapeHtml(c.content || '');
+            const cIsAdmin = isAdminUid(c.uid);
+            const cAdminCls = cIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+            const cAvatarImg = `<img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">`;
+            const cAvatarHtml = cIsAdmin ? renderAdminAvatarWrapHtml(cAvatarImg) : cAvatarImg;
 
             let repliesHtml = '';
             if (Array.isArray(c.replies) && c.replies.length > 0) {
@@ -1805,11 +1942,15 @@
                 const rName = escapeHtml(r.name || 'Thành viên');
                 const rAvatar = sanitizeUrl(r.avatar, defaultAvatar);
                 const rTime = escapeHtml(new Date(r.timestamp).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+                const rIsAdmin = isAdminUid(r.uid);
+                const rAdminCls = rIsAdmin ? ` is-admin-comment${adminOnlineNow ? ' is-admin-online' : ''}` : '';
+                const rAvatarImg = `<img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">`;
+                const rAvatarHtml = rIsAdmin ? renderAdminAvatarWrapHtml(rAvatarImg, 'is-sm') : rAvatarImg;
                 return `
-                  <div class="comment-item" style="margin-top:12px;">
-                    <img src="${escapeHtml(rAvatar)}" style="width:32px;height:32px;" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}" title="Soi hồ sơ" alt="${rName}">
+                  <div class="comment-item${rAdminCls}" style="margin-top:12px;">
+                    ${rAvatarHtml}
                     <div class="comment-content-box" style="padding:10px;">
-                      <div class="c-name"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span> ${renderRoleBadgeHtml(r.uid, false)} <span class="c-time">${rTime}</span></div>
+                      <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${rUid}" data-name="${rName}" data-avatar="${escapeHtml(rAvatar)}">${rName}</span>${renderIdentityBadgeHtml(r.uid, false)}</span><span class="c-time">${rTime}</span></div>
                       <div class="c-text" style="font-size:0.88rem; margin-bottom:0;">${escapeHtml(r.content || '')}</div>
                     </div>
                   </div>
@@ -1818,10 +1959,10 @@
             }
 
             html += `
-              <div class="comment-item">
-                <img src="${escapeHtml(safeAvatar)}" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}" title="Soi hồ sơ" alt="${safeName}">
+              <div class="comment-item${cAdminCls}">
+                ${cAvatarHtml}
                 <div class="comment-content-box">
-                  <div class="c-name"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span> ${renderRoleBadgeHtml(c.uid, false)} <span class="c-time">${timeStr}</span></div>
+                  <div class="c-name"><span class="c-author-wrap"><span class="clickable-name" data-action="profile" data-uid="${safeUid}" data-name="${safeName}" data-avatar="${escapeHtml(safeAvatar)}">${safeName}</span>${renderIdentityBadgeHtml(c.uid, false)}</span><span class="c-time">${timeStr}</span></div>
                   <div class="c-text">${safeContent}</div>
                   <div class="c-actions">
                     <button type="button" class="btn-action ${isLiked ? 'liked' : ''}" data-action="vote" data-slug="${safeSlug}" data-cid="${safeCid}" data-vote="like"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${(c.likes || []).length || ''}</button>
