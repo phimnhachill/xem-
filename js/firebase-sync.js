@@ -1,16 +1,49 @@
     // ========================================================
-    // ĐỊNH VỊ CƠ BẢN (CHỈ LẤY THÀNH PHỐ, KHÔNG LƯU NHÀ MẠNG ORG)
+    // ĐỊNH VỊ CƠ BẢN (CHỈ LẤY THÀNH PHỐ, CACHE LOCALSTORAGE + COOLDOWN 429)
     // ========================================================
+    const GEO_CACHE_KEY = 'phimnha_geo_cache_v1';
+    const GEO_COOLDOWN_KEY = 'phimnha_geo_cooldown_until';
+    const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+    const GEO_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
     async function fetchMyLocationInfo() {
+      myLocationData.org = "";
+      const now = Date.now();
+      try {
+        const rawCache = localStorage.getItem(GEO_CACHE_KEY);
+        if (rawCache) {
+          const parsed = JSON.parse(rawCache);
+          if (parsed && typeof parsed.city === 'string' && parsed.city && (now - (parsed.ts || 0) < GEO_CACHE_TTL_MS)) {
+            myLocationData.city = parsed.city;
+            return;
+          }
+        }
+        const cooldownUntil = Number(localStorage.getItem(GEO_COOLDOWN_KEY) || 0);
+        if (cooldownUntil > now) {
+          if (!myLocationData.city) myLocationData.city = "Trái Đất";
+          return;
+        }
+      } catch (e) {}
+
       try {
         const res = await fetch('https://ipapi.co/json/');
+        if (res.status === 429 || !res.ok) {
+          try { localStorage.setItem(GEO_COOLDOWN_KEY, String(now + GEO_COOLDOWN_MS)); } catch (e) {}
+          myLocationData.city = "Trái Đất";
+          return;
+        }
         const data = await res.json();
         if (data && data.city) {
           myLocationData.city = `${data.city}, ${data.country_code || 'VN'}`;
+          try {
+            localStorage.setItem(GEO_CACHE_KEY, JSON.stringify({ city: myLocationData.city, ts: now }));
+            localStorage.removeItem(GEO_COOLDOWN_KEY);
+          } catch (e) {}
         } else {
           myLocationData.city = "Trái Đất";
         }
       } catch (e) {
+        try { localStorage.setItem(GEO_COOLDOWN_KEY, String(now + GEO_COOLDOWN_MS)); } catch (err) {}
         myLocationData.city = "Hệ Mặt Trời";
       }
       myLocationData.org = "";
@@ -840,33 +873,40 @@
     let isOnlineListDelegationBound = false;
     const ONLINE_ACTIVE_WINDOW_MS = 180000; // 3 phút để tránh rớt người dùng khi iPhone/tab ngủ ngắn
 
+    function getSafePresenceAvatar() {
+      const myAvt = getMyAvatar();
+      if (myAvt && !myAvt.startsWith('data:') && myAvt.length <= 500) {
+        return myAvt;
+      }
+      if (isSignedInMember(currentUser) && currentUser.photoURL) {
+        const safePhoto = sanitizeUrl(currentUser.photoURL, '');
+        if (safePhoto && !safePhoto.startsWith('data:') && safePhoto.length <= 500) {
+          return safePhoto;
+        }
+      }
+      return defaultAvatar;
+    }
+
     function updateOnlinePresence(forceAvatar = false) {
       if (!currentUser || document.visibilityState === 'hidden') return;
       const uid = currentUser.uid;
       const isWatching = currentPlayingMovie ? currentPlayingMovie.name : null;
+      const safeAvatar = getSafePresenceAvatar();
+      lastSyncedPresenceAvatar = safeAvatar;
 
       const payload = {
         uid: uid,
         name: getMyName().slice(0, 50),
+        avatar: safeAvatar,
         isMember: isSignedInMember(),
         status: isWatching ? `Đang xem: ${String(isWatching).slice(0, 80)}` : 'Đang lướt web',
         lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
-        locationInfo: { city: myLocationData.city || "Ẩn danh" }
+        locationInfo: { city: String(myLocationData.city || "Ẩn danh").slice(0, 60) }
       };
 
-      const myAvt = getMyAvatar();
-      const isDataUrl = myAvt.startsWith('data:');
-      if (forceAvatar || !isDataUrl || lastSyncedPresenceAvatar !== myAvt) {
-        if (!isDataUrl || myAvt.length < 25000) {
-          payload.avatar = myAvt;
-          lastSyncedPresenceAvatar = myAvt;
-        } else {
-          payload.avatar = defaultAvatar;
-          lastSyncedPresenceAvatar = defaultAvatar;
-        }
-      }
-
-      db.collection('online_presence').doc(uid).set(payload, { merge: true }).catch(() => {});
+      db.collection('online_presence').doc(uid).set(payload).catch(err => {
+        console.warn('[online_presence] Cập nhật thất bại:', err && err.code ? err.code : err, err && err.message ? err.message : '');
+      });
     }
 
     function startPresenceHeartbeat() {
@@ -917,9 +957,8 @@
             if (d.lastSeen && typeof d.lastSeen.toMillis === 'function') {
               ts = d.lastSeen.toMillis();
               if (ts > latestServerTime) latestServerTime = ts;
-            } else if (typeof d.lastSeen === 'number') {
+            } else if (typeof d.lastSeen === 'number' && Number.isFinite(d.lastSeen)) {
               ts = d.lastSeen;
-              if (ts > latestServerTime) latestServerTime = ts;
             }
             docsList.push({ ...d, uid, _ts: ts, _pending: pending });
           } catch (e) {}
