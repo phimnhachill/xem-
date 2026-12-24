@@ -1789,8 +1789,9 @@
           if (!band) return;
           const textStr = tokens.join('  ✦  ') + '  ✦  ';
           const graphemes = splitVietnameseGraphemes(textStr);
-          const isMobile = session.w <= 520;
-          const fontSize = isMobile ? 16 : 21;
+          const minDim = Math.min(session.w || 360, session.h || 640);
+          const isCompact = (session.w <= 520) || (session.h <= 520);
+          const fontSize = Math.max(13, Math.min(isCompact ? 16 : 21, Math.round(minDim * 0.044)));
           ctxFront.save();
           ctxFront.font = `900 ${fontSize}px ${RIBBON_FONT_FAMILY}`;
           const chars = graphemes.map(ch => ({
@@ -1807,12 +1808,13 @@
         }
 
         function evalRibbonPoint(band, theta, timeSec, w, h, collapseProg) {
-          const isMobile = w <= 520;
-          const baseRx = isMobile ? Math.min(w * 0.42, 175) : Math.min(w * 0.34, 340);
+          const isCompact = w <= 520 || h <= 520;
+          const baseRx = Math.min(w * (isCompact ? 0.42 : 0.34), h * 0.44, isCompact ? 175 : 340);
           const shrink = 1 - collapseProg * 0.94;
           const rx = baseRx * band.rxFactor * shrink;
-          const ry = rx * band.ryRatio;
-          const waveAmp = (isMobile ? band.waveAmpMobile : band.waveAmpDesk) * shrink;
+          const ry = Math.min(rx * band.ryRatio, h * 0.16);
+          const hScale = Math.min(1, h / 520);
+          const waveAmp = (isCompact ? band.waveAmpMobile : band.waveAmpDesk) * hScale * shrink;
 
           const cosT = Math.cos(band.tiltRad);
           const sinT = Math.sin(band.tiltRad);
