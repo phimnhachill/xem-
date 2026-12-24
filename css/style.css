@@ -191,14 +191,23 @@ body.theme-xmas.snow-off .btn-snow-toggle { color: var(--text-muted); border-col
 }
 .hero-backdrop {
   position: absolute; inset: 0; background-color: var(--surface);
-  background-size: cover; background-position: center 22%; transform: scale(1.015);
+  background-size: cover; background-position: center 22%;
+  transform-origin: center center;
+  transform: scale(1.02) translate3d(0, 0, 0);
+  will-change: transform;
+  pointer-events: none;
+  animation: heroKenBurns 20s ease-in-out infinite alternate;
   transition: opacity 0.5s ease;
 }
+@keyframes heroKenBurns {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.075) translate3d(-1.5%, -1%, 0); }
+}
 .hero-vignette {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(10, 10, 12, 0.14) 0%, rgba(10, 10, 12, 0.32) 44%, rgba(10, 10, 12, 0.9) 82%, var(--bg) 100%),
-    linear-gradient(90deg, rgba(10, 10, 12, 0.92) 0%, rgba(10, 10, 12, 0.62) 42%, rgba(10, 10, 12, 0) 76%);
+    linear-gradient(180deg, rgba(10, 10, 12, 0.18) 0%, rgba(10, 10, 12, 0.38) 42%, rgba(10, 10, 12, 0.92) 80%, var(--bg) 100%),
+    linear-gradient(90deg, rgba(10, 10, 12, 0.94) 0%, rgba(10, 10, 12, 0.68) 44%, rgba(10, 10, 12, 0.18) 72%, rgba(10, 10, 12, 0) 86%);
 }
 .hero-inner {
   position: relative; z-index: 2; width: 100%; max-width: 1440px; margin: 0 auto;
@@ -3431,7 +3440,11 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   /* Hero gọn, lộ ngay kệ 16:9 phía dưới */
   .hero-container { min-height: 295px; margin-bottom: 18px; }
   .hero-inner { padding: 56px var(--gutter) 18px; }
-  .hero-vignette { background: linear-gradient(180deg, rgba(10, 10, 12, 0.16) 0%, rgba(10, 10, 12, 0.48) 44%, rgba(10, 10, 12, 0.92) 78%, var(--bg) 100%); }
+  .hero-vignette {
+    background:
+      linear-gradient(180deg, rgba(10, 10, 12, 0.2) 0%, rgba(10, 10, 12, 0.52) 44%, rgba(10, 10, 12, 0.94) 78%, var(--bg) 100%),
+      linear-gradient(90deg, rgba(10, 10, 12, 0.72) 0%, rgba(10, 10, 12, 0.28) 55%, rgba(10, 10, 12, 0) 100%);
+  }
   .hero-desc { font-size: 0.84rem; margin-bottom: 14px; }
   .btn-hero-play, .btn-hero-detail { padding: 9px 16px; font-size: 0.86rem; }
 
@@ -4692,6 +4705,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .profile-card.is-admin-dossier .public-modal-bio,
   .profile-card.is-admin-dossier .public-stat-strip,
   .profile-card.is-admin-dossier .public-action-bar { animation: none !important; }
+  .hero-backdrop { animation: none !important; transform: scale(1) !important; will-change: auto; }
   .comment-item.is-admin-comment > .comment-content-box::after,
   .top-cmt-card.is-admin-comment::after,
   .admin-dossier-sheen,
