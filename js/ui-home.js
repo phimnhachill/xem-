@@ -1,26 +1,8 @@
     // ========================================================
-    // TIỆN ÍCH NHỎ & BẬT/TẮT TUYẾT GIÁNG SINH
+    // TIỆN ÍCH NHỎ & MÈO CAM THƯƠNG HIỆU
     // ========================================================
     function safeSlugAttr(slug) {
       return escapeHtml(slug || '').replace(/'/g, '&#39;');
-    }
-
-    function initSnowPreference() {
-      try {
-        const isOff = localStorage.getItem('phimnha_snow_off') === '1';
-        document.body.classList.toggle('snow-off', isOff);
-        const btn = document.getElementById('btnToggleSnow');
-        if (btn) btn.setAttribute('aria-pressed', String(!isOff));
-      } catch (e) {}
-    }
-
-    function toggleSnowEffect() {
-      const willTurnOff = !document.body.classList.contains('snow-off');
-      document.body.classList.toggle('snow-off', willTurnOff);
-      const btn = document.getElementById('btnToggleSnow');
-      if (btn) btn.setAttribute('aria-pressed', String(!willTurnOff));
-      try { localStorage.setItem('phimnha_snow_off', willTurnOff ? '1' : '0'); } catch (e) {}
-      showToast(willTurnOff ? 'Đã tắt tuyết rơi.' : 'Đã bật tuyết rơi Giáng Sinh.');
     }
 
     function initBrandCatPurr() {
@@ -262,6 +244,9 @@
       const syncLock = () => {
         const isOpen = getComputedStyle(modal).display !== 'none';
         document.body.classList.toggle('player-open', isOpen);
+        if (window.SeasonalFX && typeof window.SeasonalFX.syncPlaybackState === 'function') {
+          window.SeasonalFX.syncPlaybackState();
+        }
         if (wasOpen && !isOpen && isSignedInMember()) {
           loadPersonalShelves(currentUser);
         }
@@ -850,7 +835,9 @@
     }
 
     window.onload = async () => {
-      initSnowPreference();
+      if (window.SeasonalFX && typeof window.SeasonalFX.init === 'function') {
+        window.SeasonalFX.init();
+      }
       initBrandCatPurr();
       initInboxDotObserver();
       initPlayerScrollLockObserver();
@@ -862,7 +849,12 @@
       initVideoProgressTracking();
       initDoubleTapAndShortcuts();
       if (typeof auth !== 'undefined' && auth && typeof auth.onAuthStateChanged === 'function') {
-        auth.onAuthStateChanged((user) => loadPersonalShelves(user));
+        auth.onAuthStateChanged((user) => {
+          loadPersonalShelves(user);
+          if (window.SeasonalFX && typeof window.SeasonalFX.syncAdminPreviewUI === 'function') {
+            window.SeasonalFX.syncAdminPreviewUI();
+          }
+        });
       }
       fetchMovies(1);
       initLazyCatalogShelves();

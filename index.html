@@ -23,17 +23,12 @@
   <!-- HLS.JS: TIÊU DIỆT QUẢNG CÁO CỜ BẠC -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
 
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=33">
 </head>
 <body class="theme-xmas">
 
-  <!-- TUYẾT RƠI NHẸ CSS THUẦN (BẬT/TẮT ĐƯỢC, TẮT KHI REDUCED MOTION) -->
-  <div class="xmas-snow" id="xmasSnow" aria-hidden="true">
-    <span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span>
-  </div>
+  <!-- HIỆU ỨNG 4 MÙA TỰ ĐỘNG THEO THỜI GIAN (CANVAS NHẸ, TẠM DỪNG KHI XEM PHIM/ẨN TAB) -->
+  <canvas class="seasonal-fx-canvas" id="seasonalCanvas" aria-hidden="true"></canvas>
 
   <!-- BẢNG THÔNG BÁO MIỄN TRỪ TRÁCH NHIỆM -->
   <div class="disclaimer-modal" id="disclaimerModal">
@@ -183,6 +178,21 @@
                 <button type="button" class="btn-admin-theme-preview" onclick="previewAdminDossier()">Xem thử hồ sơ</button>
                 <button type="button" class="btn-admin-theme-save" id="btnSaveAdminTheme" onclick="saveAdminTheme()">Lưu diện mạo</button>
               </div>
+            </div>
+          </div>
+
+          <!-- XEM TRƯỚC HIỆU ỨNG 4 MÙA (CHỈ ADMIN) -->
+          <div class="admin-season-section" id="adminSeasonSection" style="display:none;">
+            <div class="admin-season-head">
+              <span class="admin-season-title">Hiệu ứng 4 mùa</span>
+              <strong class="admin-season-current" id="adminSeasonCurrentLabel">Tự động</strong>
+            </div>
+            <div class="admin-season-pills" role="radiogroup" aria-label="Xem trước hiệu ứng 4 mùa (chỉ Admin)">
+              <button type="button" class="admin-season-chip is-active" data-season-mode="auto" role="radio" aria-checked="true" onclick="setAdminSeasonPreview('auto')">Tự động</button>
+              <button type="button" class="admin-season-chip" data-season-mode="spring" role="radio" aria-checked="false" onclick="setAdminSeasonPreview('spring')">Xuân</button>
+              <button type="button" class="admin-season-chip" data-season-mode="summer" role="radio" aria-checked="false" onclick="setAdminSeasonPreview('summer')">Hè</button>
+              <button type="button" class="admin-season-chip" data-season-mode="autumn" role="radio" aria-checked="false" onclick="setAdminSeasonPreview('autumn')">Thu</button>
+              <button type="button" class="admin-season-chip" data-season-mode="winter" role="radio" aria-checked="false" onclick="setAdminSeasonPreview('winter')">Đông</button>
             </div>
           </div>
 
@@ -451,7 +461,7 @@
         <strong id="onlineCountText">1</strong>
       </button>
 
-      <button type="button" class="btn-icon-top btn-snow-toggle" id="btnToggleSnow" onclick="toggleSnowEffect()" title="Bật/tắt tuyết rơi" aria-label="Bật hoặc tắt hiệu ứng tuyết rơi" aria-pressed="true">
+      <button type="button" class="btn-icon-top btn-snow-toggle" id="btnToggleSnow" onclick="toggleSeasonalEffect()" title="Bật/tắt hiệu ứng theo mùa" aria-label="Bật hoặc tắt hiệu ứng theo mùa" aria-pressed="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 2v20M4.93 7l14.14 10M19.07 7 4.93 17"></path>
           <path d="m10 4 2 2 2-2M10 20l2-2 2 2"></path>
@@ -1117,8 +1127,9 @@
   <script src="js/config.js?v=5"></script>
   <script src="js/utils.js?v=6"></script>
   <script src="js/poke-fx.js?v=10"></script>
-  <script src="js/firebase-sync.js?v=23"></script>
+  <script src="js/firebase-sync.js?v=24"></script>
   <script src="js/player.js?v=6"></script>
-  <script src="js/ui-home.js?v=6"></script>
+  <script src="js/seasonal-fx.js?v=2"></script>
+  <script src="js/ui-home.js?v=8"></script>
 </body>
 </html>

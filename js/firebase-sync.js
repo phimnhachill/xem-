@@ -877,6 +877,9 @@
           if (themeGrid) themeGrid.innerHTML = '';
         }
       }
+      if (window.SeasonalFX && typeof window.SeasonalFX.syncAdminPreviewUI === 'function') {
+        window.SeasonalFX.syncAdminPreviewUI();
+      }
       document.getElementById('inputNewDisplayName').value = currentUser.displayName || '';
       document.getElementById('statLocation').textContent = normalizeLocationCity(myLocationData.city);
       switchProfileTab('info');
@@ -1098,6 +1101,9 @@
       if (confirm("Bạn có chắc muốn đăng xuất?")) {
         anonSignInAttempted = false;
         stopPresenceHeartbeat();
+        if (window.SeasonalFX && typeof window.SeasonalFX.clearAdminPreview === 'function') {
+          window.SeasonalFX.clearAdminPreview();
+        }
         auth.signOut();
         closeProfileModal();
         showToast("Đã đăng xuất tài khoản.");

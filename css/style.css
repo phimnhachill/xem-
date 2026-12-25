@@ -44,36 +44,15 @@ input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 
 ::-webkit-scrollbar-thumb { background: #2c2c32; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
-/* ---------- Tuyết rơi siêu nhẹ CSS thuần (16 hạt) ---------- */
-.xmas-snow { display: none; position: fixed; inset: 0; z-index: var(--snow-z); pointer-events: none; overflow: hidden; }
-body.theme-xmas:not(.snow-off) .xmas-snow { display: block; }
-body.player-open .xmas-snow { display: none; }
-.xmas-snow span {
-  position: absolute; top: -10px; border-radius: 50%; background: rgba(245, 242, 237, 0.55);
-  width: 3px; height: 3px; opacity: 0; animation: xmasFall linear infinite; will-change: transform;
+/* ---------- Hiệu ứng 4 mùa tự động (Canvas siêu nhẹ, không chặn thao tác) ---------- */
+.seasonal-fx-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: var(--snow-z); pointer-events: none; display: block;
 }
-.xmas-snow span:nth-child(1) { left: 4%; animation-duration: 14s; animation-delay: 0s; width: 3px; height: 3px; }
-.xmas-snow span:nth-child(2) { left: 10%; animation-duration: 18s; animation-delay: -4s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(3) { left: 17%; animation-duration: 13s; animation-delay: -9s; width: 4px; height: 4px; }
-.xmas-snow span:nth-child(4) { left: 24%; animation-duration: 20s; animation-delay: -2s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(5) { left: 31%; animation-duration: 15s; animation-delay: -7s; width: 3px; height: 3px; }
-.xmas-snow span:nth-child(6) { left: 38%; animation-duration: 17s; animation-delay: -11s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(7) { left: 45%; animation-duration: 12s; animation-delay: -3s; width: 4px; height: 4px; }
-.xmas-snow span:nth-child(8) { left: 52%; animation-duration: 19s; animation-delay: -8s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(9) { left: 59%; animation-duration: 14s; animation-delay: -1s; width: 3px; height: 3px; }
-.xmas-snow span:nth-child(10) { left: 66%; animation-duration: 16s; animation-delay: -6s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(11) { left: 72%; animation-duration: 13s; animation-delay: -10s; width: 4px; height: 4px; }
-.xmas-snow span:nth-child(12) { left: 78%; animation-duration: 21s; animation-delay: -5s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(13) { left: 84%; animation-duration: 15s; animation-delay: -12s; width: 3px; height: 3px; }
-.xmas-snow span:nth-child(14) { left: 90%; animation-duration: 17s; animation-delay: -2.5s; width: 2px; height: 2px; }
-.xmas-snow span:nth-child(15) { left: 95%; animation-duration: 14s; animation-delay: -8.5s; width: 3px; height: 3px; }
-.xmas-snow span:nth-child(16) { left: 21%; animation-duration: 16s; animation-delay: -13s; width: 3px; height: 3px; }
-@keyframes xmasFall {
-  0% { transform: translate3d(0, -10px, 0); opacity: 0; }
-  10% { opacity: 0.45; }
-  85% { opacity: 0.35; }
-  100% { transform: translate3d(18px, 102vh, 0); opacity: 0; }
-}
+.seasonal-fx-canvas.is-hidden,
+body.seasonal-off .seasonal-fx-canvas,
+body.snow-off .seasonal-fx-canvas,
+body.player-open .seasonal-fx-canvas { display: none; }
 
 /* ---------- Header tối giản ---------- */
 header {
@@ -171,9 +150,9 @@ body.theme-xmas .cat-xmas-hat { display: block; }
 }
 .btn-icon-top svg { width: 16px; height: 16px; }
 .btn-icon-top:hover { color: var(--accent-text); border-color: rgba(158, 17, 29, 0.65); }
-.btn-snow-toggle { display: none; }
-body.theme-xmas .btn-snow-toggle { display: inline-flex; color: var(--accent-text); border-color: rgba(158, 17, 29, 0.55); }
-body.theme-xmas.snow-off .btn-snow-toggle { color: var(--text-muted); border-color: var(--border); opacity: 0.65; }
+.btn-snow-toggle { display: inline-flex; color: var(--accent-text); border-color: rgba(158, 17, 29, 0.55); }
+body.seasonal-off .btn-snow-toggle,
+body.snow-off .btn-snow-toggle { color: var(--text-muted); border-color: var(--border); opacity: 0.65; }
 
 .btn-auth {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; cursor: pointer;
@@ -4645,7 +4624,43 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   font-size: 0.8rem; font-weight: 700;
   transition: background var(--ease);
 }
+
+/* Bộ xem trước hiệu ứng 4 mùa (chỉ hiện cho Admin trong Hồ sơ) */
+.admin-season-section {
+  margin-bottom: 14px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--adm-border-soft, rgba(232, 192, 125, 0.22));
+}
+.admin-season-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; font-size: 0.78rem;
+}
+.admin-season-title { color: rgba(245, 242, 237, 0.78); font-weight: 600; }
+.admin-season-current {
+  color: var(--adm-border, #e8c07d); font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.admin-season-pills {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
+}
+.admin-season-chip {
+  padding: 6px 4px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.04); color: rgba(245, 242, 237, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.73rem; font-weight: 600; text-align: center; white-space: nowrap;
+  transition: background var(--ease), border-color var(--ease), color var(--ease);
+}
+.admin-season-chip.is-active {
+  background: rgba(158, 17, 29, 0.26);
+  border-color: var(--adm-border, #e8c07d);
+  color: #f5f2ed;
+}
 @media (hover: hover) and (pointer: fine) {
+  .admin-season-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--adm-border, rgba(232, 192, 125, 0.5));
+    color: #f5f2ed;
+  }
   .admin-theme-toggle:hover {
     background: rgba(255, 255, 255, 0.06);
     border-color: var(--adm-border, #e8c07d);
@@ -4662,7 +4677,7 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas-snow, .cat-hearts, .admin-badge-embers, .admin-stamp-fx, .admin-dust-mote { display: none !important; }
+  .seasonal-fx-canvas:not(.is-user-enabled), .cat-hearts, .admin-badge-embers, .admin-stamp-fx, .admin-dust-mote { display: none !important; }
   .brand-cat-btn.is-purring .cat-head-group,
   .admin-ticket-foil,
   .admin-avatar-halo,
