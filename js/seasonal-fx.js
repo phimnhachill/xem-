@@ -81,24 +81,24 @@
 
       autumn: {
         name: 'Thu',
-        effectLabel: 'lá rơi mùa Thu',
+        effectLabel: 'lá phong mùa Thu',
         shape: 'leaf',
         count: { mobile: 15, desktop: 25 },
-        size: [6.4, 10.0],
-        speedY: [17, 29],
+        size: [8.8, 13.4],
+        speedY: [16, 28],
         driftX: [3, 11],
-        swayAmp: [16, 30],
-        swayFreq: [0.32, 0.60],
-        rotSpeed: [-0.34, 0.34],
-        flutterFreq: [0.45, 0.90],
-        opacityScale: 0.94,
+        swayAmp: [18, 34],
+        swayFreq: [0.30, 0.56],
+        rotSpeed: [-0.30, 0.30],
+        flutterFreq: [0.42, 0.85],
+        opacityScale: 0.96,
         fadeOutStart: 0.84,
         fadeOutEnd: 1.0,
-        colors: ['#c7954c', '#b57440', '#9f5d3b', '#d1aa67'],
+        colors: ['#d6993a', '#c97e2f', '#deab4b', '#ba6b2a'],
         iconSvg:
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-          '<path d="M19.5 4.5C12.2 4.8 6.8 8.7 5.5 15.8c-.2 1.1.7 2 1.8 1.8 7.1-1.3 11-6.7 12.2-13.1Z"></path>' +
-          '<path d="M5 19c2.8-2.8 6.4-6.4 10.8-10.2"></path>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M12 2.8 14.2 7.6l4.4-1.4-1.5 4.2 3.5 2-4.4 3.2-4.2-.5-4.2.5-4.4-3.2 3.5-2-1.5-4.2 4.4 1.4L12 2.8Z"></path>' +
+          '<path d="M12 10.5v10.7"></path>' +
           '</svg>'
       },
 
@@ -322,28 +322,75 @@
   }
 
   function drawLeaf(ctx, p, t) {
-    const flutter = p.flutterFreq > 0 ? 0.76 + 0.24 * Math.sin(t * p.flutterFreq + p.flutterPhase) : 1;
-    const swayTilt = Math.cos(t * p.swayFreq + p.phase) * 0.28;
-    const len = p.size;
-    const wid = p.size * 0.44;
+    const flutter = p.flutterFreq > 0 ? 0.78 + 0.22 * Math.sin(t * p.flutterFreq + p.flutterPhase) : 1;
+    const swayTilt = Math.cos(t * p.swayFreq + p.phase) * 0.32;
+    const r = p.size * 0.58;
 
     ctx.rotate(p.angle + swayTilt);
     ctx.scale(1, flutter);
 
+    // Dáng lá phong 5 thùy nhọn đối xứng (giống lá phong vàng cam mùa thu)
     ctx.beginPath();
-    ctx.moveTo(0, -len * 0.58);
-    ctx.bezierCurveTo(wid * 0.95, -len * 0.18, wid * 0.78, len * 0.26, 0, len * 0.56);
-    ctx.bezierCurveTo(-wid * 0.78, len * 0.26, -wid * 0.95, -len * 0.18, 0, -len * 0.58);
+    ctx.moveTo(0, -r * 1.04);
+    // Thùy giữa -> mép răng cưa nhẹ -> khe trên phải
+    ctx.lineTo(r * 0.13, -r * 0.74);
+    ctx.lineTo(r * 0.24, -r * 0.77);
+    ctx.lineTo(r * 0.25, -r * 0.44);
+    // Thùy trên phải (xòe chéo)
+    ctx.lineTo(r * 0.49, -r * 0.60);
+    ctx.lineTo(r * 0.50, -r * 0.49);
+    ctx.lineTo(r * 0.82, -r * 0.50);
+    ctx.lineTo(r * 0.63, -r * 0.24);
+    ctx.lineTo(r * 0.69, -r * 0.17);
+    ctx.lineTo(r * 0.46, -r * 0.08);
+    // Thùy dưới phải (xòe ngang)
+    ctx.lineTo(r * 0.94, r * 0.09);
+    ctx.lineTo(r * 0.60, r * 0.27);
+    ctx.lineTo(r * 0.45, r * 0.35);
+    ctx.quadraticCurveTo(r * 0.22, r * 0.37, r * 0.05, r * 0.46);
+    // Gốc lá -> đối xứng nửa trái
+    ctx.lineTo(-r * 0.05, r * 0.46);
+    ctx.quadraticCurveTo(-r * 0.22, r * 0.37, -r * 0.45, r * 0.35);
+    ctx.lineTo(-r * 0.60, r * 0.27);
+    ctx.lineTo(-r * 0.94, r * 0.09);
+    // Thùy dưới trái -> khe giữa trái
+    ctx.lineTo(-r * 0.46, -r * 0.08);
+    ctx.lineTo(-r * 0.69, -r * 0.17);
+    ctx.lineTo(-r * 0.63, -r * 0.24);
+    // Thùy trên trái
+    ctx.lineTo(-r * 0.82, -r * 0.50);
+    ctx.lineTo(-r * 0.50, -r * 0.49);
+    ctx.lineTo(-r * 0.49, -r * 0.60);
+    ctx.lineTo(-r * 0.25, -r * 0.44);
+    ctx.lineTo(-r * 0.24, -r * 0.77);
+    ctx.lineTo(-r * 0.13, -r * 0.74);
     ctx.closePath();
+
     ctx.fillStyle = p.color;
     ctx.fill();
 
-    // Gân lá và cuống siêu mảnh
+    // Cuống lá và hệ gân chân vịt nâu đỏ ấm tỏa ra 5 thùy
     ctx.beginPath();
-    ctx.moveTo(0, -len * 0.44);
-    ctx.lineTo(0, len * 0.66);
-    ctx.strokeStyle = 'rgba(26, 16, 10, 0.28)';
-    ctx.lineWidth = 0.65;
+    // Cuống mảnh hơi cong nhẹ
+    ctx.moveTo(0, r * 0.44);
+    ctx.quadraticCurveTo(r * 0.04, r * 0.68, r * 0.02, r * 0.88);
+    // Gân chính giữa
+    ctx.moveTo(0, r * 0.44);
+    ctx.lineTo(0, -r * 0.80);
+    // 2 gân thùy trên
+    ctx.moveTo(0, r * 0.40);
+    ctx.lineTo(r * 0.62, -r * 0.36);
+    ctx.moveTo(0, r * 0.40);
+    ctx.lineTo(-r * 0.62, -r * 0.36);
+    // 2 gân thùy dưới (vẽ trên lớp trung/gần để giữ nét mảnh sạch)
+    if (p.layerIdx > 0) {
+      ctx.moveTo(0, r * 0.42);
+      ctx.lineTo(r * 0.72, r * 0.07);
+      ctx.moveTo(0, r * 0.42);
+      ctx.lineTo(-r * 0.72, r * 0.07);
+    }
+    ctx.strokeStyle = 'rgba(130, 38, 12, 0.44)';
+    ctx.lineWidth = Math.max(0.55, r * 0.095);
     ctx.lineCap = 'round';
     ctx.stroke();
   }
