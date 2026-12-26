@@ -43,6 +43,28 @@ input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: #2c2c32; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+@supports not selector(::-webkit-scrollbar) {
+  html, .player-modal, .episodes-grid, .search-results-dropdown, .boutique-scroll-body, .lib-content {
+    scrollbar-width: thin;
+    scrollbar-color: #2c2c32 var(--bg);
+  }
+}
+
+/* ---------- Tiểu tiết số động & fade-in ảnh bìa ---------- */
+.online-badge strong,
+#sheetOnlineCount,
+#commentCount,
+#modalOnlineCount,
+.top-cmt-likes,
+.page-btn,
+.inbox-badge-count,
+.lib-badge-time,
+.btn-action,
+.btn-speed-cycle,
+.player-hud { font-variant-numeric: tabular-nums; }
+
+img.img-fade { opacity: 0; transition: opacity 0.22s ease; }
+img.img-fade.is-loaded { opacity: 1; }
 
 /* ---------- Hiệu ứng 4 mùa tự động (Canvas siêu nhẹ, không chặn thao tác) ---------- */
 .seasonal-fx-canvas {
@@ -129,8 +151,9 @@ body.theme-xmas .cat-xmas-hat { display: block; }
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
 }
-.search-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+.search-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background-color var(--ease); }
 .search-item:last-child { border-bottom: none; }
+.search-item.is-active { background: var(--surface-elevated); }
 @media (hover: hover) and (pointer: fine) {
   .search-item:hover { background: var(--surface-elevated); }
 }
@@ -284,7 +307,7 @@ body.theme-xmas .shelf-xmas .shelf-title::before {
   transition: border-color var(--ease);
 }
 .shelf-card-16x9:focus-visible .card16-thumb { border-color: rgba(158, 17, 29, 0.75); }
-.card16-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.card16-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.22s ease, opacity 0.22s ease; }
 @media (hover: hover) and (pointer: fine) {
   .shelf-more-btn:hover { color: var(--accent-text); }
   .shelf-arrow:hover:not(:disabled) { color: var(--accent-text); border-color: rgba(158, 17, 29, 0.65); }
@@ -373,7 +396,7 @@ body.theme-xmas .section-title::before { background: var(--xmas-red); }
 .movie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 18px 14px; }
 .movie-card { min-width: 0; display: flex; flex-direction: column; cursor: pointer; background: transparent; border: none; }
 .movie-poster-wrap { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-card); background: var(--surface); }
-.movie-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.movie-poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.22s ease, opacity 0.22s ease; }
 @media (hover: hover) and (pointer: fine) {
   .movie-card:hover .movie-poster-wrap img { transform: scale(1.04); }
 }
@@ -600,7 +623,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   padding: 0 0 calc(40px + env(safe-area-inset-bottom));
   background: #0a0a0c;
+  animation: playerFadeIn 0.19s ease;
 }
+@keyframes playerFadeIn { from { opacity: 0; } to { opacity: 1; } }
 .player-stage {
   width: 100%;
   background: #050507;
@@ -647,6 +672,10 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   background: #000; border: none; border-radius: 10px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
 }
+.video-wrapper:fullscreen,
+.video-wrapper:-webkit-full-screen {
+  width: 100%; height: 100%; padding-top: 0; border-radius: 0; background: #000;
+}
 .video-wrapper video { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; object-fit: contain; }
 .seek-touch-area { position: absolute; top: 55px; bottom: 50px; width: 35%; z-index: 5; }
 .seek-touch-left { left: 0; }
@@ -659,6 +688,42 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 .seek-indicator.left { left: 15%; }
 .seek-indicator.right { right: 15%; }
 @keyframes popSeek { 0% { transform: translateY(-50%) scale(0.8); opacity: 0; } 50% { transform: translateY(-50%) scale(1.08); opacity: 1; } 100% { transform: translateY(-50%) scale(1); opacity: 1; } }
+
+/* Trạng thái buffer tông đỏ rượu, HUD giữa khung hình & nút Tập tiếp theo */
+.player-buffer-spinner {
+  position: absolute; inset: 0; z-index: 11; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+}
+.player-buffer-spinner.is-visible { opacity: 1; }
+.player-buffer-ring {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2.5px solid rgba(245, 242, 237, 0.16);
+  border-top-color: var(--accent-text);
+  animation: playerSpin 0.72s linear infinite;
+}
+@keyframes playerSpin { to { transform: rotate(360deg); } }
+
+.player-hud {
+  position: absolute; left: 50%; top: 50%; z-index: 12; transform: translate(-50%, -50%) scale(0.94);
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px;
+  background: rgba(10, 10, 12, 0.78); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.9rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.player-hud.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.player-hud i { color: var(--accent-text); font-size: 0.95rem; }
+
+.btn-next-ep {
+  position: absolute; right: 14px; bottom: 64px; z-index: 8; pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  background: rgba(158, 17, 29, 0.92); color: #f5f2ed; border: 1px solid rgba(245, 242, 237, 0.24);
+  font-size: 0.82rem; font-weight: 700; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+  transition: background-color var(--ease), transform var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-next-ep:hover { background: var(--accent-hover); transform: translateY(-1px); }
+}
+.btn-speed-cycle { min-width: 48px; }
 
 /* Bàn điều khiển máy chiếu dính liền ngay dưới màn chiếu */
 .projection-console {
@@ -1414,6 +1479,9 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   background: transparent; border: none; border-radius: 18px;
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.85);
 }
+.profile-card:not(.is-admin-dossier) {
+  animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .profile-card.is-profile-edit { max-width: 440px; }
 .profile-card.is-profile-view { max-width: 400px; text-align: center; }
 
@@ -1965,6 +2033,7 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
   width: 100%; max-width: 460px; max-height: 86vh; max-height: 86dvh;
   display: flex; flex-direction: column; background: transparent; border: none; border-radius: 18px;
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.85);
+  animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .boutique-ticket-card.library-card { max-width: 760px; height: 84vh; height: 84dvh; overflow: visible; }
 .boutique-ticket-card.auth-ticket-card,
@@ -3637,8 +3706,11 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   }
   .console-top-row { flex-direction: column; align-items: stretch; gap: 10px; }
   .server-choice-wrap { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .console-actions { width: 100%; }
+  .console-actions { width: 100%; flex-wrap: wrap; }
   .console-actions .btn-fav { flex: 1; padding: 9px 10px; }
+  .console-actions .btn-speed-cycle,
+  .console-actions .btn-copy-link { flex: 0 0 auto; padding: 9px 11px; }
+  .btn-next-ep { right: 10px; bottom: 58px; padding: 7px 12px; font-size: 0.78rem; }
   .console-episodes-row { flex-direction: column; gap: 8px; }
   .console-episodes-row .console-micro-label { padding-top: 0; }
   .episodes-grid {

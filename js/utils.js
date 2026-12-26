@@ -357,3 +357,109 @@
     }
 
     function getResumeKey(slug, epIndex) { return `resume_${slug}_ep${epIndex}`; }
+
+    function getProgressKey(slug) { return `phimnha_progress_${slug}`; }
+
+    function normalizeVi(str) {
+      if (!str) return '';
+      return String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function clearMovieProgress(slug, epIndex) {
+      if (!slug) return;
+      try {
+        const raw = localStorage.getItem(getProgressKey(slug));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Number.isInteger(parsed.epIndex)) {
+            localStorage.removeItem(getResumeKey(slug, parsed.epIndex));
+          }
+        }
+        localStorage.removeItem(getProgressKey(slug));
+        if (epIndex !== undefined && epIndex !== null) {
+          localStorage.removeItem(getResumeKey(slug, epIndex));
+        }
+      } catch (e) {}
+    }
+
+    function saveMovieProgress(slug, info) {
+      if (!slug || !info) return;
+      const duration = Number(info.duration);
+      const time = Number(info.time);
+      const epIndex = Number.isInteger(info.epIndex) ? info.epIndex : 0;
+      if (!Number.isFinite(duration) || duration <= 30 || !Number.isFinite(time) || time < 0) return;
+
+      const ratio = time / duration;
+      if (ratio >= 0.95) {
+        clearMovieProgress(slug, epIndex);
+        return;
+      }
+      if (time <= 10) return;
+
+      const sec = Math.floor(time);
+      const payload = {
+        epIndex,
+        epName: String(info.epName || ''),
+        time: sec,
+        duration: Math.floor(duration),
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(getResumeKey(slug, epIndex), String(sec));
+        localStorage.setItem(getProgressKey(slug), JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function getMovieProgress(slug) {
+      if (!slug) return null;
+      try {
+        const raw = localStorage.getItem(getProgressKey(slug));
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !Number.isFinite(data.duration) || data.duration <= 30 || !Number.isFinite(data.time) || data.time <= 0) {
+          return null;
+        }
+        const ratio = data.time / data.duration;
+        if (ratio <= 0.05 || ratio >= 0.95) return null;
+        return {
+          epIndex: Number.isInteger(data.epIndex) ? data.epIndex : 0,
+          epName: String(data.epName || ''),
+          time: Math.floor(data.time),
+          duration: Math.floor(data.duration),
+          ratio,
+          pct: Math.min(95, Math.max(5, Math.round(ratio * 100)))
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getLatestResumeInfo(slug) {
+      if (!slug) return null;
+      try {
+        const raw = localStorage.getItem(getProgressKey(slug));
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || !Number.isFinite(data.duration) || data.duration <= 30 || !Number.isFinite(data.time) || data.time <= 10) {
+          return null;
+        }
+        const ratio = data.time / data.duration;
+        if (ratio >= 0.95) return null;
+        return {
+          epIndex: Number.isInteger(data.epIndex) ? data.epIndex : 0,
+          epName: String(data.epName || ''),
+          time: Math.floor(data.time),
+          duration: Math.floor(data.duration),
+          ratio
+        };
+      } catch (e) {
+        return null;
+      }
+    }
