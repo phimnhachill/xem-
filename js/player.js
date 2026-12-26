@@ -8,7 +8,6 @@
     let isVideoProgressTrackingInit = false;
 
     const PLAYER_PREFS_KEY = 'phimnha_player_prefs';
-    const PLAYBACK_RATES = [1, 1.25, 1.5, 2, 0.75];
     const PROGRESS_SAVE_INTERVAL_MS = 4000;
     let isApplyingPrefs = false;
     let prefsReleaseTimer = null;
@@ -32,19 +31,11 @@
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return defaults;
         const vol = Number.isFinite(parsed.volume) ? roundVolume(parsed.volume) : 1;
-        const rate = (Number.isFinite(parsed.rate) && parsed.rate >= 0.5 && parsed.rate <= 2.5) ? parsed.rate : 1;
+        const rate = (Number.isFinite(parsed.rate) && parsed.rate >= 0.25 && parsed.rate <= 4) ? parsed.rate : 1;
         return { volume: vol, muted: Boolean(parsed.muted), rate };
       } catch (e) {
         return defaults;
       }
-    }
-
-    function updateSpeedButtonUI(rate) {
-      const btn = document.getElementById('btnPlaybackRate');
-      if (!btn) return;
-      const r = Number.isFinite(rate) ? rate : 1;
-      btn.textContent = `${r}x`;
-      btn.classList.toggle('active', r !== 1);
     }
 
     function savePlayerPrefs(video) {
@@ -54,7 +45,6 @@
         muted: Boolean(video.muted),
         rate: Number.isFinite(video.playbackRate) ? video.playbackRate : 1
       };
-      updateSpeedButtonUI(prefs.rate);
       try {
         localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify(prefs));
       } catch (e) {}
@@ -70,7 +60,6 @@
         video.muted = prefs.muted;
         video.playbackRate = prefs.rate;
       } catch (e) {}
-      updateSpeedButtonUI(prefs.rate);
       prefsReleaseTimer = setTimeout(() => {
         isApplyingPrefs = false;
         prefsReleaseTimer = null;
@@ -155,19 +144,6 @@
       if (btnEl && typeof btnEl.scrollIntoView === 'function') {
         btnEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
-    }
-
-    function cyclePlaybackRate(btn) {
-      if (btn && typeof btn.blur === 'function') btn.blur();
-      const video = document.getElementById('videoPlayer');
-      if (!video) return;
-      const cur = Number.isFinite(video.playbackRate) ? video.playbackRate : 1;
-      const idx = PLAYBACK_RATES.indexOf(cur);
-      const nextRate = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
-      isApplyingPrefs = false;
-      video.playbackRate = nextRate;
-      savePlayerPrefs(video);
-      showPlayerHud('fa-solid fa-gauge-high', `${nextRate}x`);
     }
 
     function syncPlayerUrl(slug, epIndex, epCount) {
@@ -263,33 +239,7 @@
 
     let isDoubleTapAndShortcutsInit = false;
 
-    function isPlayerFullscreenActive() {
-      const video = document.getElementById('videoPlayer');
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement ||
-        (video && video.webkitDisplayingFullscreen)
-      );
-    }
-
-    function syncFullscreenButtonUI() {
-      const btn = document.getElementById('btnPlayerFullscreen');
-      const icon = document.getElementById('playerFsIcon');
-      if (!btn) return;
-      const isFs = isPlayerFullscreenActive();
-      btn.classList.toggle('active', isFs);
-      const label = isFs ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)';
-      btn.setAttribute('title', label);
-      btn.setAttribute('aria-label', label);
-      if (icon) {
-        icon.className = isFs ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
-      }
-    }
-
-    function toggleFullscreenWrapper(btn) {
-      if (btn && typeof btn.blur === 'function') btn.blur();
+    function toggleFullscreenWrapper() {
       const wrapper = document.getElementById('videoWrapper');
       const video = document.getElementById('videoPlayer');
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
@@ -340,8 +290,8 @@
       }
     }
 
-    function togglePlayerFullscreen(btn) {
-      toggleFullscreenWrapper(btn);
+    function togglePlayerFullscreen() {
+      toggleFullscreenWrapper();
     }
 
     function clearPlaybackLoadTimer() {
@@ -541,12 +491,6 @@
         }, 0);
       });
 
-      document.addEventListener('fullscreenchange', syncFullscreenButtonUI);
-      document.addEventListener('webkitfullscreenchange', syncFullscreenButtonUI);
-      video.addEventListener('webkitbeginfullscreen', syncFullscreenButtonUI);
-      video.addEventListener('webkitendfullscreen', syncFullscreenButtonUI);
-      syncFullscreenButtonUI();
-
       function isEditableFocus(el) {
         return Boolean(el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable));
       }
@@ -743,7 +687,6 @@
 
           renderServerButtons();
           renderEpisodesList();
-          updateSpeedButtonUI(loadPlayerPrefs().rate);
 
           const startEp = epData[currentEpIndex] || epData[0];
           const startIdx = epData[currentEpIndex] ? currentEpIndex : 0;

@@ -60,7 +60,6 @@ input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 
 .inbox-badge-count,
 .lib-badge-time,
 .btn-action,
-.btn-speed-cycle,
 .player-hud { font-variant-numeric: tabular-nums; }
 
 img.img-fade { opacity: 0; transition: opacity 0.22s ease; }
@@ -723,8 +722,6 @@ body.player-open .bottom-dock { opacity: 0; visibility: hidden; pointer-events: 
 @media (hover: hover) and (pointer: fine) {
   .btn-next-ep:hover { background: var(--accent-hover); transform: translateY(-1px); }
 }
-.btn-speed-cycle { min-width: 48px; }
-.btn-player-fs { min-width: 36px; padding: 7px 10px; }
 
 /* Bàn điều khiển máy chiếu dính liền ngay dưới màn chiếu */
 .projection-console {
@@ -3708,10 +3705,8 @@ body.fx-shake-heavy .poke-fx-overlay { animation: fxShakeHeavy 0.12s linear 4; }
   .console-top-row { flex-direction: column; align-items: stretch; gap: 10px; }
   .server-choice-wrap { flex-direction: column; align-items: flex-start; gap: 6px; }
   .console-actions { width: 100%; flex-wrap: wrap; }
-  .console-actions .btn-fav { flex: 1; padding: 9px 10px; }
-  .console-actions .btn-speed-cycle,
-  .console-actions .btn-player-fs,
-  .console-actions .btn-copy-link { flex: 0 0 auto; padding: 9px 11px; }
+  .console-actions .btn-fav { flex: 1 1 0; padding: 9px 8px; white-space: nowrap; }
+  .console-actions .btn-copy-link { flex: 0 0 auto; padding: 9px 12px; }
   .btn-next-ep { right: 10px; bottom: 58px; padding: 7px 12px; font-size: 0.78rem; }
   .console-episodes-row { flex-direction: column; gap: 8px; }
   .console-episodes-row .console-micro-label { padding-top: 0; }
