@@ -481,6 +481,7 @@
 
     // Mũi tên cuộn ngang cho chuột trên PC (>= 769px + hover)
     function updateShelfNav(listId) {
+      if (window.innerWidth <= 768) return;
       const list = document.getElementById(listId);
       if (!list) return;
       const section = list.closest('.shelf-section');
@@ -798,10 +799,15 @@
     }
 
     let resizeRaf = null;
+    let lastCompactPagination = window.innerWidth <= 680;
     window.addEventListener('resize', () => {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
-        renderPagination(currentPage, totalPages);
+        const isCompactPagination = window.innerWidth <= 680;
+        if (isCompactPagination !== lastCompactPagination) {
+          lastCompactPagination = isCompactPagination;
+          renderPagination(currentPage, totalPages);
+        }
         document.querySelectorAll('.shelf-scroll').forEach(list => {
           if (list.id) updateShelfNav(list.id);
         });

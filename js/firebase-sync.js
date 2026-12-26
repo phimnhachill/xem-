@@ -3007,7 +3007,7 @@
           const avatarImg = `<img src="${escapeHtml(safeAvatar)}" class="top-cmt-avatar" alt="${safeName}">`;
           const avatarHtml = isAdminCmt ? renderAdminAvatarWrapHtml(avatarImg, 'is-comm') : avatarImg;
           const movieBadge = c.movieName
-            ? `<div style="font-size:0.7rem; color:var(--accent); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
+            ? `<div style="font-size:0.7rem; color:var(--accent-text); font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px;">${SVG_FILM_ICON}<span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.movieName)}</span></div>`
             : '';
 
           return `
