@@ -261,7 +261,35 @@
       lastProgressSaveAt = now;
     }
 
-    function togglePlayerFullscreen() {
+    let isDoubleTapAndShortcutsInit = false;
+
+    function isPlayerFullscreenActive() {
+      const video = document.getElementById('videoPlayer');
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        (video && video.webkitDisplayingFullscreen)
+      );
+    }
+
+    function syncFullscreenButtonUI() {
+      const btn = document.getElementById('btnPlayerFullscreen');
+      const icon = document.getElementById('playerFsIcon');
+      if (!btn) return;
+      const isFs = isPlayerFullscreenActive();
+      btn.classList.toggle('active', isFs);
+      const label = isFs ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)';
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-label', label);
+      if (icon) {
+        icon.className = isFs ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+      }
+    }
+
+    function toggleFullscreenWrapper(btn) {
+      if (btn && typeof btn.blur === 'function') btn.blur();
       const wrapper = document.getElementById('videoWrapper');
       const video = document.getElementById('videoPlayer');
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
@@ -276,6 +304,14 @@
         }
         showPlayerHud('fa-solid fa-compress', 'Thoát toàn màn hình');
         return;
+      }
+
+      if (video && video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === 'function') {
+        try {
+          video.webkitExitFullscreen();
+          showPlayerHud('fa-solid fa-compress', 'Thoát toàn màn hình');
+          return;
+        } catch (e) {}
       }
 
       if (wrapper) {
@@ -302,6 +338,10 @@
           showPlayerHud('fa-solid fa-expand', 'Toàn màn hình');
         } catch (e) {}
       }
+    }
+
+    function togglePlayerFullscreen(btn) {
+      toggleFullscreenWrapper(btn);
     }
 
     function clearPlaybackLoadTimer() {
@@ -459,9 +499,12 @@
     let lastTapRight = 0;
 
     function initDoubleTapAndShortcuts() {
+      if (isDoubleTapAndShortcutsInit) return;
       const leftArea = document.getElementById('seekTouchLeft');
       const rightArea = document.getElementById('seekTouchRight');
       const video = document.getElementById('videoPlayer');
+      if (!leftArea || !rightArea || !video) return;
+      isDoubleTapAndShortcutsInit = true;
 
       leftArea.addEventListener('click', (e) => {
         const now = Date.now();
@@ -491,21 +534,67 @@
         }
       });
 
+      // Blur nhẹ <video> sau khi click chuột để native Space không kích hoạt kép (giữ nguyên click play/pause & double-tap)
+      video.addEventListener('pointerup', () => {
+        setTimeout(() => {
+          if (document.activeElement === video) video.blur();
+        }, 0);
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenButtonUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenButtonUI);
+      video.addEventListener('webkitbeginfullscreen', syncFullscreenButtonUI);
+      video.addEventListener('webkitendfullscreen', syncFullscreenButtonUI);
+      syncFullscreenButtonUI();
+
+      function isEditableFocus(el) {
+        return Boolean(el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable));
+      }
+
       window.addEventListener('keydown', (e) => {
         const modal = document.getElementById('playerModal');
         if (!modal || modal.style.display !== 'flex') return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         const active = document.activeElement;
-        if (active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)) {
-          return;
-        }
+        if (isEditableFocus(active)) return;
 
         const key = e.key;
         const lower = key.toLowerCase();
+        const isSpace = key === ' ' || e.code === 'Space';
 
-        if (key === 'ArrowRight' || lower === 'l') {
+        if (isSpace) {
+          // Chặn hành vi mặc định trên <video controls> hoặc vùng không phải button điều hướng ngoài player
+          const isExternalNavBtn = Boolean(active && active.tagName === 'BUTTON' && !modal.contains(active));
+          if (isExternalNavBtn) return;
           e.preventDefault();
+          e.stopPropagation();
+          if (e.repeat) return;
+          if (active === video) video.blur();
+          if (video.paused) {
+            video.play().catch(() => {});
+            showPlayerHud('fa-solid fa-play', 'Phát');
+          } else {
+            video.pause();
+            showPlayerHud('fa-solid fa-pause', 'Tạm dừng');
+          }
+          return;
+        }
+
+        if (lower === 'k') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.repeat) return;
+          if (video.paused) {
+            video.play().catch(() => {});
+            showPlayerHud('fa-solid fa-play', 'Phát');
+          } else {
+            video.pause();
+            showPlayerHud('fa-solid fa-pause', 'Tạm dừng');
+          }
+        } else if (key === 'ArrowRight' || lower === 'l') {
+          e.preventDefault();
+          e.stopPropagation();
           if (Number.isFinite(video.duration)) {
             video.currentTime = Math.min(video.duration, video.currentTime + 10);
           } else {
@@ -514,30 +603,26 @@
           showPlayerHud('fa-solid fa-forward', '+10s');
         } else if (key === 'ArrowLeft' || lower === 'j') {
           e.preventDefault();
+          e.stopPropagation();
           video.currentTime = Math.max(0, video.currentTime - 10);
           showPlayerHud('fa-solid fa-backward', '-10s');
-        } else if (key === ' ' || lower === 'k') {
-          e.preventDefault();
-          if (video.paused) {
-            video.play().catch(() => {});
-            showPlayerHud('fa-solid fa-play', 'Phát');
-          } else {
-            video.pause();
-            showPlayerHud('fa-solid fa-pause', 'Tạm dừng');
-          }
         } else if (key === 'ArrowUp') {
           e.preventDefault();
+          e.stopPropagation();
           if (video.muted) video.muted = false;
           const nextVol = roundVolume(video.volume + 0.1);
           video.volume = nextVol;
           showPlayerHud('fa-solid fa-volume-high', `${Math.round(nextVol * 100)}%`);
         } else if (key === 'ArrowDown') {
           e.preventDefault();
+          e.stopPropagation();
           const nextVol = roundVolume(video.volume - 0.1);
           video.volume = nextVol;
           showPlayerHud(nextVol === 0 ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-low', `${Math.round(nextVol * 100)}%`);
         } else if (lower === 'm') {
           e.preventDefault();
+          e.stopPropagation();
+          if (e.repeat) return;
           video.muted = !video.muted;
           if (video.muted) {
             showPlayerHud('fa-solid fa-volume-xmark', 'Tắt tiếng');
@@ -546,9 +631,27 @@
           }
         } else if (lower === 'f') {
           e.preventDefault();
-          togglePlayerFullscreen();
+          e.stopPropagation();
+          if (e.repeat) return;
+          toggleFullscreenWrapper();
         }
-      });
+      }, { capture: true });
+
+      window.addEventListener('keyup', (e) => {
+        const modal = document.getElementById('playerModal');
+        if (!modal || modal.style.display !== 'flex') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const isSpace = e.key === ' ' || e.code === 'Space';
+        if (!isSpace) return;
+
+        const active = document.activeElement;
+        if (isEditableFocus(active)) return;
+        const isNonVideoButton = Boolean(active && active.tagName === 'BUTTON' && active !== video && !modal.contains(active));
+        if (isNonVideoButton) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+      }, { capture: true });
     }
 
     function showSeekAnim(direction) {
